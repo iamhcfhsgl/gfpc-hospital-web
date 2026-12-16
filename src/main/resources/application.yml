@@ -1,0 +1,23 @@
+server:
+  port: 8080
+  tomcat:
+    uri-encoding: UTF-8
+spring:
+  servlet:
+    encoding:
+      charset: UTF-8  
+      enabled: true
+      force: true
+ 
+  # mysql
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/hosi?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&useAffectedRows=true
+    username: root
+    password: "@hsyh160226X"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+# mybatis-plus
+mybatis-plus:
+  configuration:
+        log-impl: org.apache.ibatis.logging.stdout.StdOutImpl #开启sql日志
+

@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>广药职附属医院 · 官方网站</title>
+
+
+<style>
+  :root{
+    --brand:#1d6fe0;
+    --brand-dark:#0d4bad;
+    --navy:#0f2f4a;
+    --ink:#132b3a;
+    --sub:#6b8494;
+    --line:#e6eef2;
+    --soft:#f4f8fb;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:#fff;
+    color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:14px;
+    line-height:1.7;
+  }
+  a{text-decoration:none;color:inherit;}
+
+  /* ===== 顶部 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:#fff;
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1200px;margin:0 auto;padding:0 24px;
+    height:70px;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0;}
+  .brand-mark{
+    width:42px;height:42px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 16px rgba(29,111,224,.22);
+    background:#fff;
+  }
+  .brand-mark img{width:100%;height:100%;display:block;object-fit:contain;}
+  .brand-name{font-size:20px;font-weight:700;letter-spacing:1px;line-height:1.25;display:block;}
+  .brand-en{font-size:9.5px;letter-spacing:2.4px;color:#9ab0bd;text-transform:uppercase;display:block;}
+  .top-right{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+  .top-action{
+    display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub);
+    padding:7px 15px;border:1px solid var(--line);border-radius:999px;transition:.2s;
+    cursor:pointer;white-space:nowrap;
+  }
+  .top-action:hover{border-color:#bcd8f6;color:var(--brand-dark);box-shadow:0 8px 18px rgba(29,111,224,.1);}
+  .top-action.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .top-action.primary:hover{background:#1557c0;border-color:#1557c0;color:#fff;}
+
+  /* ===== 大图 ===== */
+  .hero{
+    max-width:1200px;margin:22px auto 0;padding:0 24px;
+  }
+  .hero-box{
+    position:relative;height:300px;border-radius:20px;overflow:hidden;
+    background:#0d2137 url("images/hero.jpg") center 62%/cover no-repeat;
+  }
+  .hero-box::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(6,28,46,.94) 0%,rgba(8,36,58,.86) 42%,rgba(8,36,58,.25) 72%,rgba(8,36,58,.35) 100%);
+  }
+  .hero-inner{
+    position:relative;z-index:2;height:100%;
+    padding:34px 42px;display:flex;flex-direction:column;justify-content:center;
+    color:#fff;max-width:660px;
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    align-self:flex-start;
+    padding:4px 12px;border-radius:999px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+    font-size:12px;letter-spacing:1px;color:#dbeaf7;
+  }
+  .hero h1{
+    margin:14px 0 12px;font-size:38px;line-height:1.3;
+    letter-spacing:3px;font-weight:700;
+    text-shadow:0 4px 18px rgba(0,0,0,.25);
+  }
+  .hero p{
+    margin:0;font-size:13.5px;line-height:1.9;
+    color:rgba(226,240,250,.82);letter-spacing:.6px;
+  }
+
+  /* ===== 主体 ===== */
+  .layout{
+    max-width:1200px;margin:22px auto 40px;padding:0 24px;
+    display:flex;align-items:flex-start;gap:20px;
+  }
+  .sidenav{
+    width:212px;flex:0 0 auto;
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .nav-card{
+    background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  }
+  .nav-head{
+    display:flex;align-items:center;gap:8px;
+    padding:13px 16px;background:var(--navy);color:#fff;
+    font-size:13.5px;font-weight:700;letter-spacing:1px;
+  }
+  .nav-list{list-style:none;margin:0;padding:6px;}
+  .nav-list li{
+    display:flex;align-items:center;gap:9px;
+    padding:10px 12px;border-radius:8px;
+    font-size:13.5px;color:#4a6373;cursor:pointer;transition:.18s;
+  }
+  .nav-list li:hover{background:#f0f6ff;color:var(--brand-dark);}
+  .nav-list li.active{
+    background:linear-gradient(100deg,#2a83f0,#1a63d6);
+    color:#fff;font-weight:500;
+    box-shadow:0 8px 18px rgba(29,111,224,.26);
+  }
+  .emergency{
+    padding:14px 16px;border-radius:12px;
+    background:linear-gradient(140deg,#eaf6ff,#dfefff);
+    border:1px solid #cfe6ff;
+  }
+  .emergency b{display:block;font-size:13.5px;color:#0d4bad;}
+  .emergency span{display:block;font-size:12px;color:#5d7f99;margin-top:2px;}
+
+  .panel{
+    flex:1 1 auto;min-width:0;
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;
+  }
+  iframe{display:block;width:100%;height:640px;border:0;background:#fff;}
+
+  /* ===== 页脚 ===== */
+  footer{
+    border-top:1px solid var(--line);background:#fbfdfe;
+  }
+  .footer-inner{
+    max-width:1200px;margin:0 auto;padding:20px 24px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    font-size:12.5px;color:#93a9b6;
+  }
+  .footer-inner div{display:flex;gap:18px;}
+  .footer-inner a{cursor:pointer;}
+  .footer-inner a:hover{color:var(--brand);}
+
+  @media(max-width:900px){
+    .topbar-inner{padding:0 14px;gap:10px;height:62px;}
+    .brand-mark{width:36px;height:36px;}
+    .brand-name{font-size:16px;letter-spacing:0;}
+    .brand-en{display:none;}
+    .top-action{padding:6px 12px;font-size:12.5px;}
+    .hero{margin-top:14px;padding:0 14px;}
+    .hero-box{height:auto;border-radius:16px;}
+    .hero-inner{padding:26px 20px;max-width:none;}
+    .hero h1{font-size:24px;letter-spacing:2px;margin:10px 0;}
+    .hero p{font-size:12.5px;line-height:1.8;}
+    .layout{padding:0 14px;margin:16px auto 28px;flex-direction:column;gap:14px;}
+    .sidenav{width:100%;}
+    .nav-head{padding:11px 14px;font-size:13px;}
+    .nav-list{display:flex;overflow-x:auto;gap:4px;padding:6px;-webkit-overflow-scrolling:touch;}
+    .nav-list li{white-space:nowrap;flex:0 0 auto;padding:8px 12px;font-size:13px;}
+    .nav-list::-webkit-scrollbar{display:none;}
+    .emergency{padding:12px 14px;}
+    iframe{height:620px;}
+    .footer-inner{padding:16px 14px;font-size:12px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="javascript:;" id="brandHome">
+      <div class="brand-mark"><img src="images/logo.png" alt="广药职附属医院"></div>
+      <div>
+        <span class="brand-name">广药职附属医院</span>
+        <span class="brand-en">GYZY Affiliated Hospital</span>
+      </div>
+    </a>
+    <div class="top-right">
+      <a class="top-action primary" id="topBoard" href="javascript:;">
+        <span>留言建议</span>
+      </a>
+      <a class="top-action" href="images/admin/admin.html">
+        <span>后台管理</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 大图 ===== -->
+<section class="hero">
+  <div class="hero-box">
+    <div class="hero-inner">
+      <div class="hero-badge">三级甲等综合医院</div>
+      <h1>明德精业 · 药护安康</h1>
+      <p>开设 42 个临床科室，开放床位 800 张，打造以患者为中心的智慧医疗服务体系。<br>为您提供全方位、全周期的健康守护。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 主体：左菜单 + 右内容 ===== -->
+<div class="layout">
+  <aside class="sidenav">
+    <div class="nav-card">
+      <div class="nav-head"><span>医院服务导航</span></div>
+      <ul class="nav-list" id="navList"></ul>
+    </div>
+    <div class="emergency">
+      <b>急诊 24 小时开放</b>
+      <span>急救电话 120 · 胸痛 / 卒中绿色通道</span>
+    </div>
+  </aside>
+
+  <section class="panel">
+    <iframe id="contentFrame" title="内容区"></iframe>
+  </section>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span>© 2026 广药职附属医院 版权所有 · 粤ICP备 00000000 号</span>
+    <div>
+      <a id="footerMap">网站地图</a>
+      <a id="footerPrivacy">隐私政策</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== iframe 页面样式（每个内容页共用） ===== */
+var HEAD = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><style>' +
+  'body{margin:0;padding:22px 34px 34px;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;color:#132b3a;font-size:13.5px;line-height:1.8;background:#fff;}' +
+  '.crumb{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#93a9b6;padding-bottom:16px;border-bottom:1px solid #eef4f8;gap:10px;}' +
+  '.crumb b{font-weight:400;color:#5d7f99;}' +
+  '.crumb em{font-style:normal;color:#1d6fe0;}' +
+  '.crumb a.home{color:#5d7f99;cursor:pointer;}' +
+  '.crumb a.home:hover{color:#1d6fe0;text-decoration:underline;text-underline-offset:3px;}' +
+  'h2{font-size:19px;margin:22px 0 6px;font-weight:700;letter-spacing:.5px;}' +
+  'h2:after{content:"";display:block;width:30px;height:3px;border-radius:2px;background:#1d6fe0;margin-top:8px;}' +
+  '.desc{font-size:12.8px;color:#7b939f;margin:12px 0 18px;}' +
+  '.map-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px;}' +
+  '.map-list li{border:1px solid #e6eef2;border-radius:10px;padding:10px 16px;font-size:13px;color:#1d6fe0;background:#fbfdff;cursor:pointer;transition:.2s;}' +
+  '.map-list li:hover{border-color:#bcd8f6;box-shadow:0 8px 18px rgba(29,111,224,.1);transform:translateY(-2px);}' +
+  '@media(max-width:600px){body{padding:16px 16px 26px;font-size:13px;}' +
+  '.crumb{flex-direction:column;align-items:flex-start;gap:4px;font-size:12px;padding-bottom:12px;}' +
+  'h2{font-size:18px;margin:18px 0 6px;}' +
+  '.map-list li{padding:8px 13px;font-size:12.5px;}}' +
+  '</style></head><body>';
+
+function todayText(){
+  var week = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  var d = new Date();
+  return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + week[d.getDay()];
+}
+
+function crumb(t){
+  return '<div class="crumb"><div><a class="home" data-home="1">首页</a> / <em>' + t + '</em></div><div>' + todayText() + '</div></div>';
+}
+</script>
+
+<script>
+/* ===== 栏目 / 留言建议 / 页脚页面 ===== */
+(function () {
+  var frame = document.getElementById('contentFrame');
+  var list = document.getElementById('navList');
+  var items = [];
+  var msgLi = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function activate(li) {
+    for (var i = 0; i < list.children.length; i++) { list.children[i].classList.remove('active'); }
+    if (li) { li.classList.add('active'); }
+  }
+
+  function setDoc(inner) {
+    frame.onload = onFrameLoad;
+    frame.srcdoc = HEAD + inner + '</body></html>';
+  }
+
+  function onFrameLoad() {
+    var doc = frame.contentDocument;
+    if (!doc) { return; }
+    var home = doc.querySelector('[data-home]');
+    if (home) { home.onclick = function () { showHome(); }; }
+    if (doc.getElementById('mbList')) { initBoard(doc); }
+    var jump = doc.querySelector('.map-list');
+    if (jump) {
+      jump.onclick = function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'LI') {
+          var key = t.getAttribute('data-key');
+          var item = items.filter(function (x) { return String(x.id) === key; })[0];
+          if (item) { renderPage(item.class_name, item.memo); activate(liOf(key)); }
+        }
+      };
+    }
+  }
+
+  function liOf(id) {
+    var found = null;
+    for (var i = 0; i < list.children.length; i++) {
+      if (String(list.children[i].getAttribute('data-id')) === String(id)) { found = list.children[i]; }
+    }
+    return found;
+  }
+
+  function renderPage(title, memo) {
+    var lines = String(memo == null ? '' : memo).split(/\r?\n/);
+    var body = '';
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trim() !== '') { body += '<p>' + esc(lines[i]) + '</p>'; }
+    }
+    setDoc(crumb(esc(title)) + '<h2>' + esc(title) + '</h2>' + body);
+  }
+
+  function showHome() {
+    if (items.length) {
+      renderPage(items[0].class_name, items[0].memo);
+      activate(liOf(items[0].id));
+      return;
+    }
+    setDoc(crumb('首页') + '<h2>欢迎访问</h2>' +
+      '<p class="desc">广药职附属医院官网内容由后台「内容管理 → 栏目管理」维护，添加栏目后会显示在左侧导航中。</p>');
+    activate(null);
+  }
+
+  /* ===== 留言建议 ===== */
+  var MB_STYLE = '<style>' +
+    '.mb-form{border:1px solid #e6eef2;border-radius:14px;padding:16px 18px;background:#fbfdff;margin:16px 0 6px;}' +
+    '.mb-form label{display:block;font-size:12.5px;color:#5d7f99;margin-bottom:6px;}' +
+    '.mb-form input,.mb-form textarea{width:100%;box-sizing:border-box;border:1px solid #dfeaf1;border-radius:9px;padding:9px 12px;font-size:13px;color:#132b3a;font-family:inherit;outline:none;background:#fff;transition:.18s;}' +
+    '.mb-form input:focus,.mb-form textarea:focus{border-color:#8fc0f4;box-shadow:0 0 0 3px rgba(29,111,224,.1);}' +
+    '.mb-form textarea{height:112px;resize:vertical;line-height:1.7;}' +
+    '.mb-row{margin-bottom:12px;}' +
+    '.mb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;}' +
+    '.mb-tip{font-size:12px;color:#93a9b6;}' +
+    '.mb-btn{border:0;border-radius:9px;padding:10px 26px;background:#1d6fe0;color:#fff;font-size:13.5px;font-family:inherit;cursor:pointer;transition:.2s;}' +
+    '.mb-btn:hover{background:#1557c0;box-shadow:0 10px 20px rgba(29,111,224,.24);}' +
+    '.mb-btn:disabled{background:#b9cde0;cursor:not-allowed;box-shadow:none;}' +
+    '.mb-title{font-size:14.5px;margin:24px 0 10px;font-weight:700;color:#132b3a;}' +
+    '.mb-list{display:flex;flex-direction:column;gap:10px;}' +
+    '.mb-item{border:1px solid #eef4f8;border-radius:12px;padding:12px 15px;background:#fff;}' +
+    '.mb-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#93a9b6;margin-bottom:5px;gap:10px;}' +
+    '.mb-head b{font-size:12.8px;color:#0d4bad;font-weight:600;}' +
+    '.mb-body{font-size:13px;color:#425e6d;line-height:1.8;word-break:break-word;}' +
+    '.mb-empty{font-size:12.5px;color:#93a9b6;padding:20px 0;text-align:center;}' +
+    '</style>';
+
+  function boardHtml() {
+    return crumb('留言建议') +
+      '<h2>留言建议</h2>' +
+      '<p class="desc">欢迎对医院的服务、环境与就诊流程提出建议。留言为匿名提交，提交后无法修改或删除，请核对内容后再发送。</p>' +
+      '<div class="mb-form">' +
+      '<div class="mb-row"><label>昵称（可不填，默认匿名网友）</label><input id="mbName" maxlength="50" placeholder="匿名网友"></div>' +
+      '<div class="mb-row"><label>留言内容（必填）</label><textarea id="mbText" maxlength="1000" placeholder="请写下您的建议或意见，最多 1000 字"></textarea></div>' +
+      '<div class="mb-foot"><span class="mb-tip" id="mbTip">0 / 1000</span><button class="mb-btn" id="mbSend" type="button">提交留言</button></div>' +
+      '</div>' +
+      '<div class="mb-title">最新留言</div>' +
+      '<div class="mb-list" id="mbList">加载中...</div>';
+  }
+
+  function showBoard() {
+    setDoc(MB_STYLE + boardHtml());
+    activate(msgLi);
+  }
+
+  function initBoard(doc) {
+    var box = doc.getElementById('mbList');
+    var nameEl = doc.getElementById('mbName');
+    var textEl = doc.getElementById('mbText');
+    var tip = doc.getElementById('mbTip');
+    var btn = doc.getElementById('mbSend');
+
+    function loadList() {
+      fetch('/message/listAll', { cache: 'no-store' })
+        .then(function (res) { return res.json(); })
+        .then(function (rows) {
+          if (!rows || rows.length === 0) {
+            box.innerHTML = '<div class="mb-empty">还没有留言，欢迎成为第一位建议者</div>';
+            return;
+          }
+          var html = '';
+          rows.forEach(function (m) {
+            html += '<div class="mb-item"><div class="mb-head"><b>' + esc(m.nickname) + '</b><span>' +
+              esc(m.create_time) + '</span></div><div class="mb-body">' +
+              esc(m.content).replace(/\r?\n/g, '<br>') + '</div></div>';
+          });
+          box.innerHTML = html;
+        })
+        .catch(function () { box.innerHTML = '<div class="mb-empty">留言加载失败</div>'; });
+    }
+
+    textEl.addEventListener('input', function () {
+      tip.style.color = '#93a9b6';
+      tip.textContent = textEl.value.length + ' / 1000';
+    });
+
+    btn.addEventListener('click', function () {
+      var content = textEl.value.trim();
+      if (!content) {
+        tip.style.color = '#e06c6c';
+        tip.textContent = '请先填写留言内容';
+        textEl.focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = '提交中...';
+      fetch('/message/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nickname: nameEl.value.trim(), content: content })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (res) {
+          btn.disabled = false;
+          btn.textContent = '提交留言';
+          if (res && res.success) {
+            nameEl.value = '';
+            textEl.value = '';
+            tip.style.color = '#22a06b';
+            tip.textContent = '提交成功，留言已公开且不可修改';
+            loadList();
+          } else {
+            tip.style.color = '#e06c6c';
+            tip.textContent = (res && res.msg) || '提交失败，请稍后重试';
+          }
+        })
+        .catch(function () {
+          btn.disabled = false;
+          btn.textContent = '提交留言';
+          tip.style.color = '#e06c6c';
+          tip.textContent = '网络异常，请稍后重试';
+        });
+    });
+
+    loadList();
+  }
+
+  /* ===== 页脚两个页面 ===== */
+  function showSitemap() {
+    var lis = '';
+    items.forEach(function (it) {
+      lis += '<li data-key="' + esc(it.id) + '">' + esc(it.class_name) + '</li>';
+    });
+    lis += '<li>留言建议</li>';
+    setDoc(crumb('网站地图') + '<h2>网站地图</h2>' +
+      '<p class="desc">以下为本站全部栏目，点击可直接跳转查看。</p>' +
+      '<ul class="map-list">' + lis + '</ul>');
+    activate(null);
+  }
+
+  function showPrivacy() {
+    setDoc(crumb('隐私政策') + '<h2>隐私政策</h2>' +
+      '<p class="desc">本页面为教学演示项目编写的示例条款，不构成任何实际法律承诺。</p>' +
+      '<p><b>一、信息收集范围</b><br>前台页面无需注册即可浏览，不采集访客身份信息。浏览过程中服务器仅记录常规访问日志（访问时间、IP 地址、浏览器类型），用于保障服务稳定与安全。</p>' +
+      '<p><b>二、留言建议信息</b><br>留言建议采用匿名提交，您填写的昵称与留言内容会公开显示在页面上；昵称可留空，请勿在留言中填写身份证号、手机号、病历等敏感个人信息。提交后不可修改或删除，医院可在后台对不当内容进行编辑或删除。</p>' +
+      '<p><b>三、Cookie 使用</b><br>本站不使用第三方统计或广告 Cookie。后台管理登录状态仅保存在服务器会话中，关闭浏览器或退出登录后失效。</p>' +
+      '<p><b>四、信息共享</b><br>除法律法规要求外，本站不会向任何第三方提供、出售或分享您的信息。</p>' +
+      '<p><b>五、联系我们</b><br>如对隐私保护有疑问，可通过「联系我们」栏目中的电话与医院沟通。</p>');
+    activate(null);
+  }
+
+  function build(data) {
+    items = Array.isArray(data) ? data : [];
+    list.innerHTML = '';
+
+    if (items.length === 0) {
+      list.innerHTML = '<li><span>暂无栏目</span></li>';
+    } else {
+      items.forEach(function (item) {
+        var li = document.createElement('li');
+        li.setAttribute('data-id', item.id);
+        li.innerHTML = '<span>' + esc(item.class_name) + '</span>';
+        li.addEventListener('click', function () {
+          activate(li);
+          renderPage(item.class_name, item.memo);
+        });
+        list.appendChild(li);
+      });
+    }
+
+    msgLi = document.createElement('li');
+    msgLi.setAttribute('data-id', 'message');
+    msgLi.innerHTML = '<span>留言建议</span>';
+    msgLi.addEventListener('click', showBoard);
+    list.appendChild(msgLi);
+
+    document.getElementById('topBoard').addEventListener('click', showBoard);
+    document.getElementById('brandHome').addEventListener('click', showHome);
+    document.getElementById('footerMap').addEventListener('click', showSitemap);
+    document.getElementById('footerPrivacy').addEventListener('click', showPrivacy);
+
+    showHome();
+  }
+
+  fetch('/classList/listAll', { cache: 'no-store' })
+    .then(function (res) { return res.json(); })
+    .then(build)
+    .catch(function (err) {
+      list.innerHTML = '<li><span>栏目加载失败</span></li>';
+      document.getElementById('topBoard').addEventListener('click', showBoard);
+      document.getElementById('brandHome').addEventListener('click', showHome);
+      document.getElementById('footerMap').addEventListener('click', showSitemap);
+      document.getElementById('footerPrivacy').addEventListener('click', showPrivacy);
+      showHome();
+      console.error('加载栏目失败：', err);
+    });
+})();
+</script>
+</body>
+</html>

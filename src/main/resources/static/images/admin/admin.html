@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>广药职附属医院 · 后台管理</title>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/layui/2.9.21/css/layui.css"
+          onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/layui@2.9.21/dist/css/layui.css'">
+    <style>
+        :root {
+            --brand: #1d6fe0;
+            --brand-dark: #0d4bad;
+            --navy: #0f2f4a;
+            --ink: #132b3a;
+            --sub: #6b8494;
+            --line: #e6eef2;
+        }
+
+        body {
+            font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+            color: var(--ink);
+        }
+
+        /* ===== 主题色：LayUI 默认青绿换成本站品牌蓝 ===== */
+        .layui-btn {
+            background-color: var(--brand);
+        }
+
+        .layui-btn:hover {
+            background-color: #2a83f0;
+            color: #fff;
+        }
+
+        .layui-btn-normal {
+            background-color: var(--brand);
+        }
+
+        .layui-btn-danger {
+            background-color: #e05a4d;
+        }
+
+        .layui-btn-primary {
+            background-color: #fff;
+            border-color: #d9e2ea;
+            color: #5d7f99;
+        }
+
+        .layui-btn-primary:hover {
+            border-color: var(--brand);
+            color: var(--brand);
+            background-color: #fff;
+        }
+
+        .layui-laypage .layui-laypage-curr .layui-laypage-em {
+            background-color: var(--brand);
+        }
+
+        .layui-table th {
+            font-weight: 500;
+            color: #425e6d;
+            background-color: #f7fafd;
+        }
+
+        /* ===== 顶部 ===== */
+        .layui-layout-admin .layui-header {
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 1px 6px rgba(15, 47, 74, .05);
+        }
+
+        .admin-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 100%;
+            padding-left: 56px;
+        }
+
+        .logo-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(29, 111, 224, .18);
+        }
+
+        .logo-mark img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+
+        .logo-name {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            line-height: 1.15;
+            display: block;
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #9ab0bd;
+            display: block;
+        }
+
+        .header-right {
+            background: transparent !important;
+        }
+
+        .header-right .layui-nav-item a {
+            color: #5d7f99;
+            font-size: 13px;
+        }
+
+        .header-right .layui-nav-item a:hover {
+            color: var(--brand);
+        }
+
+        .header-right .layui-icon {
+            font-size: 15px;
+            margin-right: 4px;
+        }
+
+        .header-right .layui-nav-item > a {
+            padding-right: 30px;
+        }
+
+        .header-right .layui-nav-more {
+            display: none;
+        }
+
+        .acc-caret {
+            display: inline-block;
+            width: 0;
+            height: 0;
+            margin-left: 6px;
+            vertical-align: middle;
+            border: 4px solid transparent;
+            border-top-color: #8fa6bb;
+        }
+
+        .header-right .layui-nav-child {
+            margin-top: 3px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e8f0f6;
+            box-shadow: 0 12px 26px rgba(15, 47, 74, .16);
+        }
+
+        .header-right .layui-nav-child dd a {
+            color: #46606f;
+            font-size: 13px;
+            text-align: left;
+            padding: 0 16px;
+        }
+
+        .header-right .layui-nav-child dd a:hover {
+            background: #f2f7fc;
+            color: var(--brand);
+        }
+
+        /* ===== 左侧菜单 ===== */
+        .layui-layout-admin .layui-side {
+            width: 220px;
+            background: var(--navy);
+            transition: transform .25s ease;
+        }
+
+        /* ===== 折叠菜单 ===== */
+        body.side-collapsed .layui-side {
+            transform: translateX(-100%);
+        }
+
+        body.side-collapsed .layui-body {
+            left: 0;
+        }
+
+        body.side-collapsed .layui-footer {
+            left: 0;
+        }
+
+        .side-scroll-title {
+            height: 44px;
+            line-height: 44px;
+            padding-left: 20px;
+            font-size: 11.5px;
+            letter-spacing: 2px;
+            color: #7d97a9;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-right: 14px;
+        }
+
+        .side-close {
+            display: none;
+            width: 26px;
+            height: 26px;
+            line-height: 26px;
+            text-align: center;
+            border-radius: 6px;
+            color: #9db4c2;
+            cursor: pointer;
+        }
+
+        .side-close:hover {
+            background: rgba(255, 255, 255, .08);
+            color: #fff;
+        }
+
+        .side-nav {
+            width: 100% !important;
+            background: transparent !important;
+            padding: 8px 0;
+        }
+
+        .side-nav .layui-nav-item a {
+            height: 44px;
+            line-height: 44px;
+            color: #c2d3e0;
+            font-size: 13.5px;
+        }
+
+        .side-nav .layui-nav-item a:hover {
+            background: rgba(255, 255, 255, .06);
+            color: #fff;
+        }
+
+        .side-nav .layui-nav-item .layui-icon {
+            font-size: 15px;
+            margin-right: 10px;
+            color: #8fb0c6;
+        }
+
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-item.layui-this,
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-item.layui-this > a {
+            background-color: transparent !important;
+            background-image: linear-gradient(90deg, rgba(42, 131, 240, .34), rgba(42, 131, 240, .02)) !important;
+            color: #fff !important;
+            box-shadow: inset 3px 0 0 #2a83f0;
+        }
+
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-item.layui-this > a .layui-icon {
+            color: #7db6f8;
+        }
+
+        .side-nav .layui-nav-child dd a {
+            padding-left: 46px;
+            height: 40px;
+            line-height: 40px;
+            font-size: 13px;
+        }
+
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-child dd.layui-this,
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-child dd.layui-this a {
+            background-color: transparent !important;
+            background-image: linear-gradient(90deg, rgba(42, 131, 240, .26), rgba(42, 131, 240, .02)) !important;
+            color: #fff !important;
+            box-shadow: inset 3px 0 0 #2a83f0;
+        }
+
+        /* ===== 主体 ===== */
+        .layui-layout-admin .layui-body {
+            left: 220px;
+            bottom: 40px;
+            background: #f2f5f9;
+            overflow-y: auto;
+        }
+
+        .layui-layout-admin .layui-footer {
+            left: 220px;
+            height: 40px;
+            line-height: 40px;
+            background: #fff;
+            border-top: 1px solid var(--line);
+            color: #93a9b6;
+            font-size: 12.5px;
+            padding: 0 20px;
+        }
+
+        .page {
+            display: none;
+            padding: 18px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #0f2f4a, #1a4d75 60%, #1d6fe0);
+            color: #fff;
+            border-radius: 10px;
+            padding: 22px 26px;
+            margin-bottom: 14px;
+        }
+
+        .banner h2 {
+            margin: 0 0 6px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .banner p {
+            margin: 0;
+            font-size: 13px;
+            color: rgba(226, 240, 250, .82);
+        }
+
+        .stats {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .stat {
+            flex: 1 1 170px;
+            box-sizing: border-box;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .stat .ico {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: #eaf3ff;
+            color: var(--brand-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex: 0 0 auto;
+        }
+
+        .stat b {
+            display: block;
+            font-size: 21px;
+            line-height: 1.2;
+            color: var(--ink);
+        }
+
+        .stat span {
+            font-size: 12.5px;
+            color: var(--sub);
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px 18px;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .card-head b {
+            font-size: 14.5px;
+        }
+
+        .card-head b:before {
+            content: "";
+            display: inline-block;
+            width: 3px;
+            height: 14px;
+            border-radius: 2px;
+            background: var(--brand);
+            margin-right: 8px;
+            vertical-align: -2px;
+        }
+
+        .dash-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .dash-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 0;
+            border-bottom: 1px dashed var(--line);
+            font-size: 13.5px;
+        }
+
+        .dash-list li:last-child {
+            border-bottom: none;
+        }
+
+        .dash-list .layui-icon {
+            color: var(--brand);
+            font-size: 14px;
+        }
+
+        .dash-list .t {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dash-list .d {
+            font-size: 12px;
+            color: #9ab0bd;
+            flex: 0 0 auto;
+        }
+
+        .dash-list .empty {
+            color: #9ab0bd;
+            justify-content: center;
+        }
+
+        /* ===== 表格页 ===== */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-box .layui-input {
+            width: 220px;
+            height: 30px;
+            line-height: 30px;
+        }
+
+        .memo-cell {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #5d7f99;
+        }
+
+        /* ===== 角色标识 ===== */
+        .role-tag {
+            display: inline-block;
+            height: 22px;
+            line-height: 21px;
+            padding: 0 9px;
+            border-radius: 11px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .role-tag .layui-icon {
+            font-size: 12px;
+            margin-right: 3px;
+        }
+
+        .role-admin {
+            color: #a96812;
+            background: #fdf4e6;
+            border: 1px solid #f3ddba;
+        }
+
+        .role-staff {
+            color: #5d7f99;
+            background: #f2f6fa;
+            border: 1px solid #e2ecf3;
+        }
+
+        .layui-table-cell {
+            height: auto;
+            line-height: 26px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+        }
+
+        /* ===== 弹层表单 ===== */
+        .dlg-form {
+            padding: 20px 24px 0;
+        }
+
+        .dlg-footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 12px 0;
+            text-align: right;
+            background: #fafcfe;
+            border-top: 1px solid var(--line);
+        }
+
+        .dlg-footer .layui-btn {
+            margin-right: 12px;
+        }
+
+        /* ===== 关于页 ===== */
+        .info-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            font-size: 13.5px;
+        }
+
+        .info-list li {
+            display: flex;
+            gap: 16px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+
+        .info-list b {
+            flex: 0 0 130px;
+            font-weight: 500;
+            color: var(--sub);
+        }
+
+        .info-list span {
+            flex: 1 1 auto;
+            word-break: break-all;
+        }
+
+        /* ===== 手机端卡片列表（替代表格） ===== */
+        .m-list {
+            display: none;
+        }
+
+        .m-card {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 12px 13px;
+            margin-bottom: 10px;
+            background: #fff;
+        }
+
+        .m-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .m-card .m-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--ink);
+        }
+
+        .m-card .m-id {
+            font-size: 11.5px;
+            font-weight: 400;
+            color: #9ab0bd;
+        }
+
+        .m-card .m-body {
+            font-size: 12.5px;
+            color: var(--sub);
+            line-height: 1.75;
+            word-break: break-all;
+        }
+
+        .m-card .m-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .m-empty {
+            padding: 18px 0;
+            text-align: center;
+            font-size: 13px;
+            color: #9ab0bd;
+        }
+
+        /* ===== 折叠按钮 ===== */
+        .menu-toggle {
+            display: block;
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+            text-align: center;
+            font-size: 19px;
+            color: #5d7f99;
+            border-radius: 6px;
+            cursor: pointer;
+            z-index: 1002;
+        }
+
+        .menu-toggle:hover {
+            background: #f2f7fc;
+            color: var(--brand);
+        }
+
+        .side-mask {
+            display: none;
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            background: rgba(8, 22, 36, .45);
+            z-index: 999;
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                overflow-x: hidden;
+            }
+
+            .menu-toggle {
+                display: block;
+                top: 11px;
+                left: 10px;
+            }
+
+            .side-close {
+                display: block;
+            }
+
+            .layui-header {
+                height: 52px;
+            }
+
+            .admin-logo {
+                padding-left: 52px;
+            }
+
+            .admin-logo .logo-mark {
+                width: 30px;
+                height: 30px;
+                border-radius: 9px;
+                font-size: 17px;
+                margin-right: 8px;
+            }
+
+            .logo-name {
+                font-size: 14px;
+                letter-spacing: 0;
+            }
+
+            .logo-sub {
+                display: none;
+            }
+
+            .header-right {
+                right: 6px !important;
+            }
+
+            .header-right .layui-nav-item a {
+                font-size: 12px;
+                padding: 0 6px;
+                max-width: 104px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .header-right .layui-nav-item:first-child,
+            .header-right .layui-icon {
+                display: none;
+            }
+
+            .header-right .layui-nav-child dd a {
+                padding: 0 14px;
+                font-size: 13px;
+            }
+
+            .layui-layout-admin .layui-side {
+                top: 0;
+                height: 100%;
+                z-index: 1000;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+            }
+
+            body.side-open .layui-side {
+                transform: translateX(0);
+            }
+
+            body.side-open .side-mask {
+                display: block;
+            }
+
+            .layui-layout-admin .layui-body {
+                left: 0;
+                top: 52px;
+                bottom: 0;
+            }
+
+            .layui-footer {
+                display: none;
+            }
+
+            .table-only {
+                display: none;
+            }
+
+            .m-list {
+                display: block;
+            }
+
+            .page {
+                padding: 12px;
+            }
+
+            .banner {
+                padding: 16px 16px;
+                border-radius: 8px;
+            }
+
+            .banner h2 {
+                font-size: 18px;
+            }
+
+            .banner p {
+                font-size: 12px;
+                line-height: 1.7;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat {
+                flex: 1 1 calc(50% - 5px);
+                box-sizing: border-box;
+                padding: 12px;
+                gap: 10px;
+                min-width: 0;
+            }
+
+            .stat .ico {
+                width: 36px;
+                height: 36px;
+                font-size: 17px;
+            }
+
+            .stat b {
+                font-size: 17px;
+            }
+
+            .stat span {
+                font-size: 11.5px;
+            }
+
+            .card {
+                padding: 12px;
+                border-radius: 8px;
+            }
+
+            .toolbar {
+                gap: 8px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .search-box .layui-input {
+                flex: 1 1 auto;
+                width: auto;
+                min-width: 0;
+            }
+
+            .info-list li {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .info-list b {
+                flex: none;
+            }
+
+            .dlg-form {
+                padding: 16px 14px 0;
+            }
+
+            .dlg-form .layui-form-label {
+                width: 78px;
+                padding: 9px 6px;
+                font-size: 13px;
+            }
+
+            .dlg-form .layui-input-block {
+                margin-left: 78px;
+            }
+        }
+    </style>
+</head>
+<body class="layui-layout layui-layout-admin">
+
+<div class="layui-header">
+    <div class="menu-toggle" id="btnMenu"><i class="layui-icon layui-icon-shrink-right"></i></div>
+    <div class="admin-logo">
+        <div class="logo-mark"><img src="../logo.png" alt="广药职附属医院"></div>
+        <div>
+            <span class="logo-name">广药职附属医院</span>
+            <span class="logo-sub">ADMIN CONSOLE</span>
+        </div>
+    </div>
+    <ul class="layui-nav header-right" style="position:absolute;right:16px;top:0;">
+        <li class="layui-nav-item"><a href="/index.html" target="_blank"><i class="layui-icon layui-icon-website"></i>前台首页</a></li>
+        <li class="layui-nav-item">
+            <a href="javascript:;"><i class="layui-icon layui-icon-username"></i><span id="adminName">管理员</span><span class="acc-caret"></span></a>
+            <dl class="layui-nav-child">
+                <dd><a href="javascript:;" data-user="account"><i class="layui-icon layui-icon-set"></i>账号设置</a></dd>
+                <dd><a href="javascript:;" data-user="switch"><i class="layui-icon layui-icon-transfer"></i>切换账号</a></dd>
+                <dd><a href="javascript:;" data-user="logout"><i class="layui-icon layui-icon-logout"></i>退出登录</a></dd>
+            </dl>
+        </li>
+    </ul>
+</div>
+
+<div class="side-mask" id="sideMask"></div>
+
+<div class="layui-side">
+    <div class="layui-side-scroll">
+        <div class="side-scroll-title"><span>功能菜单</span><span class="side-close" id="sideClose"><i class="layui-icon layui-icon-close"></i></span></div>
+        <ul class="layui-nav layui-nav-tree side-nav" lay-filter="sideNav">
+            <li class="layui-nav-item layui-this">
+                <a href="javascript:;" data-page="dashboard">数据概览</a>
+            </li>
+            <li class="layui-nav-item">
+                <a href="javascript:;">内容管理</a>
+                <dl class="layui-nav-child">
+                    <dd><a href="javascript:;" data-page="classList">栏目管理</a></dd>
+                    <dd><a href="javascript:;" data-page="message">留言管理</a></dd>
+                </dl>
+            </li>
+            <li class="layui-nav-item">
+                <a href="javascript:;">用户管理</a>
+                <dl class="layui-nav-child">
+                    <dd><a href="javascript:;" data-page="users">账号列表</a></dd>
+                    <dd><a href="javascript:;" data-page="account">账号设置</a></dd>
+                </dl>
+            </li>
+            <li class="layui-nav-item">
+                <a href="javascript:;" data-page="about">关于系统</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="layui-body">
+
+    <div class="page active" id="page-dashboard">
+        <div class="banner">
+            <h2>欢迎回来，<span id="welcomeName">管理员</span></h2>
+            <p>广药职附属医院官网内容管理系统 · 左侧选择功能，右侧进行维护</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="ico"><i class="layui-icon layui-icon-app"></i></div>
+                <div><b id="statCount">0</b><span>栏目总数</span></div>
+            </div>
+            <div class="stat">
+                <div class="ico"><i class="layui-icon layui-icon-dialogue"></i></div>
+                <div><b id="statMsgCount">0</b><span>留言总数</span></div>
+            </div>
+            <div class="stat">
+                <div class="ico"><i class="layui-icon layui-icon-ok-circle"></i></div>
+                <div><b id="statStatus" style="font-size:16px;">检测中</b><span>数据接口状态</span></div>
+            </div>
+            <div class="stat">
+                <div class="ico"><i class="layui-icon layui-icon-time"></i></div>
+                <div><b id="statTime" style="font-size:16px;">--:--:--</b><span>最近刷新时间</span></div>
+            </div>
+            <div class="stat">
+                <div class="ico"><i class="layui-icon layui-icon-link"></i></div>
+                <div><b id="statPort" style="font-size:16px;">--</b><span>当前服务端口</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><b>栏目一览</b><a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-xs" data-page="classList">进入管理</a></div>
+            <ul class="dash-list" id="dashList">
+                <li class="empty">加载中…</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="page" id="page-classList">
+        <div class="toolbar">
+            <div class="layui-btn-container" style="margin:0;">
+                <button class="layui-btn layui-btn-sm" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i> 新增栏目</button>
+                <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReload"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="kw" class="layui-input" placeholder="搜索栏目名称 / 内容">
+                <button class="layui-btn layui-btn-sm layui-btn-normal" id="btnSearch"><i class="layui-icon layui-icon-search"></i></button>
+            </div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+            <div class="table-only">
+                <table id="classTable" lay-filter="classTable"></table>
+            </div>
+            <div class="m-list" id="classListM"></div>
+        </div>
+    </div>
+
+    <div class="page" id="page-message">
+        <div class="toolbar">
+            <div class="layui-btn-container" style="margin:0;">
+                <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadMsg"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="kwMsg" class="layui-input" placeholder="搜索昵称 / 留言内容">
+                <button class="layui-btn layui-btn-sm layui-btn-normal" id="btnSearchMsg"><i class="layui-icon layui-icon-search"></i></button>
+            </div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+            <div class="table-only">
+                <table id="msgTable" lay-filter="msgTable"></table>
+            </div>
+            <div class="m-list" id="msgListM"></div>
+        </div>
+    </div>
+
+    <div class="page" id="page-account">
+        <div class="card" style="max-width:760px;">
+            <div class="card-head"><b>账号设置</b></div>
+            <form class="layui-form" lay-filter="accountForm" style="padding-top:8px;">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">当前账号</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="accCurrent" class="layui-input" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">账号角色</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="accRole" class="layui-input" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">登录账号</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="accUsername" class="layui-input" maxlength="50" placeholder="新的登录账号">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">原密码</label>
+                    <div class="layui-input-block">
+                        <input type="password" id="accOldPwd" class="layui-input" maxlength="50" placeholder="请输入当前密码">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">新密码</label>
+                    <div class="layui-input-block">
+                        <input type="password" id="accNewPwd" class="layui-input" maxlength="50" placeholder="不修改可留空">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">确认新密码</label>
+                    <div class="layui-input-block">
+                        <input type="password" id="accNewPwd2" class="layui-input" maxlength="50" placeholder="再次输入新密码">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button type="button" class="layui-btn" id="btnSaveAccount">保存修改</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="page" id="page-users">
+        <div class="toolbar">
+            <div class="layui-btn-container" style="margin:0;">
+                <button class="layui-btn layui-btn-sm" id="btnAddUser"><i class="layui-icon layui-icon-add-1"></i> 新增后台账号</button>
+                <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadUser"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
+            </div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+            <div class="table-only">
+                <table id="userTable" lay-filter="userTable"></table>
+            </div>
+            <div class="m-list" id="userList"></div>
+        </div>
+    </div>
+
+    <div class="page" id="page-about">
+        <div class="card">
+            <div class="card-head"><b>运行环境</b></div>
+            <ul class="info-list">
+                <li><b>项目</b><span>广药职附属医院官网 demo（Spring Boot + MyBatis-Plus）</span></li>
+                <li><b>访问地址</b><span id="aboutHost">--</span></li>
+                <li><b>数据接口</b><span>/classList/listAll · /classList/add · /classList/update · /classList/delete · /message/listAll · /message/add · /message/update · /message/delete · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/resetPassword · /admin/deleteUser</span></li>
+                <li><b>数据表</b><span>hosi.class_list（id / class_name / memo）· hosi.message（id / nickname / content / create_time）· hosi.admin_user（id / username / password / role）</span></li>
+                <li><b>前端框架</b><span>LayUI 2.9.21 · 经典 admin 布局</span></li>
+                <li><b>登录入口</b><span>/images/admin/login.html（默认 admin / 123456）</span></li>
+                <li><b>后台入口</b><span>/images/admin/admin.html</span></li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<div class="layui-footer">
+    © 2026 广药职附属医院 后台管理系统 · 仅供教学演示
+</div>
+
+<script type="text/html" id="barTpl">
+    <a class="layui-btn layui-btn-xs" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
+</script>
+
+<script type="text/html" id="dlgTpl">
+    <form class="layui-form dlg-form" lay-filter="dlgForm">
+        <input type="hidden" name="id">
+        <div class="layui-form-item">
+            <label class="layui-form-label">栏目名称</label>
+            <div class="layui-input-block">
+                <input type="text" name="class_name" class="layui-input" maxlength="50" placeholder="例如：医院介绍">
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">栏目内容</label>
+            <div class="layui-input-block">
+                <textarea name="memo" class="layui-textarea" style="height:250px;" placeholder="填写该栏目的正文内容，支持换行"></textarea>
+            </div>
+        </div>
+        <div class="dlg-footer">
+            <button type="button" class="layui-btn layui-btn-sm btn-save">保存</button>
+            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel">取消</button>
+        </div>
+    </form>
+</script>
+
+<script type="text/html" id="barMsgTpl">
+    <a class="layui-btn layui-btn-xs" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
+</script>
+
+<script type="text/html" id="dlgMsgTpl">
+    <form class="layui-form dlg-form" lay-filter="msgForm">
+        <input type="hidden" name="id">
+        <div class="layui-form-item">
+            <label class="layui-form-label">留言人</label>
+            <div class="layui-input-block">
+                <input type="text" name="nickname" class="layui-input" maxlength="50" placeholder="匿名网友">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">留言时间</label>
+            <div class="layui-input-block">
+                <input type="text" name="create_time" class="layui-input" readonly>
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">留言内容</label>
+            <div class="layui-input-block">
+                <textarea name="content" class="layui-textarea" style="height:190px;" maxlength="1000" placeholder="留言内容"></textarea>
+            </div>
+        </div>
+        <div class="dlg-footer">
+            <button type="button" class="layui-btn layui-btn-sm btn-save">保存</button>
+            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel">取消</button>
+        </div>
+    </form>
+</script>
+
+<script type="text/html" id="barUserTpl">
+    <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="reset"><i class="layui-icon layui-icon-auz"></i> 重置密码</a>
+    {{# if (!d.current && d.role !== 'ADMIN') { }}
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
+    {{# } }}
+</script>
+
+<script type="text/html" id="dlgUserTpl">
+    <form class="layui-form dlg-form" lay-filter="userForm">
+        <div class="layui-form-item">
+            <label class="layui-form-label">登录账号</label>
+            <div class="layui-input-block">
+                <input type="text" name="username" class="layui-input" maxlength="50" placeholder="例如：doctor01">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">登录密码</label>
+            <div class="layui-input-block">
+                <input type="password" name="password" class="layui-input" maxlength="50" placeholder="请输入登录密码">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">确认密码</label>
+            <div class="layui-input-block">
+                <input type="password" name="password2" class="layui-input" maxlength="50" placeholder="再次输入密码">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色权限</label>
+            <div class="layui-input-block">
+                <input type="radio" name="role" value="STAFF" title="普通管理员" checked>
+                <input type="radio" name="role" value="ADMIN" title="超级管理员">
+            </div>
+        </div>
+        <div class="dlg-footer">
+            <button type="button" class="layui-btn layui-btn-sm btn-save">保存</button>
+            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel">取消</button>
+        </div>
+    </form>
+</script>
+
+<script src="https://cdn.staticfile.org/layui/2.9.21/layui.js"></script>
+<script>
+    if (!window.layui) {
+        document.write('<script src="https://cdn.jsdelivr.net/npm/layui@2.9.21/dist/layui.js"><\/script>');
+    }
+</script>
+<script>
+    layui.use(function () {
+        var $ = layui.$, layer = layui.layer, table = layui.table, form = layui.form;
+
+        var API = {
+            list: '/classList/listAll',
+            add: '/classList/add',
+            update: '/classList/update',
+            remove: '/classList/delete'
+        };
+
+        var rows = [];
+
+        function esc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function cut(s, n) {
+            s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            return s.length > n ? s.slice(0, n) + '…' : s;
+        }
+
+        function goPage(name) {
+            $('.page').removeClass('active');
+            $('#page-' + name).addClass('active');
+            syncSide(name);
+            if (name === 'users') loadUsers();
+            if (name === 'message') loadMessages();
+            $('body').removeClass('side-open');
+        }
+
+        function syncSide(name) {
+            var leaf = $('.side-nav dd a[data-page="' + name + '"]');
+            $('.side-nav .layui-nav-item').removeClass('layui-this layui-nav-itemed');
+            $('.side-nav dd').removeClass('layui-this');
+            if (leaf.length) {
+                leaf.closest('dd').addClass('layui-this');
+                leaf.closest('.layui-nav-item').addClass('layui-nav-itemed');
+            } else {
+                $('.side-nav > .layui-nav-item > a[data-page="' + name + '"]').parent().addClass('layui-this');
+            }
+        }
+
+        function dlgArea(w, h) {
+            return $(window).width() < 768 ? ['94%', '86%'] : [w, h];
+        }
+
+        function isPhoneView() {
+            return $(window).width() < 768;
+        }
+
+        function updateMenuIcon() {
+            var collapsed = $('body').hasClass('side-collapsed');
+            $('#btnMenu i').attr('class', 'layui-icon ' + (collapsed ? 'layui-icon-spread-left' : 'layui-icon-shrink-right'));
+        }
+
+        (function initSide() {
+            if (isPhoneView()) {
+                $('body').removeClass('side-collapsed');
+            } else {
+                try {
+                    if (localStorage.getItem('adminSideCollapsed') === '1') {
+                        $('body').addClass('side-collapsed');
+                    }
+                } catch (e) {
+                }
+            }
+            updateMenuIcon();
+        })();
+
+        $('#btnMenu').on('click', function () {
+            if (isPhoneView()) {
+                $('body').toggleClass('side-open');
+                return;
+            }
+            var collapsed = $('body').toggleClass('side-collapsed').hasClass('side-collapsed');
+            try {
+                localStorage.setItem('adminSideCollapsed', collapsed ? '1' : '0');
+            } catch (e) {
+            }
+            updateMenuIcon();
+        });
+
+        $('#sideClose').on('click', function () {
+            $('body').removeClass('side-open');
+        });
+
+        $(window).on('resize', function () {
+            if (isPhoneView()) {
+                $('body').removeClass('side-collapsed');
+            }
+            updateMenuIcon();
+        });
+
+        $('#sideMask').on('click', function () {
+            $('body').removeClass('side-open');
+        });
+
+        $('.side-nav, .card-head').on('click', 'a[data-page]', function () {
+            goPage($(this).data('page'));
+        });
+
+        var isPhone = $(window).width() < 768;
+
+        var userRows = [];
+
+        table.render({
+            elem: '#userTable',
+            data: [],
+            id: 'userTable',
+            page: {limit: 10, limits: [10, 20, 50]},
+            even: true,
+            cols: [[
+                {field: 'id', title: '编号', width: isPhone ? 60 : 80, align: 'center', sort: true},
+                {field: 'username', title: '登录账号', minWidth: isPhone ? 150 : 200, templet: function (d) {
+                    var tag = d.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
+                    return '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.username) + tag;
+                }},
+                {field: 'role', title: '角色权限', width: isPhone ? 108 : 140, align: 'center', templet: function (d) {
+                    if (d.role === 'ADMIN') {
+                        return '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>超级管理员</span>';
+                    }
+                    return '<span class="role-tag role-staff">普通管理员</span>';
+                }},
+                {title: '操作', width: isPhone ? 150 : 220, align: 'center', toolbar: '#barUserTpl', fixed: isPhone ? undefined : 'right'}
+            ]],
+            text: {none: '暂无后台账号，点击「新增后台账号」创建'}
+        });
+
+        function loadUsers() {
+            fetch('/admin/users', {cache: 'no-store'})
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (body) {
+                    if (!body || body.success !== true) throw new Error((body && body.msg) || '加载失败');
+                    userRows = body.data || [];
+                    table.reload('userTable', {data: userRows, page: {curr: 1}});
+                    renderUserList();
+                })
+                .catch(function (err) {
+                    layer.msg('账号列表加载失败：' + err.message, {icon: 2});
+                });
+        }
+
+        table.render({
+            elem: '#classTable',
+            data: [],
+            id: 'classTable',
+            page: {limit: 10, limits: [10, 20, 50]},
+            even: true,
+            cols: [[
+                {field: 'id', title: '编号', width: isPhone ? 60 : 90, align: 'center', sort: true},
+                {field: 'class_name', title: '栏目名称', width: isPhone ? 120 : 200, templet: function (d) {
+                    return '<span title="' + esc(d.class_name) + '">' + esc(d.class_name) + '</span>';
+                }},
+                {field: 'memo', title: '栏目内容', minWidth: isPhone ? 180 : 320, templet: function (d) {
+                    return '<div class="memo-cell" title="' + esc(d.memo) + '">' + esc(cut(d.memo, 70)) + '</div>';
+                }},
+                {title: '操作', width: isPhone ? 130 : 180, align: 'center', toolbar: '#barTpl', fixed: isPhone ? undefined : 'right'}
+            ]],
+            text: {none: '暂无栏目数据，点击「新增栏目」创建'}
+        });
+
+        function renderClassListM() {
+            var html = '';
+            rows.forEach(function (r) {
+                html += '<div class="m-card">' +
+                    '<div class="m-title">' + esc(r.class_name) + '</div>' +
+                    '<div class="m-body">' + esc(cut(r.memo, 100)) + '</div>' +
+                    '<div class="m-actions">' +
+                    '<a class="layui-btn layui-btn-xs" data-mact="edit" data-mid="' + esc(r.id) + '">编辑</a>' +
+                    '<a class="layui-btn layui-btn-xs layui-btn-danger" data-mact="del" data-mid="' + esc(r.id) + '">删除</a>' +
+                    '<span class="m-id" style="margin-left:auto;">ID ' + esc(r.id) + '</span>' +
+                    '</div></div>';
+            });
+            $('#classListM').html(html || '<div class="m-empty">暂无栏目数据，点击「新增栏目」创建</div>');
+        }
+
+        $('#classListM').on('click', '[data-mact]', function () {
+            var id = String($(this).data('mid'));
+            var row = rows.filter(function (r) {
+                return String(r.id) === id;
+            })[0];
+            if (!row) return;
+            if ($(this).data('mact') === 'edit') openForm(row);
+            if ($(this).data('mact') === 'del') delRow(row);
+        });
+
+        function renderDash() {            var html = '';
+            rows.slice(0, 5).forEach(function (r) {
+                html += '<li><i class="layui-icon layui-icon-app"></i>' +
+                    '<span class="t">' + esc(r.class_name) + '</span>' +
+                    '<span class="d">ID ' + esc(r.id) + '</span></li>';
+            });
+            $('#dashList').html(html || '<li class="empty">暂无栏目</li>');
+        }
+
+        function loadData() {
+            var loading = layer.load(1, {shade: 0.08});
+            fetch(API.list, {cache: 'no-store'})
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    rows = Array.isArray(data) ? data : [];
+                    table.reload('classTable', {data: rows, page: {curr: 1}});
+                    renderClassListM();
+                    $('#statCount').text(rows.length);
+                    $('#statStatus').text('正常').css({color: '#22a06b'});
+                    $('#statTime').text(new Date().toLocaleTimeString('zh-CN', {hour12: false}));
+                    renderDash();
+                })
+                .catch(function (err) {
+                    $('#statStatus').text('连接失败').css({color: '#d9534f'});
+                    $('#dashList').html('<li class="empty">栏目加载失败，请确认后端已启动</li>');
+                    layer.msg('栏目数据加载失败：' + err.message, {icon: 2, time: 3000});
+                })
+                .finally(function () {
+                    layer.close(loading);
+                });
+        }
+
+        function post(url, payload) {
+            return fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json;charset=UTF-8'},
+                body: JSON.stringify(payload)
+            }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (body) {
+                if (body && body.success === false) throw new Error(body.msg || '操作失败');
+                return body || {};
+            });
+        }
+
+        function openForm(row) {
+            var isEdit = !!row;
+            layer.open({
+                type: 1,
+                title: isEdit ? '编辑栏目' : '新增栏目',
+                area: dlgArea('660px', '540px'),
+                shadeClose: false,
+                content: $('#dlgTpl').html(),
+                success: function (layero, index) {
+                    layero.find('input[name=id]').val(isEdit ? row.id : '');
+                    layero.find('input[name=class_name]').val(isEdit ? row.class_name : '');
+                    layero.find('textarea[name=memo]').val(isEdit ? row.memo : '');
+                    form.render(null, 'dlgForm');
+                    layero.find('.btn-cancel').on('click', function () {
+                        layer.close(index);
+                    });
+                    layero.find('.btn-save').on('click', function () {
+                        var name = $.trim(layero.find('input[name=class_name]').val());
+                        var memo = layero.find('textarea[name=memo]').val();
+                        if (!name) {
+                            layer.msg('请填写栏目名称', {icon: 0});
+                            return;
+                        }
+                        var payload = {className: name, memo: memo};
+                        if (isEdit) payload.id = row.id;
+                        var btn = $(this).prop('disabled', true).text('保存中…');
+                        post(isEdit ? API.update : API.add, payload)
+                            .then(function (body) {
+                                layer.close(index);
+                                layer.msg(body.msg || '保存成功', {icon: 1});
+                                loadData();
+                            })
+                            .catch(function (err) {
+                                btn.prop('disabled', false).text('保存');
+                                layer.msg('保存失败：' + err.message + '，请确认后端已实现该接口', {icon: 2, time: 4000});
+                            });
+                    });
+                }
+            });
+        }
+
+        function delRow(row) {
+            layer.confirm('确定删除栏目「' + esc(row.class_name) + '」吗？删除后不可恢复。', {
+                title: '删除确认',
+                icon: 3,
+                btn: ['确定删除', '取消']
+            }, function (index) {
+                layer.close(index);
+                post(API.remove, {id: row.id}).then(function (body) {
+                    layer.msg(body.msg || '删除成功', {icon: 1});
+                    loadData();
+                }).catch(function (err) {
+                    layer.msg('删除失败：' + err.message + '，请确认后端已实现该接口', {icon: 2, time: 4000});
+                });
+            });
+        }
+
+        table.on('tool(classTable)', function (obj) {
+            if (obj.event === 'edit') openForm(obj.data);
+            if (obj.event === 'del') delRow(obj.data);
+        });
+
+        $('#btnAdd').on('click', function () {
+            openForm(null);
+        });
+
+        $('#btnReload').on('click', loadData);
+
+        $('#btnSearch').on('click', function () {
+            var kw = $.trim($('#kw').val()).toLowerCase();
+            var data = kw ? rows.filter(function (r) {
+                return String(r.class_name || '').toLowerCase().indexOf(kw) > -1 ||
+                    String(r.memo || '').toLowerCase().indexOf(kw) > -1;
+            }) : rows;
+            table.reload('classTable', {data: data, page: {curr: 1}});
+        });
+
+        $('#kw').on('keydown', function (e) {
+            if (e.key === 'Enter') $('#btnSearch').click();
+        });
+
+        /* ===== 留言管理 ===== */
+        var msgRows = [];
+
+        table.render({
+            elem: '#msgTable',
+            data: [],
+            id: 'msgTable',
+            page: {limit: 10, limits: [10, 20, 50]},
+            even: true,
+            cols: [[
+                {field: 'id', title: '编号', width: 80, align: 'center', sort: true},
+                {field: 'nickname', title: '留言人', width: 160, templet: function (d) {
+                    return '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.nickname);
+                }},
+                {field: 'content', title: '留言内容', minWidth: 260, templet: function (d) {
+                    return '<div class="memo-cell" title="' + esc(d.content) + '">' + esc(cut(d.content, 70)) + '</div>';
+                }},
+                {field: 'create_time', title: '留言时间', width: 150, align: 'center', sort: true},
+                {title: '操作', width: 180, align: 'center', toolbar: '#barMsgTpl', fixed: 'right'}
+            ]],
+            text: {none: '暂无留言，前台「留言建议」提交后会显示在这里'}
+        });
+
+        function loadMessages() {
+            fetch('/message/listAll', {cache: 'no-store'})
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    msgRows = Array.isArray(data) ? data : [];
+                    table.reload('msgTable', {data: msgRows, page: {curr: 1}});
+                    renderMsgListM();
+                    $('#statMsgCount').text(msgRows.length);
+                })
+                .catch(function (err) {
+                    layer.msg('留言加载失败：' + err.message, {icon: 2, time: 3000});
+                });
+        }
+
+        function renderMsgListM() {
+            var html = '';
+            msgRows.forEach(function (r) {
+                html += '<div class="m-card">' +
+                    '<div class="m-title"><i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i>' +
+                    esc(r.nickname) + '<span class="m-id" style="margin-left:auto;">' + esc(r.create_time) + '</span></div>' +
+                    '<div class="m-body">' + esc(cut(r.content, 120)) + '</div>' +
+                    '<div class="m-actions">' +
+                    '<a class="layui-btn layui-btn-xs" data-gact="edit" data-gid="' + esc(r.id) + '">编辑</a>' +
+                    '<a class="layui-btn layui-btn-xs layui-btn-danger" data-gact="del" data-gid="' + esc(r.id) + '">删除</a>' +
+                    '<span class="m-id" style="margin-left:auto;">ID ' + esc(r.id) + '</span>' +
+                    '</div></div>';
+            });
+            $('#msgListM').html(html || '<div class="m-empty">暂无留言，前台「留言建议」提交后会显示在这里</div>');
+        }
+
+        function openMsgForm(row) {
+            layer.open({
+                type: 1,
+                title: '编辑留言 #' + row.id,
+                area: dlgArea('660px', '520px'),
+                shadeClose: false,
+                content: $('#dlgMsgTpl').html(),
+                success: function (layero, index) {
+                    layero.find('input[name=id]').val(row.id);
+                    layero.find('input[name=nickname]').val(row.nickname);
+                    layero.find('input[name=create_time]').val(row.create_time);
+                    layero.find('textarea[name=content]').val(row.content);
+                    form.render(null, 'msgForm');
+                    layero.find('.btn-cancel').on('click', function () {
+                        layer.close(index);
+                    });
+                    layero.find('.btn-save').on('click', function () {
+                        var content = $.trim(layero.find('textarea[name=content]').val());
+                        var nickname = $.trim(layero.find('input[name=nickname]').val());
+                        if (!content) {
+                            layer.msg('留言内容不能为空', {icon: 0});
+                            return;
+                        }
+                        var btn = $(this).prop('disabled', true).text('保存中…');
+                        post('/message/update', {id: row.id, nickname: nickname, content: content})
+                            .then(function (body) {
+                                layer.close(index);
+                                layer.msg(body.msg || '留言已更新', {icon: 1});
+                                loadMessages();
+                            })
+                            .catch(function (err) {
+                                btn.prop('disabled', false).text('保存');
+                                layer.msg('保存失败：' + err.message, {icon: 2});
+                            });
+                    });
+                }
+            });
+        }
+
+        function delMsg(row) {
+            layer.confirm('确定删除「' + esc(row.nickname) + '」的这条留言吗？删除后不可恢复。', {
+                title: '删除确认',
+                icon: 3,
+                btn: ['确定删除', '取消']
+            }, function (idx) {
+                layer.close(idx);
+                post('/message/delete', {id: row.id}).then(function (body) {
+                    layer.msg(body.msg || '留言已删除', {icon: 1});
+                    loadMessages();
+                }).catch(function (err) {
+                    layer.msg('删除失败：' + err.message, {icon: 2});
+                });
+            });
+        }
+
+        table.on('tool(msgTable)', function (obj) {
+            if (obj.event === 'edit') openMsgForm(obj.data);
+            if (obj.event === 'del') delMsg(obj.data);
+        });
+
+        $('#msgListM').on('click', '[data-gact]', function () {
+            var id = String($(this).data('gid'));
+            var row = msgRows.filter(function (r) {
+                return String(r.id) === id;
+            })[0];
+            if (!row) return;
+            if ($(this).data('gact') === 'edit') openMsgForm(row);
+            if ($(this).data('gact') === 'del') delMsg(row);
+        });
+
+        $('#btnReloadMsg').on('click', loadMessages);
+
+        $('#btnSearchMsg').on('click', function () {
+            var kw = $.trim($('#kwMsg').val()).toLowerCase();
+            var data = kw ? msgRows.filter(function (r) {
+                return String(r.nickname || '').toLowerCase().indexOf(kw) > -1 ||
+                    String(r.content || '').toLowerCase().indexOf(kw) > -1;
+            }) : msgRows;
+            table.reload('msgTable', {data: data, page: {curr: 1}});
+        });
+
+        $('#kwMsg').on('keydown', function (e) {
+            if (e.key === 'Enter') $('#btnSearchMsg').click();
+        });
+
+        function logout(switchAccount) {
+            layer.confirm(switchAccount ? '确定切换账号吗？当前登录状态会退出。' : '确定要退出登录吗？', {
+                title: switchAccount ? '切换账号' : '退出登录',
+                icon: 3,
+                btn: [switchAccount ? '切换' : '退出', '取消']
+            }, function (idx) {
+                layer.close(idx);
+                fetch('/admin/logout', {method: 'POST'}).finally(function () {
+                    location.replace(switchAccount ? 'login.html?switch=1' : 'login.html');
+                });
+            });
+        }
+
+        $('.header-right').on('click', 'a[data-user]', function () {
+            var act = $(this).data('user');
+            if (act === 'account') goPage('account');
+            if (act === 'switch') logout(true);
+            if (act === 'logout') logout(false);
+        });
+
+        function openUserForm() {
+            layer.open({
+                type: 1,
+                title: '新增后台账号',
+                area: dlgArea('520px', '480px'),
+                shadeClose: false,
+                content: $('#dlgUserTpl').html(),
+                success: function (layero, index) {
+                    form.render(null, 'userForm');
+                    layero.find('.btn-cancel').on('click', function () {
+                        layer.close(index);
+                    });
+                    layero.find('.btn-save').on('click', function () {
+                        var username = $.trim(layero.find('input[name=username]').val());
+                        var pwd = $.trim(layero.find('input[name=password]').val());
+                        var pwd2 = $.trim(layero.find('input[name=password2]').val());
+                        var role = layero.find('input[name=role]:checked').val() || 'STAFF';
+                        if (!username) {
+                            layer.msg('请填写登录账号', {icon: 0});
+                            return;
+                        }
+                        if (!pwd) {
+                            layer.msg('请填写登录密码', {icon: 0});
+                            return;
+                        }
+                        if (pwd !== pwd2) {
+                            layer.msg('两次输入的密码不一致', {icon: 2});
+                            return;
+                        }
+                        var btn = $(this).prop('disabled', true).text('保存中…');
+                        post('/admin/addUser', {username: username, password: pwd, role: role})
+                            .then(function (body) {
+                                layer.close(index);
+                                layer.msg(body.msg || '账号已新增', {icon: 1});
+                                loadUsers();
+                            })
+                            .catch(function (err) {
+                                btn.prop('disabled', false).text('保存');
+                                layer.msg(err.message, {icon: 2});
+                            });
+                    });
+                }
+            });
+        }
+
+        $('#btnAddUser').on('click', openUserForm);
+        $('#btnReloadUser').on('click', loadUsers);
+
+        table.on('tool(userTable)', function (obj) {
+            if (obj.event === 'reset') resetPwd(obj.data);
+            if (obj.event === 'del') delUser(obj.data);
+        });
+
+        function resetPwd(row) {
+            layer.prompt({title: '为「' + esc(row.username) + '」设置新密码', formType: 1, maxlength: 50},
+                function (value, idx) {
+                    var pwd = $.trim(value);
+                    if (!pwd) {
+                        layer.msg('新密码不能为空', {icon: 0});
+                        return;
+                    }
+                    post('/admin/resetPassword', {id: row.id, password: pwd})
+                        .then(function (body) {
+                            layer.close(idx);
+                            layer.msg(body.msg || '密码已重置', {icon: 1});
+                        })
+                        .catch(function (err) {
+                            layer.msg(err.message, {icon: 2});
+                        });
+                });
+        }
+
+        function delUser(row) {
+            layer.confirm('确定删除账号「' + esc(row.username) + '」吗？删除后该账号不能再登录。', {
+                title: '删除确认',
+                icon: 3,
+                btn: ['确定删除', '取消']
+            }, function (idx) {
+                layer.close(idx);
+                post('/admin/deleteUser', {id: row.id}).then(function (body) {
+                    layer.msg(body.msg || '账号已删除', {icon: 1});
+                    loadUsers();
+                }).catch(function (err) {
+                    layer.msg(err.message, {icon: 2});
+                });
+            });
+        }
+
+        $('#userList').on('click', '[data-uact]', function () {
+            var id = String($(this).data('uid'));
+            var row = userRows.filter(function (u) {
+                return String(u.id) === id;
+            })[0];
+            if (!row) return;
+            if ($(this).data('uact') === 'reset') resetPwd(row);
+            if ($(this).data('uact') === 'del') delUser(row);
+        });
+
+        function renderUserList() {
+            var html = '';
+            userRows.forEach(function (u) {
+                var roleTag = u.role === 'ADMIN'
+                    ? '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>超级管理员</span>'
+                    : '<span class="role-tag role-staff">普通管理员</span>';
+                var cur = u.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
+                html += '<div class="m-card">' +
+                    '<div class="m-title"><i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i>' +
+                    esc(u.username) + cur + '</div>' +
+                    '<div class="m-body">' + roleTag + ' <span class="m-id">ID ' + esc(u.id) + '</span></div>' +
+                    '<div class="m-actions">' +
+                    '<a class="layui-btn layui-btn-xs layui-btn-normal" data-uact="reset" data-uid="' + esc(u.id) + '">重置密码</a>' +
+                    (u.current || u.role === 'ADMIN' ? '' :
+                        '<a class="layui-btn layui-btn-xs layui-btn-danger" data-uact="del" data-uid="' + esc(u.id) + '">删除</a>') +
+                    '</div></div>';
+            });
+            $('#userList').html(html || '<div class="m-empty">暂无后台账号，点击「新增后台账号」创建</div>');
+        }
+
+        var currentRole = '';
+
+        function setUser(name, role) {
+            if (role !== undefined) currentRole = role;
+            $('#adminName').text(name);
+            $('#welcomeName').text(name);
+            $('#accCurrent').val(name);
+            $('#accUsername').val(name);
+            $('#accRole').val(currentRole === 'ADMIN' ? '超级管理员（拥有全部权限）' : '普通管理员');
+        }
+
+        $('#btnSaveAccount').on('click', function () {
+            var username = $.trim($('#accUsername').val());
+            var oldPwd = $.trim($('#accOldPwd').val());
+            var newPwd = $.trim($('#accNewPwd').val());
+            var newPwd2 = $.trim($('#accNewPwd2').val());
+            if (!username) {
+                layer.msg('登录账号不能为空', {icon: 0});
+                return;
+            }
+            if (!oldPwd) {
+                layer.msg('请输入原密码', {icon: 0});
+                return;
+            }
+            if (newPwd && newPwd !== newPwd2) {
+                layer.msg('两次输入的新密码不一致', {icon: 2});
+                return;
+            }
+            var btn = $(this).prop('disabled', true).addClass('layui-btn-disabled').text('保存中…');
+            post('/admin/updateAccount', {
+                username: username,
+                oldPassword: oldPwd,
+                newPassword: newPwd || oldPwd
+            }).then(function (body) {
+                btn.prop('disabled', false).removeClass('layui-btn-disabled').text('保存修改');
+                layer.msg(body.msg || '账号密码已更新', {icon: 1});
+                $('#accOldPwd, #accNewPwd, #accNewPwd2').val('');
+                setUser(body.username || username, currentRole);
+            }).catch(function (err) {
+                btn.prop('disabled', false).removeClass('layui-btn-disabled').text('保存修改');
+                layer.msg(err.message, {icon: 2});
+            });
+        });
+
+        $('#statPort').text(location.port || '80');
+        $('#aboutHost').text(location.origin + '/index.html');
+
+        fetch('/admin/current', {cache: 'no-store'})
+            .then(function (res) {
+                return res.json();
+            })
+            .then(function (data) {
+                if (!data || data.success !== true) {
+                    location.replace('login.html');
+                    return;
+                }
+                setUser(data.username || 'admin', data.role || '');
+                loadData();
+                loadMessages();
+                var startPage = new URLSearchParams(location.search).get('page');
+                if (startPage && $('#page-' + startPage).length) {
+                    goPage(startPage);
+                }
+            })
+            .catch(function () {
+                location.replace('login.html');
+            });
+    });
+</script>
+</body>
+</html>
