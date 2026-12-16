@@ -186,22 +186,12 @@
             left: 0;
         }
 
-        .side-scroll-title {
-            height: 44px;
-            line-height: 44px;
-            padding-left: 20px;
-            font-size: 11.5px;
-            letter-spacing: 2px;
-            color: #7d97a9;
-            border-bottom: 1px solid rgba(255, 255, 255, .06);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-right: 14px;
-        }
-
         .side-close {
             display: none;
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            z-index: 5;
             width: 26px;
             height: 26px;
             line-height: 26px;
@@ -648,6 +638,10 @@
                 display: block;
             }
 
+            .side-nav {
+                padding-top: 44px !important;
+            }
+
             .layui-header {
                 height: 52px;
             }
@@ -845,8 +839,8 @@
 <div class="side-mask" id="sideMask"></div>
 
 <div class="layui-side">
+    <span class="side-close" id="sideClose"><i class="layui-icon layui-icon-close"></i></span>
     <div class="layui-side-scroll">
-        <div class="side-scroll-title"><span>功能菜单</span><span class="side-close" id="sideClose"><i class="layui-icon layui-icon-close"></i></span></div>
         <ul class="layui-nav layui-nav-tree side-nav" lay-filter="sideNav">
             <li class="layui-nav-item layui-this">
                 <a href="javascript:;" data-page="dashboard">数据概览</a>
@@ -1014,15 +1008,50 @@
 
     <div class="page" id="page-about">
         <div class="card">
+            <div class="card-head"><b>构建信息</b></div>
+            <ul class="info-list">
+                <li><b>本次构建时间</b><span id="aboutBuild">--</span></li>
+                <li><b>服务启动时间</b><span id="aboutStart">--</span></li>
+                <li><b>运行环境</b><span id="aboutEnv">--</span></li>
+                <li><b>版本</b><span id="aboutVersion">--</span></li>
+                <li><b>项目仓库</b><span><a id="aboutRepo" href="https://github.com/iamhcfhsgl/gfpc-hospital-web" target="_blank" rel="noopener">github.com/iamhcfhsgl/gfpc-hospital-web</a></span></li>
+            </ul>
+        </div>
+
+        <div class="card">
             <div class="card-head"><b>运行环境</b></div>
             <ul class="info-list">
                 <li><b>项目</b><span>广药职附属医院官网 demo（Spring Boot + MyBatis-Plus）</span></li>
                 <li><b>访问地址</b><span id="aboutHost">--</span></li>
-                <li><b>数据接口</b><span>/classList/listAll · /classList/add · /classList/update · /classList/delete · /message/listAll · /message/add · /message/update · /message/delete · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/resetPassword · /admin/deleteUser</span></li>
+                <li><b>数据接口</b><span>/classList/listAll · /classList/add · /classList/update · /classList/delete · /message/listAll · /message/add · /message/update · /message/delete · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/resetPassword · /admin/deleteUser · /about/info</span></li>
                 <li><b>数据表</b><span>hosi.class_list（id / class_name / memo）· hosi.message（id / nickname / content / create_time）· hosi.admin_user（id / username / password / role）</span></li>
-                <li><b>前端框架</b><span>LayUI 2.9.21 · 经典 admin 布局</span></li>
                 <li><b>登录入口</b><span>/images/admin/login.html（默认 admin / 123456）</span></li>
                 <li><b>后台入口</b><span>/images/admin/admin.html</span></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><b>技术栈</b></div>
+            <ul class="info-list">
+                <li><b>后端框架</b><span>Spring Boot 4.2.0 · Spring MVC · 内嵌 Tomcat</span></li>
+                <li><b>持久层</b><span>MyBatis-Plus 3.5.19（mybatis-plus-spring-boot4-starter）· HikariCP 连接池</span></li>
+                <li><b>数据库</b><span>MySQL 8.4（Docker 容器部署，库名 hosi，utf8mb4）</span></li>
+                <li><b>前端</b><span>LayUI 2.9.21 · 原生 HTML/CSS/JavaScript · 响应式布局（桌面侧栏 / 手机抽屉）</span></li>
+                <li><b>构建</b><span>JDK 21 · Maven 3.9 · spring-boot-maven-plugin（build-info）</span></li>
+                <li><b>会话</b><span>HttpSession（ADMIN_USER），登录守卫 + 角色区分 ADMIN / STAFF</span></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><b>开源致谢</b></div>
+            <ul class="info-list">
+                <li><b>Spring Boot</b><span>Apache License 2.0 · 应用框架与自动装配</span></li>
+                <li><b>MyBatis-Plus</b><span>Apache License 2.0 · 通用 Mapper 与 CRUD 封装</span></li>
+                <li><b>LayUI</b><span>MIT License · 后台管理界面组件库</span></li>
+                <li><b>MySQL</b><span>GPL v2 · 关系型数据库</span></li>
+                <li><b>HikariCP</b><span>Apache License 2.0 · 高性能数据库连接池</span></li>
+                <li><b>图标与图片</b><span>医院 Logo 由 AI 生成，院区大图用于教学演示，如有版权问题请联系替换</span></li>
+                <li><b>说明</b><span>本项目为广东食品药品职业学院软件技术专业 JAVA Web 课程实训作品，仅用于教学演示，非真实医院官网</span></li>
             </ul>
         </div>
     </div>
@@ -1787,6 +1816,23 @@
 
         $('#statPort').text(location.port || '80');
         $('#aboutHost').text(location.origin + '/index.html');
+
+        (function loadAbout() {
+            function put(sel, v) {
+                if (v) { $(sel).text(v); }
+            }
+            fetch('/about/info', {cache: 'no-store'})
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    put('#aboutBuild', data.buildTime || '当前为开发环境运行，未打包');
+                    put('#aboutStart', data.startTime);
+                    put('#aboutEnv', [data.osName, data.javaVersion ? 'JDK ' + data.javaVersion : ''].filter(Boolean).join(' · '));
+                    put('#aboutVersion', data.version || '');
+                })
+                .catch(function () {
+                    $('#aboutBuild').text('接口未就绪');
+                });
+        })();
 
         fetch('/admin/current', {cache: 'no-store'})
             .then(function (res) {
