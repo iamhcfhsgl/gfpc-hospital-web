@@ -140,6 +140,33 @@ public class MessageController {
     }
 
     /**
+     * 后台批量删除留言
+     */
+    @PostMapping("/deleteBatch")
+    public Map<String, Object> deleteBatch(@RequestBody Map<String, Object> body) {
+        Map<String, Object> result = new HashMap<>();
+        List<Long> ids = new ArrayList<>();
+        Object raw = body.get("ids");
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                try {
+                    ids.add(Long.valueOf(String.valueOf(item)));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        if (ids.isEmpty()) {
+            result.put("success", false);
+            result.put("msg", "请先选择要删除的留言");
+            return result;
+        }
+        boolean ok = messageService.removeByIds(ids);
+        result.put("success", ok);
+        result.put("msg", ok ? "已删除 " + ids.size() + " 条留言" : "批量删除失败");
+        return result;
+    }
+
+    /**
      * 后台删除留言
      */
     @PostMapping("/delete")

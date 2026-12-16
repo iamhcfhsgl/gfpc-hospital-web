@@ -20,10 +20,16 @@
 - 登录守卫：未登录访问自动跳转 `login.html`，登录需账号、密码与图形验证码，支持 `?switch=1` 切换账号
 - 右上角账号下拉：账号设置 / 切换账号 / 退出登录
 - 菜单栏可折叠：桌面折叠后内容区满宽并记忆状态，手机端为抽屉式（右上角关闭 + 遮罩）
-- 数据概览：栏目总数、留言总数、接口状态、刷新时间、当前端口
-- 内容管理：栏目管理（增删改查 + 搜索）、留言管理（查看 / 编辑 / 删除 + 搜索，手机端为卡片列表）
-- 用户管理：账号列表、新增账号、重置密码、删除账号，管理员账号带 ADMIN 特权标识
-- 关于系统：构建时间、启动时间、运行环境、技术栈与开源致谢
+- 数据概览：栏目总数、留言总数、后台账号数（仅 `ADMIN`）、接口状态、刷新时间、当前端口、当前协议（HTTP / HTTPS），卡片可点击跳转，停留时每 10 秒自动刷新
+- 内容管理：栏目管理（增删改查 + 搜索 + 批量多选删除）、留言管理（查看 / 编辑 / 删除 + 搜索 + 批量多选删除）
+- 用户管理：账号列表（仅 `ADMIN`，可分页、可修改他人账号、批量删除）、新增账号、重置密码、删除账号，管理员账号带 ADMIN 特权标识
+- 角色分权：`ADMIN` 全功能；`STAFF` 无「账号列表」，只能改自己的账号与密码，内容管理不受限（后端接口同步校验）
+- 列表批量操作：在表格行上右键或长按（约 0.55 秒）进入多选模式，底部出现批量删除条，删除前二次确认
+- 关于系统：构建时间、启动时间、运行环境、技术栈与开源致谢、本站地址（点击复制）与公网演示地址
+
+## 更新日志
+
+每次迭代的修复与新增内容记录在 [`changelog/`](changelog/README.md) 目录，按版本分文件。
 
 ## 技术栈
 
@@ -43,6 +49,7 @@
 demo
 ├── pom.xml
 ├── README.md
+├── changelog/                            版本更新日志（按版本分文件）
 └── src/main
     ├── java/com/example/demo
     │   ├── DemoApplication.java          启动类（@MapperScan 三个 mapper 包）
@@ -87,7 +94,7 @@ CREATE TABLE admin_user (
 ) COMMENT '后台账号表';
 ```
 
-初始化账号：`admin / 123456`（角色 `ADMIN`，登录后可在「账号设置」中修改，也可在「用户管理」中新增账号）。
+初始化账号：`admin / 123456`（角色 `ADMIN`，拥有全部权限；登录后可在「账号设置」中修改密码，也可在「账号列表」中新增账号）；演示用普通管理员 `doctor1 / 123456`（角色 `STAFF`，无账号列表权限）。
 
 ## 接口一览
 
@@ -96,12 +103,18 @@ CREATE TABLE admin_user (
 | 验证码 | `GET /captcha` | 生成四位图形验证码（PNG），验证码存于会话，校验即失效 |
 | 栏目 | `GET /classList/listAll` | 查询全部栏目（返回 `id / class_name / memo`） |
 | 栏目 | `POST /classList/add·update·delete` | 新增 / 修改 / 删除栏目（字段 `className`、`memo`、`id`） |
+| 栏目 | `POST /classList/deleteBatch` | 批量删除栏目（`ids` 数组） |
 | 留言 | `POST /message/add` | 匿名提交留言（公开，需带 `code` 验证码） |
 | 留言 | `GET /message/listAll` | 查询留言列表 |
 | 留言 | `POST /message/update·delete` | 编辑 / 删除留言（后台） |
+| 留言 | `POST /message/deleteBatch` | 批量删除留言（`ids` 数组） |
 | 账号 | `POST /admin/login·logout` | 登录（需带 `code` 验证码）/ 退出 |
 | 账号 | `GET /admin/current` | 当前登录信息（未登录返回 `success: false`） |
-| 账号 | `POST /admin/updateAccount·addUser·resetPassword·deleteUser` | 修改自身账号 / 新增账号 / 重置密码 / 删除账号 |
+| 账号 | `POST /admin/updateAccount` | 修改自己的账号与密码（任意角色） |
+| 账号 | `GET /admin/users` | 账号列表（仅 `ADMIN`） |
+| 账号 | `POST /admin/addUser·resetPassword·deleteUser` | 新增 / 重置密码 / 删除账号（仅 `ADMIN`） |
+| 账号 | `POST /admin/updateUser·deleteUsers` | 修改指定账号 / 批量删除账号（仅 `ADMIN`） |
+| 账号 | `GET /admin/stats` | 概览统计（`ADMIN` 额外返回后台账号数） |
 | 关于 | `GET /about/info` | 构建时间、启动时间、JDK 与操作系统版本 |
 
 ## 本地运行

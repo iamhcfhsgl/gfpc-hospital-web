@@ -129,13 +129,17 @@ public class AdminController {
     }
 
     /**
-     * 后台账号列表
+     * 后台账号列表（仅超级管理员）
      */
     @GetMapping("/users")
     public Map<String, Object> users(HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        if (session.getAttribute(SESSION_KEY) == null) {
+        String role = loginRole(session);
+        if (role == null) {
             return fail(result, "登录已失效，请重新登录");
+        }
+        if (!"ADMIN".equals(role)) {
+            return fail(result, "仅超级管理员可查看账号列表");
         }
         String loginName = String.valueOf(session.getAttribute(SESSION_KEY));
         List<Map<String, Object>> list = new ArrayList<>();
@@ -153,13 +157,17 @@ public class AdminController {
     }
 
     /**
-     * 新增后台账号
+     * 新增后台账号（仅超级管理员）
      */
     @PostMapping("/addUser")
     public Map<String, Object> addUser(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        if (session.getAttribute(SESSION_KEY) == null) {
+        String role = loginRole(session);
+        if (role == null) {
             return fail(result, "登录已失效，请重新登录");
+        }
+        if (!"ADMIN".equals(role)) {
+            return fail(result, "仅超级管理员可新增账号");
         }
         String username = trim(body.get("username"));
         String password = trim(body.get("password"));
@@ -180,13 +188,17 @@ public class AdminController {
     }
 
     /**
-     * 重置指定账号的密码
+     * 重置指定账号的密码（仅超级管理员）
      */
     @PostMapping("/resetPassword")
     public Map<String, Object> resetPassword(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        if (session.getAttribute(SESSION_KEY) == null) {
+        String role = loginRole(session);
+        if (role == null) {
             return fail(result, "登录已失效，请重新登录");
+        }
+        if (!"ADMIN".equals(role)) {
+            return fail(result, "仅超级管理员可重置他人密码");
         }
         Long id = parseLong(body.get("id"));
         String password = trim(body.get("password"));
@@ -208,13 +220,17 @@ public class AdminController {
     }
 
     /**
-     * 删除后台账号
+     * 删除后台账号（仅超级管理员）
      */
     @PostMapping("/deleteUser")
     public Map<String, Object> deleteUser(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        if (session.getAttribute(SESSION_KEY) == null) {
+        String role = loginRole(session);
+        if (role == null) {
             return fail(result, "登录已失效，请重新登录");
+        }
+        if (!"ADMIN".equals(role)) {
+            return fail(result, "仅超级管理员可删除账号");
         }
         Long id = parseLong(body.get("id"));
         if (id == null) {
@@ -237,6 +253,128 @@ public class AdminController {
         result.put("success", ok);
         result.put("msg", ok ? "账号已删除" : "删除失败");
         return result;
+    }
+
+    /**
+     * 修改指定账号的登录名与密码（仅超级管理员）
+     */
+    @PostMapping("/updateUser")
+    public Map<String, Object> updateUser(@RequestBody Map<String, String> body, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        String role = loginRole(session);
+        if (role == null) {
+            return fail(result, "登录已失效，请重新登录");
+        }
+        if (!"ADMIN".equals(role)) {
+            return fail(result, "仅超级管理员可修改他人账号");
+        }
+        Long id = parseLong(body.get("id"));
+        if (id == null) {
+            return fail(result, "账号参数不正确");
+        }
+        AdminUser user = adminUserService.getById(id);
+        if (user == null) {
+            return fail(result, "账号不存在");
+        }
+        String username = trim(body.get("username"));
+        String password = trim(body.get("password"));
+        if (username.isEmpty()) {
+            return fail(result, "登录账号不能为空");
+        }
+        if (!username.equals(user.getUsername()) && findByUsername(username) != null) {
+            return fail(result, "该账号已被使用");
+        }
+        user.setUsername(username);
+        if (!password.isEmpty()) {
+            user.setPassword(password);
+        }
+        boolean ok = adminUserService.updateById(user);
+        if (ok && username.equals(String.valueOf(session.getAttribute(SESSION_KEY)))) {
+            session.setAttribute(SESSION_KEY, username);
+        }
+        result.put("success", ok);
+        result.put("msg", ok ? "账号已更新" : "更新失败");
+        result.put("username", username);
+        return result;
+    }
+
+    /**
+     * 批量删除后台账号（仅超级管理员，超级管理员账号与当前登录账号受保护）
+     */
+    @PostMapping("/deleteUsers")
+    public Map<String, Object> deleteUsers(@RequestBody Map<String, Object> body, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        String role = loginRole(session);
+        if (role == null) {
+            return fail(result, "登录已失效，请重新登录");
+        }
+        if (!"ADMIN".equals(role)) {
+            return fail(result, "仅超级管理员可删除账号");
+        }
+        List<Long> ids = parseIds(body.get("ids"));
+        if (ids.isEmpty()) {
+            return fail(result, "请先选择要删除的账号");
+        }
+        String loginName = String.valueOf(session.getAttribute(SESSION_KEY));
+        int deleted = 0;
+        int skipped = 0;
+        for (Long id : ids) {
+            AdminUser user = adminUserService.getById(id);
+            if (user == null || "ADMIN".equals(user.getRole()) || user.getUsername().equals(loginName)) {
+                skipped++;
+                continue;
+            }
+            if (adminUserService.removeById(id)) {
+                deleted++;
+            }
+        }
+        result.put("success", deleted > 0);
+        result.put("deleted", deleted);
+        result.put("skipped", skipped);
+        result.put("msg", deleted > 0
+                ? "已删除 " + deleted + " 个账号" + (skipped > 0 ? "，跳过 " + skipped + " 个受保护账号" : "")
+                : "没有可删除的账号（超级管理员与当前登录账号受保护）");
+        return result;
+    }
+
+    /**
+     * 后台统计数据（用户数仅超级管理员可见）
+     */
+    @GetMapping("/stats")
+    public Map<String, Object> stats(HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        String role = loginRole(session);
+        if (role == null) {
+            return fail(result, "登录已失效，请重新登录");
+        }
+        result.put("success", true);
+        result.put("role", role);
+        if ("ADMIN".equals(role)) {
+            result.put("users", adminUserService.count());
+        }
+        return result;
+    }
+
+    private String loginRole(HttpSession session) {
+        Object name = session.getAttribute(SESSION_KEY);
+        if (name == null) {
+            return null;
+        }
+        AdminUser user = findByUsername(String.valueOf(name));
+        return user == null ? null : user.getRole();
+    }
+
+    private List<Long> parseIds(Object raw) {
+        List<Long> ids = new ArrayList<>();
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                Long id = parseLong(item == null ? null : String.valueOf(item));
+                if (id != null) {
+                    ids.add(id);
+                }
+            }
+        }
+        return ids;
     }
 
     private AdminUser findByUsername(String username) {

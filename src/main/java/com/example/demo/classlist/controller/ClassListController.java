@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +57,29 @@ public class ClassListController {
     public Map<String, Object> delete(@RequestBody ClassList classList) {
         boolean ok = classListService.removeById(classList.getId());
         return result(ok, "删除成功", "删除失败");
+    }
+
+    /**
+     * 批量删除分类
+     */
+    @PostMapping("/deleteBatch")
+    public Map<String, Object> deleteBatch(@RequestBody Map<String, Object> body) {
+        List<Long> ids = new ArrayList<>();
+        Object raw = body.get("ids");
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                try {
+                    ids.add(Long.valueOf(String.valueOf(item)));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        if (ids.isEmpty()) {
+            return result(false, "已删除", "请先选择要删除的栏目");
+        }
+        boolean ok = classListService.removeByIds(ids);
+        Map<String, Object> map = result(ok, "已删除 " + ids.size() + " 个栏目", "批量删除失败");
+        return map;
     }
 
     private Map<String, Object> result(boolean ok, String successMsg, String failMsg) {

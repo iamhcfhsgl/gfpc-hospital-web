@@ -240,7 +240,7 @@
 
 <footer>
   <div class="footer-inner">
-    <span>© 2026 广药职附属医院 版权所有 ·
+    <span>© 2026 <a class="beian" href="https://www.gdyzy.edu.cn/index.do" target="_blank" rel="noopener" title="访问广东食品药品职业学院官网">广药职附属医院</a> 版权所有 ·
       <a class="beian" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备 00000000 号</a> ·
       <a class="beian" href="https://beian.mps.gov.cn/" target="_blank" rel="noopener">粤公网安备 00000000000000 号</a>
     </span>
@@ -248,7 +248,7 @@
       <a href="https://github.com/iamhcfhsgl/gfpc-hospital-web" target="_blank" rel="noopener">GitHub</a>
       <a id="footerMap">网站地图</a>
       <a id="footerPrivacy">隐私政策</a>
-      <a id="footerSite" title="点击复制本站地址"><span id="siteAddr">--</span><em class="net-tag" id="siteNet">--</em></a>
+      <a id="footerSite" title="点击复制本站地址"><span id="siteAddr">--</span><em class="net-tag" id="siteNet">--</em><em class="net-tag" id="siteScheme">--</em></a>
     </div>
   </div>
 </footer>
@@ -309,6 +309,7 @@ function greetText(){
   (function initSite() {
     var addrEl = document.getElementById('siteAddr');
     var netEl = document.getElementById('siteNet');
+    var schemeEl = document.getElementById('siteScheme');
     var linkEl = document.getElementById('footerSite');
     if (!addrEl || !netEl || !linkEl) { return; }
 
@@ -318,10 +319,19 @@ function greetText(){
       || /^10\./.test(host) || /^192\.168\./.test(host)
       || /^172\.(1[6-9]|2\d|3[01])\./.test(host)
       || /^169\.254\./.test(host) || /\.local$/i.test(host) || /\.lan$/i.test(host);
+    var secure = location.protocol === 'https:';
 
     addrEl.textContent = base;
     netEl.textContent = inner ? '内网' : '公网';
     if (!inner) { netEl.className = 'net-tag public'; }
+
+    if (schemeEl) {
+      schemeEl.textContent = secure ? 'HTTPS 安全访问' : 'HTTP 本地访问';
+      schemeEl.className = 'net-tag ' + (secure ? 'public' : '');
+      schemeEl.title = secure
+        ? '当前通过 HTTPS 加密连接访问，传输内容已加密'
+        : '当前通过 HTTP 明文访问，浏览器地址栏未显示安全锁';
+    }
 
     linkEl.addEventListener('click', function () {
       if (navigator.clipboard && navigator.clipboard.writeText) {
