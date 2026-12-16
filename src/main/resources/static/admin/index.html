@@ -535,6 +535,24 @@
             word-break: break-all;
         }
 
+        .net-tag {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-style: normal;
+            color: #1d6fe0;
+            background: rgba(29, 111, 224, .1);
+            border: 1px solid rgba(29, 111, 224, .22);
+        }
+
+        .net-tag.public {
+            color: #12a06a;
+            background: rgba(18, 160, 106, .1);
+            border-color: rgba(18, 160, 106, .24);
+        }
+
         /* ===== 手机端卡片列表（替代表格） ===== */
         .m-list {
             display: none;
@@ -817,14 +835,14 @@
 <div class="layui-header">
     <div class="menu-toggle" id="btnMenu"><i class="layui-icon layui-icon-shrink-right"></i></div>
     <div class="admin-logo">
-        <div class="logo-mark"><img src="../logo.png" alt="广药职附属医院"></div>
+        <div class="logo-mark"><img src="../images/logo.png" alt="广药职附属医院"></div>
         <div>
             <span class="logo-name">广药职附属医院</span>
             <span class="logo-sub">ADMIN CONSOLE</span>
         </div>
     </div>
     <ul class="layui-nav header-right" style="position:absolute;right:16px;top:0;">
-        <li class="layui-nav-item"><a href="/index.html" target="_blank"><i class="layui-icon layui-icon-website"></i>前台首页</a></li>
+        <li class="layui-nav-item"><a href="../index.html" target="_blank"><i class="layui-icon layui-icon-website"></i>前台首页</a></li>
         <li class="layui-nav-item">
             <a href="javascript:;"><i class="layui-icon layui-icon-username"></i><span id="adminName">管理员</span><span class="acc-caret"></span></a>
             <dl class="layui-nav-child">
@@ -871,7 +889,7 @@
     <div class="page active" id="page-dashboard">
         <div class="banner">
             <h2>欢迎回来，<span id="welcomeName">管理员</span></h2>
-            <p>广药职附属医院官网内容管理系统 · 左侧选择功能，右侧进行维护</p>
+            <p>广药职附属医院官网内容管理系统 · 左侧选择功能，右侧进行维护 · 当前 <em class="net-tag" id="dashNet">--</em> <span id="dashHost"></span></p>
         </div>
 
         <div class="stats">
@@ -1014,6 +1032,8 @@
                 <li><b>服务启动时间</b><span id="aboutStart">--</span></li>
                 <li><b>运行环境</b><span id="aboutEnv">--</span></li>
                 <li><b>版本</b><span id="aboutVersion">--</span></li>
+                <li><b>本站地址</b><span><a href="javascript:;" id="aboutSite" title="点击复制本站地址">--</a> <em class="net-tag" id="aboutNet">--</em></span></li>
+                <li><b>公网演示地址</b><span id="aboutPublic">--</span></li>
                 <li><b>项目仓库</b><span><a id="aboutRepo" href="https://github.com/iamhcfhsgl/gfpc-hospital-web" target="_blank" rel="noopener">github.com/iamhcfhsgl/gfpc-hospital-web</a></span></li>
             </ul>
         </div>
@@ -1025,8 +1045,8 @@
                 <li><b>访问地址</b><span id="aboutHost">--</span></li>
                 <li><b>数据接口</b><span>/classList/listAll · /classList/add · /classList/update · /classList/delete · /message/listAll · /message/add · /message/update · /message/delete · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/resetPassword · /admin/deleteUser · /about/info</span></li>
                 <li><b>数据表</b><span>hosi.class_list（id / class_name / memo）· hosi.message（id / nickname / content / create_time）· hosi.admin_user（id / username / password / role）</span></li>
-                <li><b>登录入口</b><span>/images/admin/login.html（默认 admin / 123456）</span></li>
-                <li><b>后台入口</b><span>/images/admin/admin.html</span></li>
+                <li><b>登录入口</b><span>/admin/login.html（默认 admin / 123456）</span></li>
+                <li><b>后台入口</b><span>/admin</span></li>
             </ul>
         </div>
 
@@ -1036,7 +1056,7 @@
                 <li><b>后端框架</b><span>Spring Boot 4.2.0 · Spring MVC · 内嵌 Tomcat</span></li>
                 <li><b>持久层</b><span>MyBatis-Plus 3.5.19（mybatis-plus-spring-boot4-starter）· HikariCP 连接池</span></li>
                 <li><b>数据库</b><span>MySQL 8.4（Docker 容器部署，库名 hosi，utf8mb4）</span></li>
-                <li><b>前端</b><span>LayUI 2.9.21 · 原生 HTML/CSS/JavaScript · 响应式布局（桌面侧栏 / 手机抽屉）</span></li>
+                <li><b>前端</b><span>LayUI 2.9.21 · 原生 HTML/CSS/JavaScript · 桌面端布局（侧栏可折叠）</span></li>
                 <li><b>构建</b><span>JDK 21 · Maven 3.9 · spring-boot-maven-plugin（build-info）</span></li>
                 <li><b>会话</b><span>HttpSession（ADMIN_USER），登录守卫 + 角色区分 ADMIN / STAFF</span></li>
             </ul>
@@ -1050,7 +1070,7 @@
                 <li><b>LayUI</b><span>MIT License · 后台管理界面组件库</span></li>
                 <li><b>MySQL</b><span>GPL v2 · 关系型数据库</span></li>
                 <li><b>HikariCP</b><span>Apache License 2.0 · 高性能数据库连接池</span></li>
-                <li><b>图标与图片</b><span>医院 Logo 由 AI 生成，院区大图用于教学演示，如有版权问题请联系替换</span></li>
+                <li><b>图标与图片</b><span>站点 Logo 使用广东食品药品职业学院校徽（本校素材），院区大图取自公开网络图库，仅用于教学演示</span></li>
                 <li><b>说明</b><span>本项目为广东食品药品职业学院软件技术专业 JAVA Web 课程实训作品，仅用于教学演示，非真实医院官网</span></li>
             </ul>
         </div>
@@ -1815,7 +1835,51 @@
         });
 
         $('#statPort').text(location.port || '80');
-        $('#aboutHost').text(location.origin + '/index.html');
+
+        (function initSite() {
+            var PUBLIC_DEMO = '';
+
+            function siteBase() {
+                var idx = location.pathname.indexOf('/admin');
+                var prefix = idx >= 0 ? location.pathname.substring(0, idx) : '';
+                return location.origin + prefix;
+            }
+
+            function isInnerHost(host) {
+                return host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '[::1]'
+                    || /^10\./.test(host) || /^192\.168\./.test(host)
+                    || /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+                    || /^169\.254\./.test(host) || /\.local$/i.test(host) || /\.lan$/i.test(host);
+            }
+
+            var base = siteBase();
+            var inner = isInnerHost(location.hostname);
+            var tag = inner ? '内网' : '公网';
+
+            $('#dashNet').text(tag).toggleClass('public', !inner);
+            $('#dashHost').text(base + '/');
+            $('#aboutSite').text(base + '/');
+            $('#aboutNet').text(tag).toggleClass('public', !inner);
+            $('#aboutHost').text(base + '/index.html');
+            if (inner) {
+                $('#aboutPublic').text(PUBLIC_DEMO || '暂无（当前为内网环境访问）');
+            } else {
+                $('#aboutPublic').html('<a href="' + base + '/" target="_blank" rel="noopener">' + base + '/</a>');
+            }
+
+            $('#aboutSite').on('click', function () {
+                var text = base + '/';
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(function () {
+                        layui.layer.msg('已复制：' + text, {icon: 1});
+                    }).catch(function () {
+                        layui.layer.msg(text, {time: 3000});
+                    });
+                } else {
+                    layui.layer.msg(text, {time: 3000});
+                }
+            });
+        })();
 
         (function loadAbout() {
             function put(sel, v) {

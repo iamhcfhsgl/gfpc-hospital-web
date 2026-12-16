@@ -137,6 +137,22 @@
             box-shadow: 0 0 0 3px rgba(29, 111, 224, .12);
         }
 
+        .code-field input {
+            padding-right: 118px;
+        }
+
+        .captcha-img {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            width: 106px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid #e2eaf0;
+            background: #f2f7fd;
+            cursor: pointer;
+        }
+
         .btn-login {
             width: 100%;
             height: 44px;
@@ -192,7 +208,7 @@
 
 <div class="login-box">
     <div class="login-brand">
-        <div class="logo-mark"><img src="../logo.png" alt="广药职附属医院"></div>
+        <div class="logo-mark"><img src="../images/logo.png" alt="广药职附属医院"></div>
         <div>
             <span class="logo-name">广药职附属医院</span>
             <span class="logo-sub">ADMIN CONSOLE</span>
@@ -209,6 +225,11 @@
     <div class="field">
         <i class="layui-icon layui-icon-password"></i>
         <input type="password" id="password" placeholder="登录密码" autocomplete="current-password">
+    </div>
+    <div class="field code-field">
+        <i class="layui-icon layui-icon-auz"></i>
+        <input type="text" id="code" placeholder="验证码" maxlength="4" autocomplete="off">
+        <img class="captcha-img" id="captchaImg" alt="验证码" title="点击刷新验证码">
     </div>
 
     <button type="button" class="btn-login" id="btnLogin">登 录</button>
@@ -232,6 +253,13 @@
         var $ = layui.$, layer = layui.layer;
 
         var switching = location.search.indexOf('switch=1') > -1;
+
+        function refreshCaptcha() {
+            $('#captchaImg').attr('src', '../captcha?t=' + Date.now());
+        }
+
+        refreshCaptcha();
+
         if (switching) {
             $('#username').val('');
             $('#password').val('');
@@ -243,7 +271,7 @@
                 })
                 .then(function (data) {
                     if (data && data.success === true) {
-                        location.replace('admin.html');
+                        location.replace('./');
                     }
                 })
                 .catch(function () {
@@ -253,15 +281,20 @@
         function doLogin() {
             var username = $.trim($('#username').val());
             var password = $.trim($('#password').val());
+            var code = $.trim($('#code').val());
             if (!username || !password) {
                 layer.msg('请输入账号和密码', {icon: 0});
+                return;
+            }
+            if (!code) {
+                layer.msg('请输入验证码', {icon: 0});
                 return;
             }
             var btn = $('#btnLogin').prop('disabled', true).text('登录中…');
             fetch('/admin/login', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json;charset=UTF-8'},
-                body: JSON.stringify({username: username, password: password})
+                body: JSON.stringify({username: username, password: password, code: code})
             }).then(function (res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
@@ -269,21 +302,30 @@
                 if (data && data.success === true) {
                     layer.msg('登录成功', {icon: 1, time: 600});
                     setTimeout(function () {
-                        location.replace('admin.html');
+                        location.replace('./');
                     }, 500);
                     return;
                 }
                 btn.prop('disabled', false).text('登 录');
+                $('#code').val('');
+                refreshCaptcha();
                 layer.msg((data && data.msg) || '登录失败', {icon: 2});
             }).catch(function (err) {
                 btn.prop('disabled', false).text('登 录');
+                $('#code').val('');
+                refreshCaptcha();
                 layer.msg('登录失败：' + err.message, {icon: 2});
             });
         }
 
         $('#btnLogin').on('click', doLogin);
 
-        $('#username, #password').on('keydown', function (e) {
+        $('#captchaImg').on('click', function () {
+            $('#code').val('');
+            refreshCaptcha();
+        });
+
+        $('#username, #password, #code').on('keydown', function (e) {
             if (e.key === 'Enter') doLogin();
         });
     });

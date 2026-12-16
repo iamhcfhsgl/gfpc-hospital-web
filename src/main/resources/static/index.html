@@ -157,6 +157,8 @@
   .footer-inner a{cursor:pointer;color:inherit;}
   .footer-inner a:hover{color:var(--brand);}
   .footer-inner .beian{border-bottom:1px dashed rgba(147,169,182,.6);}
+  .net-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-style:normal;color:#1d6fe0;background:rgba(29,111,224,.1);border:1px solid rgba(29,111,224,.22);}
+  .net-tag.public{color:#12a06a;background:rgba(18,160,106,.1);border-color:rgba(18,160,106,.24);}
 
   @media(max-width:900px){
     .topbar-inner{padding:0 14px;gap:10px;height:62px;}
@@ -197,7 +199,7 @@
       <a class="top-action primary" id="topBoard" href="javascript:;">
         <span>留言建议</span>
       </a>
-      <a class="top-action" href="images/admin/admin.html">
+      <a class="top-action" href="admin/">
         <span>后台管理</span>
       </a>
     </div>
@@ -246,6 +248,7 @@
       <a href="https://github.com/iamhcfhsgl/gfpc-hospital-web" target="_blank" rel="noopener">GitHub</a>
       <a id="footerMap">网站地图</a>
       <a id="footerPrivacy">隐私政策</a>
+      <a id="footerSite" title="点击复制本站地址"><span id="siteAddr">--</span><em class="net-tag" id="siteNet">--</em></a>
     </div>
   </div>
 </footer>
@@ -302,6 +305,32 @@ function greetText(){
   var list = document.getElementById('navList');
   var items = [];
   var msgLi = null;
+
+  (function initSite() {
+    var addrEl = document.getElementById('siteAddr');
+    var netEl = document.getElementById('siteNet');
+    var linkEl = document.getElementById('footerSite');
+    if (!addrEl || !netEl || !linkEl) { return; }
+
+    var base = location.origin + location.pathname.replace(/[^/]*$/, '');
+    var host = location.hostname;
+    var inner = host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0'
+      || /^10\./.test(host) || /^192\.168\./.test(host)
+      || /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+      || /^169\.254\./.test(host) || /\.local$/i.test(host) || /\.lan$/i.test(host);
+
+    addrEl.textContent = base;
+    netEl.textContent = inner ? '内网' : '公网';
+    if (!inner) { netEl.className = 'net-tag public'; }
+
+    linkEl.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(base);
+      }
+      addrEl.textContent = '已复制';
+      setTimeout(function () { addrEl.textContent = base; }, 1500);
+    });
+  })();
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -374,6 +403,9 @@ function greetText(){
     '.mb-form input:focus,.mb-form textarea:focus{border-color:#8fc0f4;box-shadow:0 0 0 3px rgba(29,111,224,.1);}' +
     '.mb-form textarea{height:112px;resize:vertical;line-height:1.7;}' +
     '.mb-row{margin-bottom:12px;}' +
+    '.mb-code{display:flex;align-items:center;gap:10px;}' +
+    '.mb-code input{flex:1 1 auto;}' +
+    '.mb-code img{flex:0 0 auto;width:120px;height:40px;border:1px solid #dfeaf1;border-radius:9px;background:#f2f7fd;cursor:pointer;}' +
     '.mb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;}' +
     '.mb-tip{font-size:12px;color:#93a9b6;}' +
     '.mb-btn{border:0;border-radius:9px;padding:10px 26px;background:#1d6fe0;color:#fff;font-size:13.5px;font-family:inherit;cursor:pointer;transition:.2s;}' +
@@ -395,6 +427,7 @@ function greetText(){
       '<div class="mb-form">' +
       '<div class="mb-row"><label>昵称（可不填，默认匿名网友）</label><input id="mbName" maxlength="50" placeholder="匿名网友"></div>' +
       '<div class="mb-row"><label>留言内容（必填）</label><textarea id="mbText" maxlength="1000" placeholder="请写下您的建议或意见，最多 1000 字"></textarea></div>' +
+      '<div class="mb-row"><label>验证码（必填）</label><div class="mb-code"><input id="mbCode" maxlength="4" placeholder="请输入右侧验证码" autocomplete="off"><img id="mbCaptcha" alt="验证码" title="点击刷新验证码"></div></div>' +
       '<div class="mb-foot"><span class="mb-tip" id="mbTip">0 / 1000</span><button class="mb-btn" id="mbSend" type="button">提交留言</button></div>' +
       '</div>' +
       '<div class="mb-title">最新留言</div>' +
@@ -410,8 +443,21 @@ function greetText(){
     var box = doc.getElementById('mbList');
     var nameEl = doc.getElementById('mbName');
     var textEl = doc.getElementById('mbText');
+    var codeEl = doc.getElementById('mbCode');
+    var capImg = doc.getElementById('mbCaptcha');
     var tip = doc.getElementById('mbTip');
     var btn = doc.getElementById('mbSend');
+
+    function refreshCaptcha() {
+      capImg.src = 'captcha?t=' + Date.now();
+    }
+
+    refreshCaptcha();
+    capImg.addEventListener('click', function () {
+      codeEl.value = '';
+      refreshCaptcha();
+      codeEl.focus();
+    });
 
     function loadList() {
       fetch('/message/listAll', { cache: 'no-store' })
@@ -445,12 +491,19 @@ function greetText(){
         textEl.focus();
         return;
       }
+      var code = codeEl.value.trim();
+      if (!code) {
+        tip.style.color = '#e06c6c';
+        tip.textContent = '请填写验证码';
+        codeEl.focus();
+        return;
+      }
       btn.disabled = true;
       btn.textContent = '提交中...';
       fetch('/message/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nickname: nameEl.value.trim(), content: content })
+        body: JSON.stringify({ nickname: nameEl.value.trim(), content: content, code: code })
       })
         .then(function (res) { return res.json(); })
         .then(function (res) {
@@ -459,10 +512,14 @@ function greetText(){
           if (res && res.success) {
             nameEl.value = '';
             textEl.value = '';
+            codeEl.value = '';
+            refreshCaptcha();
             tip.style.color = '#22a06b';
             tip.textContent = '提交成功，留言已公开且不可修改';
             loadList();
           } else {
+            codeEl.value = '';
+            refreshCaptcha();
             tip.style.color = '#e06c6c';
             tip.textContent = (res && res.msg) || '提交失败，请稍后重试';
           }
@@ -470,6 +527,7 @@ function greetText(){
         .catch(function () {
           btn.disabled = false;
           btn.textContent = '提交留言';
+          refreshCaptcha();
           tip.style.color = '#e06c6c';
           tip.textContent = '网络异常，请稍后重试';
         });

@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
  * Mapper 接口
- * @author hjj
+ * @author anxy
  * @since 2026-12-15
  */
 @Mapper

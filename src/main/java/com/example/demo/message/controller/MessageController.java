@@ -1,7 +1,9 @@
 package com.example.demo.message.controller;
 
+import com.example.demo.captcha.CaptchaUtil;
 import com.example.demo.message.entity.Message;
 import com.example.demo.message.service.IMessageService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,7 +22,7 @@ import java.util.Map;
  * 官网留言建议接口：前台匿名提交（提交后不可修改），后台查询 / 编辑 / 删除
  * </p>
  *
- * @author hjj
+ * @author anxy
  * @since 2026-12-16
  */
 @RestController
@@ -37,13 +39,18 @@ public class MessageController {
     }
 
     /**
-     * 前台匿名留言，提交后不可修改
+     * 前台匿名留言，提交前需通过图形验证码，提交后不可修改
      */
     @PostMapping("/add")
-    public Map<String, Object> add(@RequestBody Message message) {
+    public Map<String, Object> add(@RequestBody Map<String, Object> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        String content = message.getContent() == null ? "" : message.getContent().trim();
-        String nickname = message.getNickname() == null ? "" : message.getNickname().trim();
+        if (!CaptchaUtil.verify(session, str(body.get("code")))) {
+            result.put("success", false);
+            result.put("msg", "验证码错误或已过期，请重新输入");
+            return result;
+        }
+        String content = str(body.get("content")).trim();
+        String nickname = str(body.get("nickname")).trim();
         if (content.isEmpty()) {
             result.put("success", false);
             result.put("msg", "留言内容不能为空");
@@ -60,7 +67,7 @@ public class MessageController {
         if (nickname.length() > 50) {
             nickname = nickname.substring(0, 50);
         }
-        message.setId(null);
+        Message message = new Message();
         message.setNickname(nickname);
         message.setContent(content);
         message.setCreateTime(LocalDateTime.now());
@@ -68,6 +75,10 @@ public class MessageController {
         result.put("success", ok);
         result.put("msg", ok ? "留言提交成功，感谢您的建议" : "留言提交失败，请稍后重试");
         return result;
+    }
+
+    private static String str(Object value) {
+        return value == null ? "" : String.valueOf(value);
     }
 
     /**

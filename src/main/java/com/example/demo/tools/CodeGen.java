@@ -12,7 +12,7 @@ public class CodeGen {
                 "root",
                 "@hsyh160226X")
             .globalConfig(builder -> builder
-                    .author("hjj")                 // 作者
+                    .author("anxy")                 // 作者
                     .outputDir("D:\\src\\main\\java")   // 生成目录
                     .enableSwagger()                    // swagger 注解
                     .dateType(DateType.ONLY_DATE))

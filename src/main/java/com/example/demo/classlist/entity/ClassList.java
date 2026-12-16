@@ -14,7 +14,7 @@ import lombok.Setter;
  * 课程列表
  * </p>
  *
- * @author hjj
+ * @author anxy
  * @since 2026-12-15
  */
 @Getter

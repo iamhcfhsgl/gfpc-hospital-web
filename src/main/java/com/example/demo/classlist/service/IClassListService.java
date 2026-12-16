@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * 课程列表 服务类
  * </p>
  *
- * @author hjj
+ * @author anxy
  * @since 2026-12-15
  */
 public interface IClassListService extends IService<ClassList> {

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
  * 课程列表 服务实现类
  * </p>
  *
- * @author hjj
+ * @author anxy
  * @since 2026-12-15
  */
 @Service

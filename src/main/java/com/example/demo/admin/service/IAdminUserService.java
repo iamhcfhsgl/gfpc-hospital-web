@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * 后台管理账号 服务类
  * </p>
  *
- * @author hjj
+ * @author anxy
  * @since 2026-12-16
  */
 public interface IAdminUserService extends IService<AdminUser> {

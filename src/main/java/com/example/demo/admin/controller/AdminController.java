@@ -3,6 +3,7 @@ package com.example.demo.admin.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.admin.entity.AdminUser;
 import com.example.demo.admin.service.IAdminUserService;
+import com.example.demo.captcha.CaptchaUtil;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpSession;
@@ -28,13 +29,20 @@ public class AdminController {
     private IAdminUserService adminUserService;
 
     /**
-     * 登录
+     * 登录（需图形验证码）
      */
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestBody AdminUser adminUser, HttpSession session) {
+    public Map<String, Object> login(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        AdminUser user = findByUsername(adminUser.getUsername());
-        if (user == null || !user.getPassword().equals(adminUser.getPassword())) {
+        if (!CaptchaUtil.verify(session, body.get("code"))) {
+            result.put("success", false);
+            result.put("msg", "验证码错误或已过期，请重新输入");
+            return result;
+        }
+        String username = body.get("username") == null ? "" : body.get("username").trim();
+        String password = body.get("password") == null ? "" : body.get("password").trim();
+        AdminUser user = findByUsername(username);
+        if (user == null || !user.getPassword().equals(password)) {
             result.put("success", false);
             result.put("msg", "用户名或密码错误");
             return result;

@@ -11,13 +11,13 @@
 - 顶栏品牌区、随时间段变化的问候语（早上好 / 上午好 / 中午好 / 下午好 / 晚上好）、留言建议与后台管理入口
 - 医院服务导航：栏目列表由 `/classList/listAll` 动态渲染，点击切换右侧内容（iframe 承载，正文支持换行）
 - 面包屑：`首页 / 当前栏目`，「首页」可点击回到第一个栏目，右侧显示实时日期
-- 留言建议：匿名提交（昵称可留空，默认「匿名网友」），提交后不可修改或删除，由后台审核处理
+- 留言建议：匿名提交（昵称可留空，默认「匿名网友」），提交前需通过本地图形验证码，提交后不可修改或删除，由后台审核处理
 - 页脚：网站地图（按数据库栏目动态生成）、隐私政策、GitHub 仓库入口、ICP 备案与公安备案链接
 - 响应式：≤900px 切换为手机布局，导航横向滑动，内容区整宽
 
-### 后台（`/images/admin/admin.html`）
+### 后台（访问 `/admin`）
 
-- 登录守卫：未登录访问自动跳转 `login.html`，支持 `?switch=1` 切换账号
+- 登录守卫：未登录访问自动跳转 `login.html`，登录需账号、密码与图形验证码，支持 `?switch=1` 切换账号
 - 右上角账号下拉：账号设置 / 切换账号 / 退出登录
 - 菜单栏可折叠：桌面折叠后内容区满宽并记忆状态，手机端为抽屉式（右上角关闭 + 遮罩）
 - 数据概览：栏目总数、留言总数、接口状态、刷新时间、当前端口
@@ -54,11 +54,11 @@ demo
         ├── application.yml               端口、数据源配置
         └── static
             ├── index.html                前台首页（单页 + iframe 内容区）
-            ├── images/logo.png           医院 Logo
+            ├── images/logo.png           站点 Logo（校徽）
             ├── images/hero.jpg           首屏大图
-            └── images/admin
-                ├── login.html            登录页
-                └── admin.html            后台主页（LayUI 经典后台布局）
+            └── admin
+                ├── index.html            后台主页（LayUI 经典后台布局，访问入口 /admin）
+                └── login.html            登录页（账号密码 + 图形验证码）
 ```
 
 ## 数据库
@@ -93,12 +93,13 @@ CREATE TABLE admin_user (
 
 | 模块 | 接口 | 说明 |
 | --- | --- | --- |
+| 验证码 | `GET /captcha` | 生成四位图形验证码（PNG），验证码存于会话，校验即失效 |
 | 栏目 | `GET /classList/listAll` | 查询全部栏目（返回 `id / class_name / memo`） |
 | 栏目 | `POST /classList/add·update·delete` | 新增 / 修改 / 删除栏目（字段 `className`、`memo`、`id`） |
-| 留言 | `POST /message/add` | 匿名提交留言（公开） |
+| 留言 | `POST /message/add` | 匿名提交留言（公开，需带 `code` 验证码） |
 | 留言 | `GET /message/listAll` | 查询留言列表 |
 | 留言 | `POST /message/update·delete` | 编辑 / 删除留言（后台） |
-| 账号 | `POST /admin/login·logout` | 登录 / 退出 |
+| 账号 | `POST /admin/login·logout` | 登录（需带 `code` 验证码）/ 退出 |
 | 账号 | `GET /admin/current` | 当前登录信息（未登录返回 `success: false`） |
 | 账号 | `POST /admin/updateAccount·addUser·resetPassword·deleteUser` | 修改自身账号 / 新增账号 / 重置密码 / 删除账号 |
 | 关于 | `GET /about/info` | 构建时间、启动时间、JDK 与操作系统版本 |
@@ -122,8 +123,8 @@ CREATE TABLE admin_user (
 
 4. 访问地址：
    - 前台：<http://localhost:8080/index.html>
-   - 登录：<http://localhost:8080/images/admin/login.html>
-   - 后台：<http://localhost:8080/images/admin/admin.html>
+   - 后台登录：<http://localhost:8080/admin/login.html>
+   - 后台主页：<http://localhost:8080/admin>
 
 ## 开源致谢
 
@@ -133,7 +134,7 @@ CREATE TABLE admin_user (
 - [MySQL](https://www.mysql.com/) — GPL v2，关系型数据库
 - [HikariCP](https://github.com/brettwooldridge/HikariCP) — Apache License 2.0，数据库连接池
 
-医院 Logo 由 AI 生成，院区大图用于教学演示；如有版权问题请联系替换。
+站点 Logo 使用广东食品药品职业学院校徽（本校素材），院区大图取自公开网络图库，仅用于教学演示。
 
 ## 声明
 
