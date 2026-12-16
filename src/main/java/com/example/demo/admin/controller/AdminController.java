@@ -116,6 +116,11 @@ public class AdminController {
             result.put("msg", "该账号已被使用");
             return result;
         }
+        if (newPassword.equals(oldPassword)) {
+            result.put("success", false);
+            result.put("msg", "新密码不能与原密码相同");
+            return result;
+        }
         user.setUsername(newUsername);
         user.setPassword(newPassword);
         boolean ok = adminUserService.updateById(user);
@@ -212,6 +217,9 @@ public class AdminController {
         if (user == null) {
             return fail(result, "账号不存在");
         }
+        if (password.equals(user.getPassword())) {
+            return fail(result, "新密码不能与原密码相同");
+        }
         user.setPassword(password);
         boolean ok = adminUserService.updateById(user);
         result.put("success", ok);
@@ -283,6 +291,9 @@ public class AdminController {
         }
         if (!username.equals(user.getUsername()) && findByUsername(username) != null) {
             return fail(result, "该账号已被使用");
+        }
+        if (!password.isEmpty() && password.equals(user.getPassword())) {
+            return fail(result, "新密码不能与原密码相同");
         }
         user.setUsername(username);
         if (!password.isEmpty()) {

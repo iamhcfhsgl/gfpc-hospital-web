@@ -74,13 +74,6 @@
             gap: 10px;
             height: 100%;
             padding-left: 56px;
-            text-decoration: none;
-            color: inherit;
-            cursor: pointer;
-        }
-
-        .admin-logo:hover .logo-name {
-            color: var(--primary, #1d6fe0);
         }
 
         .logo-mark {
@@ -293,11 +286,13 @@
         }
 
         .banner {
-            background: linear-gradient(120deg, #0f2f4a, #1a4d75 60%, #1d6fe0);
+            background: linear-gradient(100deg, rgba(9, 31, 51, .94) 0%, rgba(13, 52, 84, .86) 46%, rgba(20, 84, 150, .52) 100%),
+            url("../images/admin-banner.jpg") center/cover no-repeat;
             color: #fff;
             border-radius: 10px;
             padding: 22px 26px;
             margin-bottom: 14px;
+            overflow: hidden;
         }
 
         .banner h2 {
@@ -330,6 +325,12 @@
             display: flex;
             align-items: center;
             gap: 14px;
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+
+        .stat:hover {
+            box-shadow: 0 10px 22px rgba(15, 47, 74, .12);
+            transform: translateY(-1px);
         }
 
         .stat .ico {
@@ -593,12 +594,6 @@
 
         .stat.clickable {
             cursor: pointer;
-            transition: box-shadow .2s ease, transform .2s ease;
-        }
-
-        .stat.clickable:hover {
-            box-shadow: 0 10px 22px rgba(15, 47, 74, .12);
-            transform: translateY(-1px);
         }
 
         /* ===== 概览：栏目一览折叠预览 ===== */
@@ -644,13 +639,58 @@
             display: none;
             padding: 0 2px 12px 26px;
             font-size: 12.5px;
-            line-height: 1.8;
+            line-height: 1.9;
             color: #5d7f99;
-            word-break: break-all;
+            white-space: pre-wrap;
+            word-break: break-word;
         }
 
         .dash-item.open .dash-prev {
             display: block;
+        }
+
+        /* ===== 表格勾选列 ===== */
+        .layui-table-view .laytable-cell-checkbox {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            text-overflow: clip;
+        }
+
+        .layui-table-view .laytable-cell-checkbox input[name="layTableCheckbox"] {
+            display: none !important;
+        }
+
+        .layui-table-view .layui-table-cell .layui-form-checkbox[lay-skin="primary"] {
+            top: 0;
+            margin: 0;
+        }
+
+        /* ===== 关于页折叠卡片 ===== */
+        .card.collapsible .card-head {
+            cursor: pointer;
+            user-select: none;
+            margin-bottom: 0;
+        }
+
+        .card.collapsible .card-head .card-arrow {
+            font-size: 12px;
+            color: #8fa9b9;
+            margin-left: 10px;
+            transition: transform .2s ease;
+        }
+
+        .card.collapsible:not(.collapsed) .card-head {
+            margin-bottom: 12px;
+        }
+
+        .card.collapsible:not(.collapsed) .card-head .card-arrow {
+            transform: rotate(180deg);
+        }
+
+        .card.collapsible.collapsed .info-list {
+            display: none;
         }
 
         /* ===== 批量操作（勾选式） ===== */
@@ -940,11 +980,11 @@
             }
 
             .table-only {
-                display: none;
+                display: block;
             }
 
             .m-list {
-                display: block;
+                display: none;
             }
 
             .page {
@@ -1039,13 +1079,13 @@
 
 <div class="layui-header">
     <div class="menu-toggle" id="btnMenu"><i class="layui-icon layui-icon-shrink-right"></i></div>
-    <a class="admin-logo" href="../index.html" title="返回官网前台">
+    <div class="admin-logo">
         <div class="logo-mark"><img src="../images/logo.png" alt="广药职附属医院"></div>
         <div>
             <span class="logo-name">广药职附属医院</span>
             <span class="logo-sub">ADMIN CONSOLE</span>
         </div>
-    </a>
+    </div>
     <ul class="layui-nav header-right" style="position:absolute;right:16px;top:0;">
         <li class="layui-nav-item"><a href="../index.html" target="_blank"><i class="layui-icon layui-icon-website"></i>前台首页</a></li>
         <li class="layui-nav-item">
@@ -1254,7 +1294,7 @@
     </div>
 
     <div class="page" id="page-about">
-        <div class="card">
+        <div class="card collapsible">
             <div class="card-head"><b>构建信息</b></div>
             <ul class="info-list">
                 <li><b>本次构建时间</b><span id="aboutBuild">--</span></li>
@@ -1267,7 +1307,17 @@
             </ul>
         </div>
 
-        <div class="card">
+        <div class="card collapsible collapsed">
+            <div class="card-head"><b>作者信息</b></div>
+            <ul class="info-list">
+                <li><b>作者</b><span>anxy</span></li>
+                <li><b>GitHub</b><span><a href="https://github.com/iamhcfhsgl" target="_blank" rel="noopener">github.com/iamhcfhsgl</a></span></li>
+                <li><b>邮箱</b><span><a href="mailto:hsyhyyds@gmail.com">hsyhyyds@GMAIL.COM</a></span></li>
+                <li><b>项目地址</b><span><a href="https://github.com/iamhcfhsgl/gfpc-hospital-web" target="_blank" rel="noopener">gfpc-hospital-web</a></span></li>
+            </ul>
+        </div>
+
+        <div class="card collapsible collapsed">
             <div class="card-head"><b>更新日志</b>
                 <a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-xs" id="btnChangelog">查看当前版本</a>
             </div>
@@ -1276,7 +1326,7 @@
             </ul>
         </div>
 
-        <div class="card">
+        <div class="card collapsible collapsed">
             <div class="card-head"><b>运行环境</b></div>
             <ul class="info-list">
                 <li><b>项目</b><span>广药职附属医院官网 demo（Spring Boot + MyBatis-Plus）</span></li>
@@ -1288,7 +1338,7 @@
             </ul>
         </div>
 
-        <div class="card">
+        <div class="card collapsible collapsed">
             <div class="card-head"><b>技术栈</b></div>
             <ul class="info-list">
                 <li><b>后端框架</b><span>Spring Boot 4.2.0 · Spring MVC · 内嵌 Tomcat</span></li>
@@ -1300,7 +1350,7 @@
             </ul>
         </div>
 
-        <div class="card">
+        <div class="card collapsible collapsed">
             <div class="card-head"><b>开源致谢</b></div>
             <ul class="info-list">
                 <li><b>Spring Boot</b><span>Apache License 2.0 · 应用框架与自动装配</span></li>
@@ -1439,6 +1489,7 @@
         };
 
         var rows = [];
+        var dashSnap = '';
 
         function esc(s) {
             return String(s == null ? '' : s)
@@ -1545,8 +1596,20 @@
         var SELECT_CFG = {
             classTable: {url: '/classList/deleteBatch', label: '栏目', count: '#cntClass', del: '#btnDelClass', all: '#btnAllClass', data: function () { return rows; }, reload: function () { loadData(true); }},
             msgTable: {url: '/message/deleteBatch', label: '留言', count: '#cntMsg', del: '#btnDelMsg', all: '#btnAllMsg', data: function () { return msgRows; }, reload: function () { loadMessages(); }},
-            userTable: {url: '/admin/deleteUsers', label: '账号', count: '#cntUser', del: '#btnDelUser', all: '#btnAllUser', data: function () { return userRows; }, reload: function () { loadUsers(); }}
+            userTable: {url: '/admin/deleteUsers', label: '账号', count: '#cntUser', del: '#btnDelUser', all: '#btnAllUser', data: function () { return userTableData(); }, reload: function () { loadUsers(); }}
         };
+
+        SELECT_CFG.userTable.protect = function (row) {
+            return row.role === 'ADMIN' || row.username === currentUser;
+        };
+
+        function userTableData() {
+            return (userRows || []).map(function (r) {
+                var copy = $.extend({}, r);
+                if (SELECT_CFG.userTable.protect(copy)) copy.LAY_DISABLED = true;
+                return copy;
+            });
+        }
 
         function checkedRows(filter) {
             try {
@@ -1648,7 +1711,7 @@
             page: {limit: 10, limits: [10, 20, 50]},
             even: true,
             cols: [[
-                {type: 'checkbox', width: 46, align: 'center'},
+                {type: 'checkbox', width: 54, align: 'center'},
                 {field: 'id', title: '编号', width: isPhone ? 60 : 80, align: 'center', sort: true},
                 {field: 'username', title: '登录账号', minWidth: isPhone ? 150 : 200, templet: function (d) {
                     var tag = d.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
@@ -1683,7 +1746,7 @@
                 .then(function (body) {
                     if (!body || body.success !== true) throw new Error((body && body.msg) || '加载失败');
                     userRows = body.data || [];
-                    reloadTable('userTable', 'userTable', userRows);
+                    reloadTable('userTable', 'userTable', userTableData());
                     renderUserList();
                 })
                 .catch(function (err) {
@@ -1698,7 +1761,7 @@
             page: {limit: 10, limits: [10, 20, 50]},
             even: true,
             cols: [[
-                {type: 'checkbox', width: 46, align: 'center'},
+                {type: 'checkbox', width: 54, align: 'center'},
                 {field: 'id', title: '编号', width: isPhone ? 60 : 90, align: 'center', sort: true},
                 {field: 'class_name', title: '栏目名称', width: isPhone ? 120 : 200, templet: function (d) {
                     return '<span title="' + esc(d.class_name) + '">' + esc(d.class_name) + '</span>';
@@ -1738,10 +1801,11 @@
             if ($(this).data('mact') === 'del') delRow(row);
         });
 
-        function renderDash() {
+        function renderDash(list) {
+            var data = list || rows;
             var html = '';
-            rows.forEach(function (r) {
-                html += '<li class="dash-item">' +
+            data.forEach(function (r) {
+                html += '<li class="dash-item" data-id="' + esc(r.id) + '">' +
                     '<div class="dash-row">' +
                     '<i class="layui-icon layui-icon-app"></i>' +
                     '<span class="t">' + esc(r.class_name) + '</span>' +
@@ -1773,6 +1837,7 @@
                     $('#statStatus').text('正常').css({color: '#22a06b'});
                     $('#statTime').text(new Date().toLocaleTimeString('zh-CN', {hour12: false}));
                     renderDash();
+                    dashSnap = JSON.stringify(rows);
                 })
                 .catch(function (err) {
                     $('#statStatus').text('连接失败').css({color: '#d9534f'});
@@ -1798,6 +1863,43 @@
                         $('#statUserCount').text(body.users);
                         $('#statUserCard').show();
                     }
+                })
+                .catch(function () {
+                });
+        }
+
+        function refreshDashOnly() {
+            fetch(API.list, {cache: 'no-store'})
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    var list = Array.isArray(data) ? data : [];
+                    $('#statCount').text(list.length);
+                    $('#statStatus').text('正常').css({color: '#22a06b'});
+                    $('#statTime').text(new Date().toLocaleTimeString('zh-CN', {hour12: false}));
+                    var snap = JSON.stringify(list);
+                    if (snap === dashSnap) return;
+                    dashSnap = snap;
+                    var open = {};
+                    $('#dashList .dash-item.open').each(function () {
+                        open[String($(this).attr('data-id'))] = 1;
+                    });
+                    renderDash(list);
+                    $('#dashList .dash-item').each(function () {
+                        if (open[String($(this).attr('data-id'))]) $(this).addClass('open');
+                    });
+                })
+                .catch(function () {
+                    $('#statStatus').text('连接失败').css({color: '#d9534f'});
+                });
+            fetch('/message/listAll', {cache: 'no-store'})
+                .then(function (res) {
+                    return res.json();
+                })
+                .then(function (data) {
+                    $('#statMsgCount').text(Array.isArray(data) ? data.length : 0);
                 })
                 .catch(function () {
                 });
@@ -1908,7 +2010,7 @@
             page: {limit: 10, limits: [10, 20, 50]},
             even: true,
             cols: [[
-                {type: 'checkbox', width: 46, align: 'center'},
+                {type: 'checkbox', width: 54, align: 'center'},
                 {field: 'id', title: '编号', width: 80, align: 'center', sort: true},
                 {field: 'nickname', title: '留言人', width: 160, templet: function (d) {
                     return '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.nickname);
@@ -2336,6 +2438,15 @@
             });
         })();
 
+        (function initAboutCards() {
+            $('#page-about .card.collapsible .card-head').each(function () {
+                $(this).append('<i class="layui-icon layui-icon-down card-arrow"></i>');
+            }).on('click', function (e) {
+                if ($(e.target).closest('a.layui-btn').length) return;
+                $(this).parent().toggleClass('collapsed');
+            });
+        })();
+
         (function loadAbout() {
             function put(sel, v) {
                 if (v) { $(sel).text(v); }
@@ -2508,8 +2619,7 @@
 
         setInterval(function () {
             if (!$('#page-dashboard').hasClass('active')) return;
-            loadData(true);
-            loadMessages();
+            refreshDashOnly();
             if (currentRole === 'ADMIN') loadUserStats();
         }, 10000);
     });
