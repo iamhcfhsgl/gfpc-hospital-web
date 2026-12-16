@@ -653,54 +653,109 @@
             display: block;
         }
 
-        /* ===== 批量操作 ===== */
-        .batch-bar {
-            position: fixed;
-            left: 50%;
-            bottom: 26px;
-            transform: translate(-50%, 20px);
+        /* ===== 批量操作（勾选式） ===== */
+        .batch-ops {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 9px 16px;
-            border-radius: 999px;
-            background: rgba(24, 48, 71, .95);
-            color: #fff;
-            font-size: 13px;
-            box-shadow: 0 12px 30px rgba(15, 47, 74, .28);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .2s ease, transform .2s ease;
-            z-index: 19999990;
+            gap: 8px;
+            margin-left: auto;
+            font-size: 12.5px;
+            color: var(--sub);
         }
 
-        .batch-bar.on {
-            opacity: 1;
-            pointer-events: auto;
-            transform: translate(-50%, 0);
-        }
-
-        .batch-bar b {
-            color: #7dc4ff;
+        .batch-ops b {
+            color: #1d6fe0;
             padding: 0 2px;
         }
 
-        .batch-bar .layui-btn {
+        .batch-ops .layui-btn {
             margin: 0;
         }
 
-        body.batch-mode .layui-table-body tr,
-        body.batch-mode .m-card {
+        /* ===== 更新日志弹窗 ===== */
+        .log-body {
+            padding: 18px 22px 24px;
+            max-height: 62vh;
+            overflow: auto;
+            font-size: 13.5px;
+            line-height: 1.85;
+            color: #22415a;
+        }
+
+        .log-body h1 {
+            font-size: 18px;
+            margin: 0 0 12px;
+        }
+
+        .log-body h2 {
+            font-size: 15px;
+            margin: 20px 0 8px;
+            padding-left: 9px;
+            border-left: 3px solid #1d6fe0;
+        }
+
+        .log-body blockquote {
+            margin: 0 0 14px;
+            padding: 8px 12px;
+            background: #f4f9ff;
+            border-radius: 6px;
+            color: #4a6d88;
+            font-size: 13px;
+        }
+
+        .log-body ul {
+            margin: 6px 0 12px;
+            padding-left: 20px;
+        }
+
+        .log-body li {
+            margin: 4px 0;
+        }
+
+        .log-body code {
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: #f1f6fb;
+            color: #2d6ba8;
+            font-size: 12.5px;
+            font-family: Consolas, Menlo, monospace;
+        }
+
+        .log-body a {
+            color: #1d6fe0;
+        }
+
+        .log-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .log-tabs a {
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid #e2ecf3;
+            background: #f7fbfe;
+            color: #4a6d88;
+            font-size: 12px;
             cursor: pointer;
         }
 
-        .layui-table-body tr.sel-row td {
-            background: #e8f2ff !important;
+        .log-tabs a.on {
+            border-color: #1d6fe0;
+            background: #eaf3ff;
+            color: #1d6fe0;
         }
 
-        .m-card.sel-on {
-            border-color: #1d6fe0;
-            box-shadow: 0 0 0 2px rgba(29, 111, 224, .16);
+        .ver-link {
+            color: #1d6fe0;
+            border-bottom: 1px dashed rgba(29, 111, 224, .5);
+            cursor: pointer;
+        }
+
+        .ver-link:hover {
+            border-bottom-style: solid;
         }
 
         /* ===== 手机端卡片列表（替代表格） ===== */
@@ -1034,12 +1089,6 @@
     </div>
 </div>
 
-<div class="batch-bar" id="batchBar">
-    <span>已选 <b id="batchCount">0</b> 个<span class="batch-label">数据</span></span>
-    <button type="button" class="layui-btn layui-btn-xs layui-btn-danger" id="batchDel">批量删除</button>
-    <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="batchCancel">取消</button>
-</div>
-
 <div class="layui-body">
 
     <div class="page active" id="page-dashboard">
@@ -1098,6 +1147,11 @@
                 <input type="text" id="kw" class="layui-input" placeholder="搜索栏目名称 / 内容">
                 <button class="layui-btn layui-btn-sm layui-btn-normal" id="btnSearch"><i class="layui-icon layui-icon-search"></i></button>
             </div>
+            <div class="batch-ops" id="opsClass">
+                <span>已选 <b id="cntClass">0</b> 项</span>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="btnAllClass">全选</button>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-danger layui-btn-disabled" id="btnDelClass">删除选中</button>
+            </div>
         </div>
         <div class="card" style="padding:10px 14px;">
             <div class="table-only">
@@ -1115,6 +1169,11 @@
             <div class="search-box">
                 <input type="text" id="kwMsg" class="layui-input" placeholder="搜索昵称 / 留言内容">
                 <button class="layui-btn layui-btn-sm layui-btn-normal" id="btnSearchMsg"><i class="layui-icon layui-icon-search"></i></button>
+            </div>
+            <div class="batch-ops" id="opsMsg">
+                <span>已选 <b id="cntMsg">0</b> 项</span>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="btnAllMsg">全选</button>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-danger layui-btn-disabled" id="btnDelMsg">删除选中</button>
             </div>
         </div>
         <div class="card" style="padding:10px 14px;">
@@ -1180,6 +1239,11 @@
                 <button class="layui-btn layui-btn-sm" id="btnAddUser"><i class="layui-icon layui-icon-add-1"></i> 新增后台账号</button>
                 <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadUser"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
             </div>
+            <div class="batch-ops" id="opsUser">
+                <span>已选 <b id="cntUser">0</b> 项</span>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="btnAllUser">全选</button>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-danger layui-btn-disabled" id="btnDelUser">删除选中</button>
+            </div>
         </div>
         <div class="card" style="padding:10px 14px;">
             <div class="table-only">
@@ -1196,10 +1260,19 @@
                 <li><b>本次构建时间</b><span id="aboutBuild">--</span></li>
                 <li><b>服务启动时间</b><span id="aboutStart">--</span></li>
                 <li><b>运行环境</b><span id="aboutEnv">--</span></li>
-                <li><b>版本</b><span id="aboutVersion">--</span></li>
+                <li><b>站点版本</b><span><a href="javascript:;" class="ver-link" id="aboutVersion" title="点击查看当前版本更新日志">--</a></span></li>
                 <li><b>本站地址</b><span><a href="javascript:;" id="aboutSite" title="点击复制本站地址">--</a> <em class="net-tag" id="aboutNet">--</em></span></li>
                 <li><b>公网演示地址</b><span id="aboutPublic">--</span></li>
                 <li><b>项目仓库</b><span><a id="aboutRepo" href="https://github.com/iamhcfhsgl/gfpc-hospital-web" target="_blank" rel="noopener">github.com/iamhcfhsgl/gfpc-hospital-web</a></span></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><b>更新日志</b>
+                <a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-xs" id="btnChangelog">查看当前版本</a>
+            </div>
+            <ul class="info-list" id="verList">
+                <li><b>版本</b><span>加载中…</span></li>
             </ul>
         </div>
 
@@ -1208,7 +1281,7 @@
             <ul class="info-list">
                 <li><b>项目</b><span>广药职附属医院官网 demo（Spring Boot + MyBatis-Plus）</span></li>
                 <li><b>访问地址</b><span id="aboutHost">--</span></li>
-                <li><b>数据接口</b><span>/classList/listAll · /classList/add · /classList/update · /classList/delete · /message/listAll · /message/add · /message/update · /message/delete · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/resetPassword · /admin/deleteUser · /about/info</span></li>
+                <li><b>数据接口</b><span>/classList/listAll · /classList/add · /classList/update · /classList/delete · /classList/deleteBatch · /message/listAll · /message/add · /message/update · /message/delete · /message/deleteBatch · /captcha · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/updateUser · /admin/resetPassword · /admin/deleteUser · /admin/deleteUsers · /admin/stats · /about/info · /about/changelog</span></li>
                 <li><b>数据表</b><span>hosi.class_list（id / class_name / memo）· hosi.message（id / nickname / content / create_time）· hosi.admin_user（id / username / password / role）</span></li>
                 <li><b>登录入口</b><span>/admin/login.html（默认 admin / 123456）</span></li>
                 <li><b>后台入口</b><span>/admin</span></li>
@@ -1461,7 +1534,6 @@
         $('.stats').on('click', '.stat.clickable', function () {
             var page = $(this).data('page');
             if (!page) return;
-            batch.exit();
             goPage(page);
         });
 
@@ -1470,132 +1542,102 @@
         var userRows = [];
         var currentUser = '';
 
-        var BATCH_CFG = {
-            classTable: {url: '/classList/deleteBatch', label: '栏目', reload: function () { loadData(true); }},
-            msgTable: {url: '/message/deleteBatch', label: '留言', reload: function () { loadMessages(); }},
-            userTable: {url: '/admin/deleteUsers', label: '账号', reload: function () { loadUsers(); }}
+        var SELECT_CFG = {
+            classTable: {url: '/classList/deleteBatch', label: '栏目', count: '#cntClass', del: '#btnDelClass', all: '#btnAllClass', data: function () { return rows; }, reload: function () { loadData(true); }},
+            msgTable: {url: '/message/deleteBatch', label: '留言', count: '#cntMsg', del: '#btnDelMsg', all: '#btnAllMsg', data: function () { return msgRows; }, reload: function () { loadMessages(); }},
+            userTable: {url: '/admin/deleteUsers', label: '账号', count: '#cntUser', del: '#btnDelUser', all: '#btnAllUser', data: function () { return userRows; }, reload: function () { loadUsers(); }}
         };
 
-        var batch = {
-            filter: null,
-            ids: {},
-            enter: function (filter) {
-                if (this.filter === filter) return;
-                this.exit();
-                this.filter = filter;
-                this.ids = {};
-                $('body').addClass('batch-mode');
-                $('#batchBar').addClass('on').find('.batch-label').text(BATCH_CFG[filter].label);
-                this.sync();
-            },
-            toggle: function (id, $row) {
-                id = String(id);
-                if (this.ids[id]) {
-                    delete this.ids[id];
-                    if ($row) $row.removeClass('sel-row').removeClass('sel-on');
-                } else {
-                    this.ids[id] = 1;
-                    if ($row) $row.addClass('sel-row').addClass('sel-on');
+        function checkedRows(filter) {
+            try {
+                return table.checkStatus(filter).data || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function syncSel(filter) {
+            var cfg = SELECT_CFG[filter];
+            var n = checkedRows(filter).length;
+            $(cfg.count).text(n);
+            $(cfg.del).toggleClass('layui-btn-disabled', n === 0);
+        }
+
+        function reloadTable(id, filter, data) {
+            table.reload(id, {
+                data: data,
+                page: {curr: 1},
+                done: function () {
+                    syncSel(filter);
                 }
-                this.sync();
-            },
-            list: function () {
-                return Object.keys(this.ids);
-            },
-            sync: function () {
-                $('#batchCount').text(this.list().length);
-            },
-            exit: function () {
-                this.filter = null;
-                this.ids = {};
-                $('body').removeClass('batch-mode');
-                $('#batchBar').removeClass('on');
-                $('.layui-table-body tr.sel-row').removeClass('sel-row');
-                $('.m-card.sel-on').removeClass('sel-on');
-                this.sync();
-            },
-            remove: function () {
-                if (!this.filter) return;
-                var ids = this.list();
-                if (!ids.length) {
-                    layer.msg('请先选择要删除的数据', {icon: 0});
+            });
+        }
+
+        function bindSelect(filter) {
+            var cfg = SELECT_CFG[filter];
+
+            table.on('checkbox(' + filter + ')', function () {
+                syncSel(filter);
+            });
+
+            $(cfg.all).on('click', function () {
+                var view = $('#' + filter).closest('.table-only').find('.layui-table-view');
+                var head = view.find('.layui-table-header .layui-form-checkbox').first();
+                if (!head.hasClass('layui-form-checked')) {
+                    head.trigger('click');
+                }
+                setTimeout(function () {
+                    if (checkedRows(filter).length === 0) {
+                        var marked = (cfg.data() || []).map(function (row) {
+                            var copy = $.extend({}, row);
+                            copy.LAY_CHECKED = true;
+                            return copy;
+                        });
+                        table.reload(filter, {
+                            data: marked,
+                            page: {curr: 1},
+                            done: function () {
+                                syncSel(filter);
+                            }
+                        });
+                    } else {
+                        syncSel(filter);
+                    }
+                }, 80);
+            });
+
+            $(cfg.del).on('click', function () {
+                var rows = checkedRows(filter);
+                if (!rows.length) {
+                    layer.msg('请先勾选要删除的' + cfg.label, {icon: 0});
                     return;
                 }
-                var cfg = BATCH_CFG[this.filter];
-                var self = this;
-                layer.confirm('确定删除选中的 ' + ids.length + ' 个' + cfg.label + '吗？删除后不可恢复。', {
+                layer.confirm('确定删除选中的 ' + rows.length + ' 个' + cfg.label + '吗？删除后不可恢复。', {
                     title: '批量删除确认',
                     icon: 3,
                     btn: ['确定删除', '取消']
                 }, function (idx) {
                     layer.close(idx);
+                    var ids = rows.map(function (r) {
+                        return r.id;
+                    });
                     post(cfg.url, {ids: ids}).then(function (body) {
-                        layer.msg(body.msg || '已删除', {icon: 1});
-                        self.exit();
+                        layer.msg(body.msg || '删除成功', {icon: 1});
                         cfg.reload();
                     }).catch(function (err) {
                         layer.msg('删除失败：' + err.message, {icon: 2});
                     });
                 });
-            }
-        };
-
-        $('#batchDel').on('click', function () {
-            batch.remove();
-        });
-
-        $('#batchCancel').on('click', function () {
-            batch.exit();
-        });
-
-        function bindRows(tableId, filter, onRow) {
-            var pressTimer = null;
-            var skipClick = false;
-            var $box = $('#' + tableId).parent();
-
-            function dataOf($tr) {
-                var idx = $tr.attr('data-index');
-                var cache = table.cache[filter] || [];
-                return idx === undefined || idx === null ? null : cache[Number(idx)];
-            }
-
-            $box.on('contextmenu', '.layui-table-body tr', function (e) {
-                e.preventDefault();
-                var row = dataOf($(this));
-                if (!row) return;
-                batch.enter(filter);
-                batch.toggle(row.id, $(this));
             });
+        }
 
-            $box.on('mousedown touchstart', '.layui-table-body tr', function () {
-                var $tr = $(this);
-                clearTimeout(pressTimer);
-                pressTimer = setTimeout(function () {
-                    var row = dataOf($tr);
-                    if (!row) return;
-                    skipClick = true;
-                    batch.enter(filter);
-                    batch.toggle(row.id, $tr);
-                }, 550);
-            });
-
-            $box.on('mouseup mouseleave touchend touchmove', function () {
-                clearTimeout(pressTimer);
-            });
-
-            $box.on('click', '.layui-table-body tr', function (e) {
-                if (skipClick) {
-                    skipClick = false;
-                    return;
-                }
-                if ($(e.target).closest('a[lay-event]').length) return;
-                var row = dataOf($(this));
-                if (!row) return;
-                if (batch.filter === filter) {
-                    batch.toggle(row.id, $(this));
-                    return;
-                }
-                if (onRow) onRow(row, $(this));
+        function bindRowClick(tableId, onRow) {
+            $('#' + tableId).parent().on('click', '.layui-table-body tr', function (e) {
+                if ($(e.target).closest('a[lay-event], .layui-form-checkbox, input[type="checkbox"]').length) return;
+                var idx = $(this).attr('data-index');
+                var cache = table.cache[tableId] || [];
+                var row = idx === undefined || idx === null ? null : cache[Number(idx)];
+                if (row && onRow) onRow(row);
             });
         }
 
@@ -1606,6 +1648,7 @@
             page: {limit: 10, limits: [10, 20, 50]},
             even: true,
             cols: [[
+                {type: 'checkbox', width: 46, align: 'center'},
                 {field: 'id', title: '编号', width: isPhone ? 60 : 80, align: 'center', sort: true},
                 {field: 'username', title: '登录账号', minWidth: isPhone ? 150 : 200, templet: function (d) {
                     var tag = d.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
@@ -1622,7 +1665,8 @@
             text: {none: '暂无后台账号，点击「新增后台账号」创建'}
         });
 
-        bindRows('userTable', 'userTable', function (row) {
+        bindSelect('userTable');
+        bindRowClick('userTable', function (row) {
             if (row.username === currentUser) {
                 goPage('account');
                 return;
@@ -1639,7 +1683,7 @@
                 .then(function (body) {
                     if (!body || body.success !== true) throw new Error((body && body.msg) || '加载失败');
                     userRows = body.data || [];
-                    table.reload('userTable', {data: userRows, page: {curr: 1}});
+                    reloadTable('userTable', 'userTable', userRows);
                     renderUserList();
                 })
                 .catch(function (err) {
@@ -1654,6 +1698,7 @@
             page: {limit: 10, limits: [10, 20, 50]},
             even: true,
             cols: [[
+                {type: 'checkbox', width: 46, align: 'center'},
                 {field: 'id', title: '编号', width: isPhone ? 60 : 90, align: 'center', sort: true},
                 {field: 'class_name', title: '栏目名称', width: isPhone ? 120 : 200, templet: function (d) {
                     return '<span title="' + esc(d.class_name) + '">' + esc(d.class_name) + '</span>';
@@ -1666,7 +1711,7 @@
             text: {none: '暂无栏目数据，点击「新增栏目」创建'}
         });
 
-        bindRows('classTable', 'classTable');
+        bindSelect('classTable');
 
         function renderClassListM() {
             var html = '';
@@ -1722,7 +1767,7 @@
                 })
                 .then(function (data) {
                     rows = Array.isArray(data) ? data : [];
-                    table.reload('classTable', {data: rows, page: {curr: 1}});
+                    reloadTable('classTable', 'classTable', rows);
                     renderClassListM();
                     $('#statCount').text(rows.length);
                     $('#statStatus').text('正常').css({color: '#22a06b'});
@@ -1846,7 +1891,7 @@
                 return String(r.class_name || '').toLowerCase().indexOf(kw) > -1 ||
                     String(r.memo || '').toLowerCase().indexOf(kw) > -1;
             }) : rows;
-            table.reload('classTable', {data: data, page: {curr: 1}});
+            reloadTable('classTable', 'classTable', data);
         });
 
         $('#kw').on('keydown', function (e) {
@@ -1863,6 +1908,7 @@
             page: {limit: 10, limits: [10, 20, 50]},
             even: true,
             cols: [[
+                {type: 'checkbox', width: 46, align: 'center'},
                 {field: 'id', title: '编号', width: 80, align: 'center', sort: true},
                 {field: 'nickname', title: '留言人', width: 160, templet: function (d) {
                     return '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.nickname);
@@ -1876,7 +1922,7 @@
             text: {none: '暂无留言，前台「留言建议」提交后会显示在这里'}
         });
 
-        bindRows('msgTable', 'msgTable');
+        bindSelect('msgTable');
 
         function loadMessages() {
             fetch('/message/listAll', {cache: 'no-store'})
@@ -1886,7 +1932,7 @@
                 })
                 .then(function (data) {
                     msgRows = Array.isArray(data) ? data : [];
-                    table.reload('msgTable', {data: msgRows, page: {curr: 1}});
+                    reloadTable('msgTable', 'msgTable', msgRows);
                     renderMsgListM();
                     $('#statMsgCount').text(msgRows.length);
                 })
@@ -1989,7 +2035,7 @@
                 return String(r.nickname || '').toLowerCase().indexOf(kw) > -1 ||
                     String(r.content || '').toLowerCase().indexOf(kw) > -1;
             }) : msgRows;
-            table.reload('msgTable', {data: data, page: {curr: 1}});
+            reloadTable('msgTable', 'msgTable', data);
         });
 
         $('#kwMsg').on('keydown', function (e) {
@@ -2300,12 +2346,144 @@
                     put('#aboutBuild', data.buildTime || '当前为开发环境运行，未打包');
                     put('#aboutStart', data.startTime);
                     put('#aboutEnv', [data.osName, data.javaVersion ? 'JDK ' + data.javaVersion : ''].filter(Boolean).join(' · '));
-                    put('#aboutVersion', data.version || '');
                 })
                 .catch(function () {
                     $('#aboutBuild').text('接口未就绪');
                 });
         })();
+
+        function mdToHtml(md) {
+            var lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+            var out = [];
+            var inList = false;
+
+            function inline(s) {
+                return esc(s)
+                    .replace(/`([^`]+)`/g, '<code>$1</code>')
+                    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+                    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+            }
+
+            function closeList() {
+                if (inList) {
+                    out.push('</ul>');
+                    inList = false;
+                }
+            }
+
+            lines.forEach(function (raw) {
+                var line = raw.trim();
+                if (!line) {
+                    closeList();
+                    return;
+                }
+                if (/^###\s+/.test(line)) {
+                    closeList();
+                    out.push('<h3>' + inline(line.replace(/^###\s+/, '')) + '</h3>');
+                    return;
+                }
+                if (/^##\s+/.test(line)) {
+                    closeList();
+                    out.push('<h2>' + inline(line.replace(/^##\s+/, '')) + '</h2>');
+                    return;
+                }
+                if (/^#\s+/.test(line)) {
+                    closeList();
+                    out.push('<h1>' + inline(line.replace(/^#\s+/, '')) + '</h1>');
+                    return;
+                }
+                if (/^>\s?/.test(line)) {
+                    closeList();
+                    out.push('<blockquote>' + inline(line.replace(/^>\s?/, '')) + '</blockquote>');
+                    return;
+                }
+                if (/^[-*]\s+/.test(line)) {
+                    if (!inList) {
+                        out.push('<ul>');
+                        inList = true;
+                    }
+                    out.push('<li>' + inline(line.replace(/^[-*]\s+/, '')) + '</li>');
+                    return;
+                }
+                closeList();
+                out.push('<p>' + inline(line) + '</p>');
+            });
+            closeList();
+            return out.join('');
+        }
+
+        function openChangelog(version, layero) {
+            var url = '/about/changelog' + (version ? '?version=' + encodeURIComponent(version) : '');
+            fetch(url, {cache: 'no-store'})
+                .then(function (res) {
+                    return res.json();
+                })
+                .then(function (body) {
+                    if (!body || body.success !== true) throw new Error((body && body.msg) || '加载失败');
+                    var tabs = (body.versions || []).map(function (v) {
+                        return '<a data-ver="' + esc(v.version) + '" class="' + (v.version === body.version ? 'on' : '') + '">' + esc(v.version) + '</a>';
+                    }).join('');
+                    var inner = '<div class="log-tabs">' + tabs + '</div>' + mdToHtml(body.content);
+                    var title = '更新日志 · ' + body.version + (body.date ? '（' + body.date + '）' : '');
+
+                    function bindTabs($root) {
+                        $root.find('.log-tabs a').on('click', function () {
+                            openChangelog($(this).data('ver'), layero);
+                        });
+                    }
+
+                    if (layero) {
+                        layero.find('.log-body').html(inner);
+                        layero.find('.layui-layer-title').text(title);
+                        bindTabs(layero);
+                        return;
+                    }
+                    layer.open({
+                        type: 1,
+                        title: title,
+                        area: dlgArea('780px', '640px'),
+                        shadeClose: true,
+                        content: '<div class="log-body">' + inner + '</div>',
+                        success: function (layerObj) {
+                            bindTabs(layerObj);
+                        }
+                    });
+                })
+                .catch(function (err) {
+                    layer.msg('更新日志加载失败：' + err.message, {icon: 2});
+                });
+        }
+
+        (function loadVersion() {
+            fetch('/about/changelog', {cache: 'no-store'})
+                .then(function (res) {
+                    return res.json();
+                })
+                .then(function (body) {
+                    if (!body || body.success !== true) throw new Error('加载失败');
+                    $('#aboutVersion').text('v' + body.version);
+                    var html = (body.versions || []).map(function (v) {
+                        return '<li><b>' + esc(v.version) + '</b><span>' + esc(v.date) + ' · ' + esc(v.summary || '') +
+                            ' <a href="javascript:;" class="ver-link" data-ver="' + esc(v.version) + '">查看</a></span></li>';
+                    }).join('');
+                    $('#verList').html(html || '<li><b>版本</b><span>暂无更新日志</span></li>');
+                    $('#verList').find('.ver-link').on('click', function () {
+                        openChangelog($(this).data('ver'));
+                    });
+                })
+                .catch(function () {
+                    $('#aboutVersion').text('--');
+                    $('#verList').html('<li><b>版本</b><span>更新日志加载失败</span></li>');
+                });
+        })();
+
+        $('#aboutVersion').on('click', function () {
+            openChangelog('');
+        });
+
+        $('#btnChangelog').on('click', function () {
+            openChangelog('');
+        });
 
         fetch('/admin/current', {cache: 'no-store'})
             .then(function (res) {
@@ -2330,7 +2508,6 @@
 
         setInterval(function () {
             if (!$('#page-dashboard').hasClass('active')) return;
-            if (batch.filter) return;
             loadData(true);
             loadMessages();
             if (currentRole === 'ADMIN') loadUserStats();
