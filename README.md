@@ -32,6 +32,9 @@
 - 顶栏品牌区、随时间段变化的问候语（早上好 / 上午好 / 中午好 / 下午好 / 晚上好）、留言建议与后台管理入口（后台在新标签页打开）
 - 医院服务导航：栏目列表由 `/classList/listAll` 动态渲染，点击切换右侧内容（iframe 承载，正文支持换行分段）
 - 留言建议：匿名提交（昵称可留空，默认「匿名网友」），提交前需通过本地图形验证码；命中违规词直接拦截；提交成功后同一浏览器 1 分钟内不可再次提交
+- 留言回复：每条留言下可直接回复，可选匿名或填写昵称；后台管理员的回复统一显示为「管理员」并有区分样式；游客昵称不允许冒用「管理员」，回复同样经过违规词校验与 20 秒提交间隔
+- 留言列表：按日期分组展示，默认只加载最近 10 条，超出的通过「展开更多」分批加载，分组标题可折叠
+- 公告展示：顶栏下方常驻公告条（最新一条，可点击进详情），首屏大图右侧为公告卡片（最新 3 条），不再只依赖左侧导航入口
 - 页脚：网站地图（按数据库栏目动态生成）、隐私政策、GitHub 仓库、学校官网入口、ICP 备案与公安网备链接
 - 本站地址自动识别：内网 IP 显示「内网」标记，域名访问显示「公网」标记，协议按浏览器实际地址判断（反向代理到 HTTPS 也能正确显示）
 - 响应式：窄屏自动切换为单列布局，导航横向滑动
@@ -42,15 +45,28 @@
 - 右上角账号下拉：账号设置 / 退出登录
 - 菜单栏可折叠：折叠后内容区满宽并记忆状态
 - 数据概览：栏目总数、留言总数、后台账号数（仅 `ADMIN` 可见）、接口状态、刷新时间、当前端口、当前访问方式，卡片与「栏目总数 / 留言总数 / 账号数」均可点击跳转；栏目一览可逐条展开预览，停留时每 10 秒自动刷新且不打断已展开的预览
-- 内容管理：栏目管理（增删改查 + 搜索 + 批量删除）、留言管理（查看 / 编辑 / 删除 + 搜索 + 批量删除）
+- 内容管理：栏目管理（增删改查 + 搜索 + 批量删除）、留言管理（查看 / 编辑 / 删除 / 回复 + 搜索 + 批量删除）、回复管理（增删改查 + 搜索 + 批量删除）、健康资讯与公告管理
+- 留言回复：在留言列表点「回复」即可查看该条留言的对话并以「管理员」身份追加回复；删除留言时自动清理其回复
 - 用户管理：账号列表（仅 `ADMIN`，可分页、可修改他人账号、批量删除；当前登录账号禁止勾选删除）、新增账号、重置密码（校验不能与旧密码重复）
 - 角色分权：`ADMIN` 全功能；`STAFF` 无「账号列表」，只能改自己的账号与密码，内容管理不受限（后端接口同步校验）
 - 列表批量操作：表格行首为勾选框，工具栏「全选」一键全选，删除前二次确认
 - 关于系统：构建信息（构建时间、启动时间、运行环境、站点版本、本站地址与公网演示地址）、作者信息、更新日志（默认折叠，最多展示 5 个版本，可展开更多）、运行环境、技术栈、开源致谢、运行日志（可导出反馈）
 
-## 更新日志
+## 更新日志与版本号
 
-每次迭代对应一个版本号，从 `0.1.0` 开始，一个提交一个版本；文件按版本命名，放在 [`changelog/`](changelog/README.md) 目录。后台「关于系统」页会直接读取这些文件，显示当前版本并可点击查看历史日志，GitHub 与后台读的是同一份内容。
+每次迭代对应一个版本号，从 `0.1.0` 开始；文件按版本命名，放在 [`changelog/`](changelog/README.md) 目录。后台「关于系统」页会直接读取这些文件，显示当前版本并可点击查看历史日志，GitHub 与后台读的是同一份内容。
+
+版本号采用「主.次.修订」三段式，当前处于 `0.x` 阶段（主版本固定为 0）：
+
+- **修订位 +1**（如 `0.8.1 → 0.8.2`）：修复与小改动，GitHub 上发布为**预发行版（pre-release）**；
+- **次版本位 +1**（如 `0.8.2 → 0.9.0`）：功能成型的一次**正式版**发布；
+- 需要正式版但功能不足以升次位时，会按需求方明确要求发布正式版。
+
+## 许可协议
+
+本项目采用自定义的 [个人学习非商业许可 1.0](LICENSE)：允许个人学习、复刻、修改、提交 PR 与非商业二次分发，**二次分发需保留作者署名与原仓库地址**；**禁止任何商业用途**，商用须事先获得作者书面授权。
+
+源码、页面与文档中保留了作者署名（anxy · 软件技术1班 · 125616112113）与原仓库地址，复刻时请一并保留，也请勿指示 AI 工具删除这些信息。
 
 ## 技术栈
 
@@ -74,10 +90,11 @@ demo
 ├── docs/images/                          README 界面演示图
 └── src/main
     ├── java/com/example/demo
-    │   ├── DemoApplication.java          启动类（@MapperScan 三个 mapper 包）
+    │   ├── DemoApplication.java          启动类（@MapperScan 四个 mapper 包）
     │   ├── captcha/                      图形验证码生成与校验
     │   ├── classlist/                    栏目模块：entity / mapper / service / controller
-    │   ├── message/                      留言模块（含 support/SensitiveWordFilter 违规词过滤）
+    │   ├── message/                      留言与回复模块（含 support/SensitiveWordFilter 违规词过滤）
+    │   ├── content/                      健康资讯与公告模块
     │   ├── admin/                        后台账号模块（登录、账号管理、分权）
     │   ├── about/                        构建信息与更新日志接口
     │   └── web/                          页面入口（/、/admin 等路由）
@@ -96,30 +113,16 @@ demo
 
 ## 数据库
 
-库名 `hosi`，共三张表（建表语句见根目录 `class_list.sql`）：
+库名 `hosi`，共六张表（建表与示例数据见根目录 `class_list.sql`，留言回复表见其中 `message_reply` 段）：
 
-```sql
-CREATE TABLE class_list (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  class_name VARCHAR(50) NOT NULL COMMENT '栏目名称',
-  memo TEXT COMMENT '栏目正文'
-) COMMENT '栏目表';
-
-CREATE TABLE message (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  nickname VARCHAR(50) DEFAULT '匿名网友' COMMENT '昵称',
-  content VARCHAR(1000) NOT NULL COMMENT '留言内容',
-  create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '提交时间'
-) COMMENT '留言表';
-
-CREATE TABLE admin_user (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  username VARCHAR(50) NOT NULL COMMENT '登录账号',
-  password VARCHAR(100) NOT NULL COMMENT '登录密码',
-  role VARCHAR(20) DEFAULT 'STAFF' COMMENT 'ADMIN / STAFF'
-) COMMENT '后台账号表';
-```
-
+| 表名 | 用途 |
+| --- | --- |
+| `class_list` | 前台栏目（名称 + 正文） |
+| `message` | 前台留言（昵称、内容、提交时间） |
+| `message_reply` | 留言回复（所属留言、昵称、内容、`is_admin` 是否管理员、时间） |
+| `admin_user` | 后台账号（账号、密码、角色 `ADMIN` / `STAFF`） |
+| `health_article` | 健康资讯（标题、分类、摘要、正文、发布日期） |
+| `notice` | 公告（标题、正文、发布日期） |
 初始化账号：`admin / 123456`（角色 `ADMIN`，拥有全部权限；登录后可在「账号设置」中修改密码，也可在「账号列表」中新增账号）；演示用普通管理员 `doctor1 / 123456`（角色 `STAFF`，无账号列表权限）。
 
 ## 接口一览
@@ -134,7 +137,13 @@ CREATE TABLE admin_user (
 | 留言 | `GET /message/keywords` | 违规词库（前台提交前本地预校验） |
 | 留言 | `POST /message/add` | 匿名提交留言（需带 `code` 验证码，命中违规词拒绝） |
 | 留言 | `POST /message/update·delete` | 编辑 / 删除留言（后台） |
-| 留言 | `POST /message/deleteBatch` | 批量删除留言（`ids` 数组） |
+| 留言 | `POST /message/deleteBatch` | 批量删除留言（`ids` 数组，同时清理其回复） |
+| 留言 | `GET /message/board` | 前台留言板分页（`offset` / `limit`，默认 10 条，含每条留言的回复） |
+| 回复 | `GET /reply/list` | 某条留言的回复列表（`messageId`） |
+| 回复 | `POST /reply/add` | 游客回复（昵称可空，禁止冒用「管理员」，违规词拦截 + 20 秒间隔） |
+| 回复 | `GET /reply/adminList` | 后台回复列表（附所属留言摘要，需登录） |
+| 回复 | `POST /reply/adminAdd` | 后台以「管理员」身份回复（需登录，违规词拦截） |
+| 回复 | `POST /reply/update·delete·deleteBatch` | 后台修改 / 删除 / 批量删除回复（需登录） |
 | 账号 | `POST /admin/login·logout` | 登录（需带 `code` 验证码）/ 退出 |
 | 账号 | `GET /admin/current` | 当前登录信息（未登录返回 `success: false`） |
 | 账号 | `POST /admin/updateAccount` | 修改自己的账号与密码（任意角色） |
@@ -159,7 +168,7 @@ CREATE TABLE admin_user (
 
    ```bash
    mvn -DskipTests clean package
-   java -jar target/demo-0.8.0.jar
+   java -jar target/demo-0.8.2.jar
    ```
 
 4. 访问地址：

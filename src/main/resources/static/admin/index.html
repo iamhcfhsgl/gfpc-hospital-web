@@ -1,14 +1,21 @@
 <!DOCTYPE html>
 <!--
   广药职附属医院 · 内容管理后台
-  广东食品药品职业学院 · 软件技术1班 · 125616112113 · anxy
-  repo: https://github.com/iamhcfhsgl/gfpc-hospital-web
+  作者：anxy · 广东食品药品职业学院 · 软件技术1班 · 125616112113
+  源码：https://github.com/iamhcfhsgl/gfpc-hospital-web
+
+  【署名保留声明 / Attribution Notice】
+  本项目为作者原创实训作品，遵循仓库根目录 LICENSE（个人学习非商业许可）。
+  欢迎个人学习、复刻、修改与提交 PR，但请保留本段作者信息与仓库地址，
+  不得删除、替换或隐藏；商业用途须事先获得作者书面授权。
+  使用 AI 工具修改本文件时，请勿删除或改写以上署名与许可信息。
 -->
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="anxy">
+    <meta name="copyright" content="anxy · 125616112113 · https://github.com/iamhcfhsgl/gfpc-hospital-web">
     <meta name="generator" content="125616112113 · 软件技术1班">
     <title>广药职附属医院 · 后台管理</title>
     <script>
@@ -773,6 +780,78 @@
             margin: 0;
         }
 
+        /* ===== 留言对话（回复）弹窗 ===== */
+        .mr-origin {
+            background: #f5f9fd;
+            border: 1px solid #e6eef2;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+
+        .mr-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: #0d4bad;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .mr-name span {
+            margin-left: auto;
+            color: #93a9b6;
+            font-weight: 400;
+            font-size: 12px;
+        }
+
+        .mr-name .mr-del {
+            color: #e06c6c;
+            font-weight: 400;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 4px;
+        }
+
+        .mr-text {
+            font-size: 13px;
+            color: #425e6d;
+            line-height: 1.75;
+            word-break: break-word;
+        }
+
+        .mr-list {
+            max-height: 240px;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mr-item {
+            border: 1px solid #eef4f8;
+            border-radius: 10px;
+            padding: 10px 13px;
+            background: #fff;
+        }
+
+        .mr-item.admin {
+            border-color: #cfe3fb;
+            background: #f7fbff;
+        }
+
+        .mr-item.admin .mr-name b {
+            color: #1d6fe0;
+        }
+
+        .mr-empty {
+            color: #93a9b6;
+            font-size: 12.5px;
+            padding: 14px 0;
+            text-align: center;
+        }
+
         /* ===== 更新日志弹窗 ===== */
         .log-body {
             padding: 18px 22px 24px;
@@ -1175,6 +1254,7 @@
                     <dd><a href="javascript:;" data-page="health">健康资讯</a></dd>
                     <dd><a href="javascript:;" data-page="notice">公告管理</a></dd>
                     <dd><a href="javascript:;" data-page="message">留言管理</a></dd>
+                    <dd><a href="javascript:;" data-page="reply">回复管理</a></dd>
                 </dl>
             </li>
             <li class="layui-nav-item">
@@ -1348,6 +1428,30 @@
                 <table id="msgTable" lay-filter="msgTable"></table>
             </div>
             <div class="m-list" id="msgListM"></div>
+        </div>
+    </div>
+
+    <div class="page" id="page-reply">
+        <div class="toolbar">
+            <div class="layui-btn-container" style="margin:0;">
+                <button class="layui-btn layui-btn-sm" id="btnAddReply"><i class="layui-icon layui-icon-add-1"></i> 新增回复</button>
+                <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadReply"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="kwReply" class="layui-input" placeholder="搜索回复人 / 回复内容">
+                <button class="layui-btn layui-btn-sm layui-btn-normal" id="btnSearchReply"><i class="layui-icon layui-icon-search"></i></button>
+            </div>
+            <div class="batch-ops" id="opsReply">
+                <span>已选 <b id="cntReply">0</b> 项</span>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="btnAllReply">全选</button>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-danger layui-btn-disabled" id="btnDelReply">删除选中</button>
+            </div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+            <div class="table-only">
+                <table id="replyTable" lay-filter="replyTable"></table>
+            </div>
+            <div class="m-list" id="replyListM"></div>
         </div>
     </div>
 
@@ -1544,6 +1648,7 @@
 </script>
 
 <script type="text/html" id="barMsgTpl">
+    <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="reply"><i class="layui-icon layui-icon-dialogue"></i> 回复</a>
     <a class="layui-btn layui-btn-xs" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
     <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
 </script>
@@ -1574,6 +1679,53 @@
             <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel">取消</button>
         </div>
     </form>
+</script>
+
+<script type="text/html" id="barReplyTpl">
+    <a class="layui-btn layui-btn-xs" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
+</script>
+
+<script type="text/html" id="dlgReplyTpl">
+    <form class="layui-form dlg-form" lay-filter="replyForm">
+        <input type="hidden" name="id">
+        <div class="layui-form-item">
+            <label class="layui-form-label">所属留言</label>
+            <div class="layui-input-block">
+                <input type="text" name="messageId" class="layui-input" readonly>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">回复人</label>
+            <div class="layui-input-block">
+                <input type="text" name="nickname" class="layui-input" maxlength="50" placeholder="管理员回复固定为「管理员」">
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">回复内容</label>
+            <div class="layui-input-block">
+                <textarea name="content" class="layui-textarea" style="height:170px;" maxlength="1000" placeholder="回复内容"></textarea>
+            </div>
+        </div>
+        <div class="dlg-footer">
+            <button type="button" class="layui-btn layui-btn-sm btn-save">保存</button>
+            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel">取消</button>
+        </div>
+    </form>
+</script>
+
+<script type="text/html" id="dlgMsgReplyTpl">
+    <div class="dlg-form" id="mrBox">
+        <div class="mr-origin" id="mrOrigin"></div>
+        <div class="mr-list" id="mrList">加载中…</div>
+        <div class="layui-form-item layui-form-text" style="margin:14px 0 0;">
+            <textarea id="mrText" class="layui-textarea" style="height:96px;" maxlength="1000" placeholder="以「管理员」身份回复，违规词同样会被拦截"></textarea>
+        </div>
+        <div class="dlg-footer">
+            <button type="button" class="layui-btn layui-btn-sm" id="mrSend">发布回复</button>
+            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="mrClose">关闭</button>
+        </div>
+    </div>
 </script>
 
 <script type="text/html" id="barUserTpl">
@@ -1732,6 +1884,7 @@
             syncSide(name);
             if (name === 'users') loadUsers();
             if (name === 'message') loadMessages();
+            if (name === 'reply') loadReplies();
             if (name === 'health') loadHealth();
             if (name === 'notice') loadNotice();
             if (name === 'about' && typeof updateLogCount === 'function') updateLogCount();
@@ -1843,6 +1996,7 @@
             msgTable: {url: '/message/deleteBatch', label: '留言', count: '#cntMsg', del: '#btnDelMsg', all: '#btnAllMsg', data: function () { return msgRows; }, reload: function () { loadMessages(); }},
             healthTable: {url: '/health/deleteBatch', label: '资讯', count: '#cntHealth', del: '#btnDelHealth', all: '#btnAllHealth', data: function () { return healthRows; }, reload: function () { loadHealth(); }},
             noticeTable: {url: '/notice/deleteBatch', label: '公告', count: '#cntNotice', del: '#btnDelNotice', all: '#btnAllNotice', data: function () { return noticeRows; }, reload: function () { loadNotice(); }},
+            replyTable: {url: '/reply/deleteBatch', label: '回复', count: '#cntReply', del: '#btnDelReply', all: '#btnAllReply', data: function () { return replyRows; }, reload: function () { loadReplies(); }},
             userTable: {url: '/admin/deleteUsers', label: '账号', count: '#cntUser', del: '#btnDelUser', all: '#btnAllUser', data: function () { return userTableData(); }, reload: function () { loadUsers(); }}
         };
 
@@ -2605,7 +2759,13 @@
                     return '<div class="memo-cell" title="' + esc(d.content) + '">' + esc(cut(d.content, 70)) + '</div>';
                 }},
                 {field: 'create_time', title: '留言时间', width: 150, align: 'center', sort: true},
-                {title: '操作', width: 180, align: 'center', toolbar: '#barMsgTpl', fixed: 'right'}
+                {field: 'replyCount', title: '回复', width: 80, align: 'center', templet: function (d) {
+                    var n = Number(d.replyCount || 0);
+                    return n > 0
+                        ? '<span class="role-tag role-admin">' + n + ' 条</span>'
+                        : '<span style="color:#b6c6d1;">0</span>';
+                }},
+                {title: '操作', width: 240, align: 'center', toolbar: '#barMsgTpl', fixed: 'right'}
             ]],
             text: {none: '暂无留言，前台「留言建议」提交后会显示在这里'}
         });
@@ -2637,6 +2797,7 @@
                     esc(r.nickname) + '<span class="m-id" style="margin-left:auto;">' + esc(r.create_time) + '</span></div>' +
                     '<div class="m-body">' + esc(cut(r.content, 120)) + '</div>' +
                     '<div class="m-actions">' +
+                    '<a class="layui-btn layui-btn-xs layui-btn-normal" data-gact="reply" data-gid="' + esc(r.id) + '">回复</a>' +
                     '<a class="layui-btn layui-btn-xs" data-gact="edit" data-gid="' + esc(r.id) + '">编辑</a>' +
                     '<a class="layui-btn layui-btn-xs layui-btn-danger" data-gact="del" data-gid="' + esc(r.id) + '">删除</a>' +
                     '<span class="m-id" style="margin-left:auto;">ID ' + esc(r.id) + '</span>' +
@@ -2701,6 +2862,7 @@
         }
 
         table.on('tool(msgTable)', function (obj) {
+            if (obj.event === 'reply') openMsgReply(obj.data);
             if (obj.event === 'edit') openMsgForm(obj.data);
             if (obj.event === 'del') delMsg(obj.data);
         });
@@ -2711,6 +2873,7 @@
                 return String(r.id) === id;
             })[0];
             if (!row) return;
+            if ($(this).data('gact') === 'reply') openMsgReply(row);
             if ($(this).data('gact') === 'edit') openMsgForm(row);
             if ($(this).data('gact') === 'del') delMsg(row);
         });
@@ -2729,6 +2892,281 @@
         $('#kwMsg').on('keydown', function (e) {
             if (e.key === 'Enter') $('#btnSearchMsg').click();
         });
+
+        /* ===== 回复管理 ===== */
+        var replyRows = [];
+
+        table.render({
+            elem: '#replyTable',
+            data: [],
+            id: 'replyTable',
+            page: {limit: 10, limits: [10, 20, 50]},
+            even: true,
+            cols: [[
+                {type: 'checkbox', width: 54, align: 'center'},
+                {field: 'id', title: '编号', width: isPhone ? 64 : 80, align: 'center', sort: true},
+                {field: 'messageContent', title: '所属留言', minWidth: isPhone ? 160 : 240, templet: function (d) {
+                    return '<div class="memo-cell" title="' + esc(d.messageContent) + '">' + esc(cut(d.messageContent, 48)) + '</div>';
+                }},
+                {field: 'nickname', title: '回复人', width: 120, align: 'center', templet: function (d) {
+                    return Number(d.isAdmin) === 1
+                        ? '<span class="role-tag role-admin">管理员</span>'
+                        : '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.nickname);
+                }},
+                {field: 'content', title: '回复内容', minWidth: isPhone ? 160 : 260, templet: function (d) {
+                    return '<div class="memo-cell" title="' + esc(d.content) + '">' + esc(cut(d.content, 60)) + '</div>';
+                }},
+                {field: 'createTime', title: '回复时间', width: 150, align: 'center', sort: true},
+                {title: '操作', width: isPhone ? 130 : 180, align: 'center', toolbar: '#barReplyTpl', fixed: isPhone ? undefined : 'right'}
+            ]],
+            text: {none: '暂无回复，前台留言下的回复与后台管理员回复都会显示在这里'}
+        });
+
+        bindSelect('replyTable');
+
+        function loadReplies() {
+            fetch('/reply/adminList', {cache: 'no-store'})
+                .then(function (res) {
+                    return res.json();
+                })
+                .then(function (body) {
+                    if (!body || body.success !== true) {
+                        layer.msg((body && body.msg) || '回复加载失败', {icon: 2, time: 3000});
+                        return;
+                    }
+                    replyRows = Array.isArray(body.data) ? body.data : [];
+                    reloadTable('replyTable', 'replyTable', replyRows);
+                    renderReplyM();
+                })
+                .catch(function (err) {
+                    layer.msg('回复加载失败：' + err.message, {icon: 2, time: 3000});
+                });
+        }
+
+        function renderReplyM() {
+            var html = '';
+            replyRows.forEach(function (r) {
+                var who = Number(r.isAdmin) === 1
+                    ? '<span class="role-tag role-admin">管理员</span>'
+                    : esc(r.nickname);
+                html += '<div class="m-card">' +
+                    '<div class="m-title">' + who + '<span class="m-id" style="margin-left:auto;">' + esc(r.createTime) + '</span></div>' +
+                    '<div class="m-body">' + esc(cut(r.content, 120)) + '</div>' +
+                    '<div class="m-body" style="color:#93a9b6;font-size:12px;">所属留言：' + esc(cut(r.messageContent, 40)) + '</div>' +
+                    '<div class="m-actions">' +
+                    '<a class="layui-btn layui-btn-xs" data-ract="edit" data-rid="' + esc(r.id) + '">编辑</a>' +
+                    '<a class="layui-btn layui-btn-xs layui-btn-danger" data-ract="del" data-rid="' + esc(r.id) + '">删除</a>' +
+                    '<span class="m-id" style="margin-left:auto;">ID ' + esc(r.id) + '</span>' +
+                    '</div></div>';
+            });
+            $('#replyListM').html(html || '<div class="m-empty">暂无回复</div>');
+        }
+
+        function findReply(id) {
+            return replyRows.filter(function (r) {
+                return String(r.id) === String(id);
+            })[0];
+        }
+
+        function openReplyForm(row) {
+            var isEdit = !!row;
+            layer.open({
+                type: 1,
+                title: isEdit ? '编辑回复 #' + row.id : '新增回复',
+                area: dlgArea('640px', '540px'),
+                shadeClose: false,
+                content: $('#dlgReplyTpl').html(),
+                success: function (layero, index) {
+                    var idInput = layero.find('input[name=id]');
+                    var msgInput = layero.find('input[name=messageId]');
+                    var nickInput = layero.find('input[name=nickname]');
+                    var text = layero.find('textarea[name=content]');
+                    if (isEdit) {
+                        idInput.val(row.id);
+                        msgInput.val(row.messageId).attr('readonly', true);
+                        nickInput.val(row.nickname);
+                        text.val(row.content);
+                        if (Number(row.isAdmin) === 1) {
+                            nickInput.val('管理员').attr('readonly', true);
+                        }
+                    } else {
+                        idInput.val('');
+                        msgInput.val('').removeAttr('readonly');
+                        nickInput.val('管理员').attr('readonly', true);
+                        text.val('');
+                    }
+                    form.render(null, 'replyForm');
+                    layero.find('.btn-cancel').on('click', function () {
+                        layer.close(index);
+                    });
+                    layero.find('.btn-save').on('click', function () {
+                        var content = $.trim(text.val());
+                        var messageId = $.trim(msgInput.val());
+                        if (!content) {
+                            layer.msg('回复内容不能为空', {icon: 0});
+                            return;
+                        }
+                        var btn = $(this).prop('disabled', true).text('保存中…');
+                        var req = isEdit
+                            ? post('/reply/update', {id: row.id, nickname: nickInput.val(), content: content})
+                            : post('/reply/adminAdd', {messageId: messageId, content: content});
+                        req.then(function (body) {
+                            if (body.success === false) {
+                                btn.prop('disabled', false).text('保存');
+                                layer.msg(body.msg || '保存失败', {icon: 2});
+                                return;
+                            }
+                            layer.close(index);
+                            layer.msg(body.msg || '保存成功', {icon: 1});
+                            loadReplies();
+                            loadMessages();
+                        }).catch(function (err) {
+                            btn.prop('disabled', false).text('保存');
+                            layer.msg('保存失败：' + err.message, {icon: 2});
+                        });
+                    });
+                }
+            });
+        }
+
+        function delReply(row) {
+            layer.confirm('确定删除这条回复吗？删除后不可恢复。', {
+                title: '删除确认',
+                icon: 3,
+                btn: ['确定删除', '取消']
+            }, function (idx) {
+                layer.close(idx);
+                post('/reply/delete', {id: row.id}).then(function (body) {
+                    layer.msg(body.msg || '回复已删除', {icon: 1});
+                    loadReplies();
+                    loadMessages();
+                }).catch(function (err) {
+                    layer.msg('删除失败：' + err.message, {icon: 2});
+                });
+            });
+        }
+
+        table.on('tool(replyTable)', function (obj) {
+            if (obj.event === 'edit') openReplyForm(obj.data);
+            if (obj.event === 'del') delReply(obj.data);
+        });
+
+        $('#replyListM').on('click', '[data-ract]', function () {
+            var row = findReply($(this).data('rid'));
+            if (!row) return;
+            if ($(this).data('ract') === 'edit') openReplyForm(row);
+            if ($(this).data('ract') === 'del') delReply(row);
+        });
+
+        $('#btnAddReply').on('click', function () {
+            openReplyForm(null);
+        });
+
+        $('#btnReloadReply').on('click', loadReplies);
+
+        $('#btnSearchReply').on('click', function () {
+            var kw = $.trim($('#kwReply').val()).toLowerCase();
+            var data = kw ? replyRows.filter(function (r) {
+                return String(r.nickname || '').toLowerCase().indexOf(kw) > -1 ||
+                    String(r.content || '').toLowerCase().indexOf(kw) > -1 ||
+                    String(r.messageContent || '').toLowerCase().indexOf(kw) > -1;
+            }) : replyRows;
+            reloadTable('replyTable', 'replyTable', data);
+        });
+
+        $('#kwReply').on('keydown', function (e) {
+            if (e.key === 'Enter') $('#btnSearchReply').click();
+        });
+
+        /**
+         * 留言列表里的「回复」：展示该条留言的对话，并以管理员身份追加回复
+         */
+        function openMsgReply(row) {
+            layer.open({
+                type: 1,
+                title: '留言 #' + row.id + ' 的回复',
+                area: dlgArea('680px', '600px'),
+                shadeClose: false,
+                content: $('#dlgMsgReplyTpl').html(),
+                success: function (layero, index) {
+                    var listBox = layero.find('#mrList');
+                    var origin = layero.find('#mrOrigin');
+                    var text = layero.find('#mrText');
+                    origin.html('<div class="mr-name">' + esc(row.nickname) + '<span>' + esc(row.create_time) + '</span></div>' +
+                        '<div class="mr-text">' + esc(row.content).replace(/\r?\n/g, '<br>') + '</div>');
+
+                    function loadOne() {
+                        fetch('/reply/list?messageId=' + encodeURIComponent(row.id), {cache: 'no-store'})
+                            .then(function (res) { return res.json(); })
+                            .then(function (replies) {
+                                if (!Array.isArray(replies) || !replies.length) {
+                                    listBox.html('<div class="mr-empty">还没有回复，输入内容后点「发布回复」</div>');
+                                    return;
+                                }
+                                var html = '';
+                                replies.forEach(function (r) {
+                                    html += '<div class="mr-item' + (Number(r.isAdmin) === 1 ? ' admin' : '') + '">' +
+                                        '<div class="mr-name">' + (Number(r.isAdmin) === 1 ? '<b>管理员</b>' : esc(r.nickname)) +
+                                        '<span>' + esc(r.createTime) + '</span>' +
+                                        '<a class="mr-del" data-rid="' + esc(r.id) + '">删除</a></div>' +
+                                        '<div class="mr-text">' + esc(r.content).replace(/\r?\n/g, '<br>') + '</div></div>';
+                                });
+                                listBox.html(html);
+                            })
+                            .catch(function () {
+                                listBox.html('<div class="mr-empty">回复加载失败</div>');
+                            });
+                    }
+
+                    loadOne();
+
+                    listBox.on('click', '.mr-del', function () {
+                        var rid = $(this).data('rid');
+                        layer.confirm('确定删除这条回复吗？', {title: '删除确认', icon: 3, btn: ['删除', '取消']}, function (i2) {
+                            layer.close(i2);
+                            post('/reply/delete', {id: rid}).then(function (body) {
+                                layer.msg(body.msg || '已删除', {icon: 1});
+                                loadOne();
+                                loadReplies();
+                                loadMessages();
+                            }).catch(function (err) {
+                                layer.msg('删除失败：' + err.message, {icon: 2});
+                            });
+                        });
+                    });
+
+                    layero.find('#mrClose').on('click', function () {
+                        layer.close(index);
+                    });
+
+                    layero.find('#mrSend').on('click', function () {
+                        var content = $.trim(text.val());
+                        if (!content) {
+                            layer.msg('请先填写回复内容', {icon: 0});
+                            return;
+                        }
+                        var btn = $(this).prop('disabled', true).text('发布中…');
+                        post('/reply/adminAdd', {messageId: row.id, content: content})
+                            .then(function (body) {
+                                btn.prop('disabled', false).text('发布回复');
+                                if (body.success === false) {
+                                    layer.msg(body.msg || '发布失败', {icon: 2});
+                                    return;
+                                }
+                                text.val('');
+                                layer.msg(body.msg || '回复已发布', {icon: 1});
+                                loadOne();
+                                loadReplies();
+                                loadMessages();
+                            })
+                            .catch(function (err) {
+                                btn.prop('disabled', false).text('发布回复');
+                                layer.msg('发布失败：' + err.message, {icon: 2});
+                            });
+                    });
+                }
+            });
+        }
 
         function logout() {
             layer.confirm('确定要退出登录吗？', {

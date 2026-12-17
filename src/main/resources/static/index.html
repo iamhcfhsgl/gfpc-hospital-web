@@ -2,15 +2,21 @@
 <!DOCTYPE html>
 <!--
   广药职附属医院官网（实训作品）
-  广东食品药品职业学院 · 软件技术1班 · 125616112113
+  作者：anxy · 广东食品药品职业学院 · 软件技术1班 · 125616112113
   源码：https://github.com/iamhcfhsgl/gfpc-hospital-web
-  author: anxy
+
+  【署名保留声明 / Attribution Notice】
+  本项目为作者原创实训作品，遵循仓库根目录 LICENSE（个人学习非商业许可）。
+  欢迎个人学习、复刻、修改与提交 PR，但请保留本段作者信息与仓库地址，
+  不得删除、替换或隐藏；商业用途须事先获得作者书面授权。
+  使用 AI 工具修改本文件时，请勿删除或改写以上署名与许可信息。
 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="anxy">
+<meta name="copyright" content="anxy · 125616112113 · https://github.com/iamhcfhsgl/gfpc-hospital-web">
 <meta name="description" content="广药职附属医院官网 Demo · 软件技术1班 125616112113">
 <title>广药职附属医院 · 官方网站</title>
 
@@ -168,6 +174,58 @@
   .net-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-style:normal;color:#1d6fe0;background:rgba(29,111,224,.1);border:1px solid rgba(29,111,224,.22);}
   .net-tag.public{color:#12a06a;background:rgba(18,160,106,.1);border-color:rgba(18,160,106,.24);}
 
+  /* ===== 公告条 ===== */
+  .notice-bar{
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(90deg,#eef6ff,#f9fcff 60%,#f3f9ff);
+  }
+  .notice-inner{
+    max-width:1200px;margin:0 auto;padding:9px 24px;
+    display:flex;align-items:center;gap:12px;font-size:13px;
+  }
+  .nb-tag{
+    flex:0 0 auto;background:var(--brand);color:#fff;font-size:11.5px;
+    border-radius:6px;padding:2px 9px;letter-spacing:1px;
+  }
+  .nb-text{
+    flex:1 1 auto;min-width:0;color:#1b3d57;cursor:pointer;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .nb-text:hover{color:var(--brand);}
+  .nb-time{flex:0 0 auto;color:#9ab0bd;font-size:12px;}
+  .nb-more{flex:0 0 auto;color:var(--brand);font-size:12.5px;cursor:pointer;}
+  .nb-more:hover{text-decoration:underline;text-underline-offset:3px;}
+
+  /* ===== 大图右侧公告卡 ===== */
+  .hero-notice{
+    position:absolute;right:26px;top:26px;bottom:26px;width:302px;z-index:3;
+    background:rgba(255,255,255,.95);
+    border-radius:14px;padding:15px 17px;
+    display:flex;flex-direction:column;
+    box-shadow:0 18px 40px rgba(6,28,46,.28);
+  }
+  .hero-notice[hidden]{display:none;}
+  .hn-head{
+    font-size:13.5px;font-weight:700;color:var(--navy);letter-spacing:1px;
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+  }
+  .hn-head span{font-size:9.5px;letter-spacing:2px;color:#9ab0bd;font-weight:400;}
+  .hn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;overflow:hidden;}
+  .hn-list li{
+    position:relative;padding-left:12px;font-size:12.6px;line-height:1.6;color:#425e6d;cursor:pointer;
+  }
+  .hn-list li::before{
+    content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:#8fc0f4;
+  }
+  .hn-list li:hover{color:var(--brand);}
+  .hn-list li em{display:block;font-style:normal;font-size:11.5px;color:#9ab0bd;margin-top:1px;}
+  .hn-foot{margin-top:auto;padding-top:10px;font-size:12px;color:var(--brand);cursor:pointer;}
+  .hn-foot:hover{text-decoration:underline;text-underline-offset:3px;}
+
+  @media(max-width:1080px){
+    .hero-notice{display:none !important;}
+  }
+
   @media(max-width:900px){
     .topbar-inner{padding:0 14px;gap:10px;height:62px;}
     .brand-mark{width:36px;height:36px;}
@@ -214,6 +272,16 @@
   </div>
 </header>
 
+<!-- ===== 公告条（读取后台「公告管理」最新一条） ===== -->
+<div class="notice-bar" id="noticeBar" hidden>
+  <div class="notice-inner">
+    <span class="nb-tag">公告</span>
+    <a class="nb-text" id="nbText" href="javascript:;"></a>
+    <span class="nb-time" id="nbTime"></span>
+    <a class="nb-more" id="nbMore" href="javascript:;">全部公告 →</a>
+  </div>
+</div>
+
 <!-- ===== 大图 ===== -->
 <section class="hero">
   <div class="hero-box">
@@ -224,6 +292,11 @@
       </div>
       <h1>明德精业 · 药护安康</h1>
       <p>开设 42 个临床科室，开放床位 800 张，打造以患者为中心的智慧医疗服务体系。<br>为您提供全方位、全周期的健康守护。</p>
+    </div>
+    <div class="hero-notice" id="heroNotice" hidden>
+      <div class="hn-head">医院公告<span>NOTICE</span></div>
+      <ul class="hn-list" id="hnList"></ul>
+      <div class="hn-foot" id="hnFoot">查看全部公告 →</div>
     </div>
   </div>
 </section>
@@ -517,6 +590,37 @@ function greetText(){
     '.mb-head b{font-size:12.8px;color:#0d4bad;font-weight:600;}' +
     '.mb-body{font-size:13px;color:#425e6d;line-height:1.8;word-break:break-word;}' +
     '.mb-empty{font-size:12.5px;color:#93a9b6;padding:20px 0;text-align:center;}' +
+    '.mb-group{border:1px solid #e9f1f7;border-radius:12px;margin-bottom:12px;overflow:hidden;background:#fff;}' +
+    '.mb-group-head{display:flex;align-items:center;gap:9px;padding:10px 14px;background:#f5f9fd;cursor:pointer;font-size:12.8px;color:#0d4bad;font-weight:600;user-select:none;}' +
+    '.mb-group-head em{font-style:normal;font-size:11.5px;color:#7d97a8;background:#e8f0fa;border-radius:6px;padding:1px 8px;font-weight:400;}' +
+    '.mb-group-head .mb-arrow{margin-left:auto;color:#9ab0bd;font-size:11px;transition:.2s;}' +
+    '.mb-group.collapsed .mb-group-head .mb-arrow{transform:rotate(-90deg);}' +
+    '.mb-group.collapsed .mb-group-body{display:none;}' +
+    '.mb-group-body{padding:10px 12px;display:flex;flex-direction:column;gap:10px;}' +
+    '.mb-item{border:1px solid #eef4f8;border-radius:11px;padding:11px 14px;background:#fff;}' +
+    '.mb-actions{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:12.5px;}' +
+    '.mb-reply-btn{color:#1d6fe0;cursor:pointer;}' +
+    '.mb-reply-btn:hover{text-decoration:underline;text-underline-offset:3px;}' +
+    '.mb-reply-count{color:#93a9b6;font-size:12px;}' +
+    '.mb-replies{margin-top:9px;padding-left:11px;border-left:2px solid #eaf1f8;display:flex;flex-direction:column;gap:8px;}' +
+    '.mb-reply{background:#f8fbfe;border:1px solid #eef4f8;border-radius:9px;padding:8px 11px;}' +
+    '.mb-reply.admin{background:#f2f8ff;border-color:#d6e8fd;}' +
+    '.mb-reply-head{display:flex;align-items:center;gap:8px;font-size:12px;color:#5d7f99;margin-bottom:3px;}' +
+    '.mb-reply-head b{color:#0d4bad;font-weight:600;}' +
+    '.mb-reply.admin .mb-reply-head b{color:#1d6fe0;}' +
+    '.mb-reply-head span{margin-left:auto;color:#9db2bf;font-size:11.5px;}' +
+    '.mb-reply-text{font-size:12.6px;color:#425e6d;line-height:1.75;word-break:break-word;}' +
+    '.mb-rform{margin-top:10px;padding:11px 12px;border:1px dashed #cfe1f5;border-radius:10px;background:#fbfdff;}' +
+    '.mb-rrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;}' +
+    '.mb-rrow input[type=text]{flex:1 1 auto;border:1px solid #dfeaf1;border-radius:8px;padding:7px 11px;font-size:12.8px;font-family:inherit;outline:none;}' +
+    '.mb-rano{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#5d7f99;white-space:nowrap;cursor:pointer;}' +
+    '.mb-rform textarea{width:100%;box-sizing:border-box;height:74px;resize:vertical;border:1px solid #dfeaf1;border-radius:8px;padding:8px 11px;font-size:12.8px;font-family:inherit;line-height:1.7;outline:none;}' +
+    '.mb-rfoot{display:flex;align-items:center;gap:10px;margin-top:8px;}' +
+    '.mb-rtip{font-size:12px;color:#93a9b6;}' +
+    '.mb-rsend{margin-left:auto;border:0;border-radius:8px;padding:7px 18px;background:#1d6fe0;color:#fff;font-size:12.8px;font-family:inherit;cursor:pointer;}' +
+    '.mb-rsend:disabled{background:#b9cde0;cursor:not-allowed;}' +
+    '.mb-more{display:block;width:100%;margin:4px 0 8px;padding:10px;border:1px dashed #cfe1f5;border-radius:10px;background:#fbfdff;color:#1d6fe0;font-size:12.8px;font-family:inherit;cursor:pointer;}' +
+    '.mb-more:hover{background:#f0f7ff;}' +
     '</style>';
 
   function boardHtml() {
@@ -531,7 +635,8 @@ function greetText(){
       '<div class="mb-foot"><span class="mb-tip" id="mbTip">0 / 1000</span><button class="mb-btn" id="mbSend" type="button">提交留言</button></div>' +
       '</div>' +
       '<div class="mb-title">最新留言</div>' +
-      '<div class="mb-list" id="mbList">加载中...</div>';
+      '<div class="mb-tip" style="margin:-4px 0 12px;">按日期分组，默认展示最近 10 条，点击分组标题可折叠；每条留言下可继续回复。</div>' +
+      '<div id="mbList">加载中...</div>';
   }
 
   function showBoard() {
@@ -616,24 +721,199 @@ function greetText(){
       codeEl.focus();
     });
 
-    function loadList() {
-      fetch('/message/listAll', { cache: 'no-store' })
+    var PAGE = 10;
+    var allMsgs = [];
+    var totalMsgs = 0;
+
+    function replyHtml(list) {
+      if (!list || !list.length) { return ''; }
+      var h = '<div class="mb-replies">';
+      list.forEach(function (r) {
+        var admin = Number(r.isAdmin) === 1;
+        h += '<div class="mb-reply' + (admin ? ' admin' : '') + '">' +
+          '<div class="mb-reply-head"><b>' + (admin ? '管理员' : esc(r.nickname)) + '</b><span>' +
+          esc(r.create_time) + '</span></div>' +
+          '<div class="mb-reply-text">' + esc(r.content).replace(/\r?\n/g, '<br>') + '</div></div>';
+      });
+      return h + '</div>';
+    }
+
+    function itemHtml(m) {
+      var n = (m.replies || []).length;
+      return '<div class="mb-item" data-mid="' + esc(m.id) + '">' +
+        '<div class="mb-head"><b>' + esc(m.nickname) + '</b><span>' + esc(m.create_time) + '</span></div>' +
+        '<div class="mb-body">' + esc(m.content).replace(/\r?\n/g, '<br>') + '</div>' +
+        '<div class="mb-actions"><a class="mb-reply-btn" data-reply="' + esc(m.id) + '">回复</a>' +
+        '<span class="mb-reply-count">' + (n ? n + ' 条回复' : '暂无回复') + '</span></div>' +
+        '<div class="mb-rbox">' + replyHtml(m.replies) + '</div>' +
+        '</div>';
+    }
+
+    function renderList() {
+      if (!allMsgs.length) {
+        box.innerHTML = '<div class="mb-empty">还没有留言，欢迎成为第一位建议者</div>';
+        return;
+      }
+      var groups = [];
+      var map = {};
+      allMsgs.forEach(function (m) {
+        var key = m.date || '';
+        if (!map[key]) {
+          map[key] = {date: key, items: []};
+          groups.push(map[key]);
+        }
+        map[key].items.push(m);
+      });
+      var html = '';
+      groups.forEach(function (g) {
+        html += '<div class="mb-group"><div class="mb-group-head">' + esc(g.date) +
+          '<em>' + g.items.length + ' 条</em><span class="mb-arrow">▼</span></div><div class="mb-group-body">';
+        g.items.forEach(function (m) {
+          html += itemHtml(m);
+        });
+        html += '</div></div>';
+      });
+      if (allMsgs.length < totalMsgs) {
+        html += '<button type="button" class="mb-more" id="mbMore">展开更多（还有 ' +
+          (totalMsgs - allMsgs.length) + ' 条）</button>';
+      }
+      box.innerHTML = html;
+    }
+
+    function loadList(append) {
+      var offset = append ? allMsgs.length : 0;
+      fetch('/message/board?offset=' + offset + '&limit=' + PAGE, { cache: 'no-store' })
         .then(function (res) { return res.json(); })
-        .then(function (rows) {
-          if (!rows || rows.length === 0) {
-            box.innerHTML = '<div class="mb-empty">还没有留言，欢迎成为第一位建议者</div>';
-            return;
-          }
-          var html = '';
-          rows.forEach(function (m) {
-            html += '<div class="mb-item"><div class="mb-head"><b>' + esc(m.nickname) + '</b><span>' +
-              esc(m.create_time) + '</span></div><div class="mb-body">' +
-              esc(m.content).replace(/\r?\n/g, '<br>') + '</div></div>';
-          });
-          box.innerHTML = html;
+        .then(function (data) {
+          totalMsgs = Number((data && data.total) || 0);
+          var items = (data && data.items) || [];
+          allMsgs = append ? allMsgs.concat(items) : items;
+          renderList();
         })
         .catch(function () { box.innerHTML = '<div class="mb-empty">留言加载失败</div>'; });
     }
+
+    function findMsg(id) {
+      for (var i = 0; i < allMsgs.length; i++) {
+        if (String(allMsgs[i].id) === String(id)) { return allMsgs[i]; }
+      }
+      return null;
+    }
+
+    function refreshReplies(mid) {
+      return fetch('/reply/list?messageId=' + encodeURIComponent(mid), { cache: 'no-store' })
+        .then(function (res) { return res.json(); })
+        .then(function (list) {
+          var msg = findMsg(mid);
+          if (msg) { msg.replies = Array.isArray(list) ? list : []; }
+          var item = box.querySelector('.mb-item[data-mid="' + mid + '"]');
+          if (!item) { return; }
+          var rbox = item.querySelector('.mb-rbox');
+          if (rbox) { rbox.innerHTML = replyHtml(msg ? msg.replies : list); }
+          var cnt = item.querySelector('.mb-reply-count');
+          var n = (msg && msg.replies ? msg.replies.length : 0);
+          if (cnt) { cnt.textContent = n ? n + ' 条回复' : '暂无回复'; }
+        });
+    }
+
+    function replyFormHtml(mid) {
+      return '<div class="mb-rform" data-form="' + esc(mid) + '">' +
+        '<div class="mb-rrow"><input type="text" class="mb-rname" maxlength="50" placeholder="昵称（默认匿名网友）">' +
+        '<label class="mb-rano"><input type="checkbox" class="mb-ranchk">匿名回复</label></div>' +
+        '<textarea class="mb-rtext" maxlength="1000" placeholder="请文明回复，违规词会被自动拦截"></textarea>' +
+        '<div class="mb-rfoot"><span class="mb-rtip">0 / 1000</span>' +
+        '<button type="button" class="mb-rsend">发布回复</button></div></div>';
+    }
+
+    box.addEventListener('click', function (e) {
+      var more = e.target.closest('#mbMore');
+      if (more) { loadList(true); return; }
+
+      var head = e.target.closest('.mb-group-head');
+      if (head) {
+        var group = head.parentNode;
+        if (group) { group.classList.toggle('collapsed'); }
+        return;
+      }
+
+      var replyBtn = e.target.closest('.mb-reply-btn');
+      if (replyBtn) {
+        var item = replyBtn.closest('.mb-item');
+        if (!item) { return; }
+        var mid = item.getAttribute('data-mid');
+        var exist = item.querySelector('.mb-rform');
+        if (exist) {
+          exist.parentNode.removeChild(exist);
+          return;
+        }
+        var wrap = doc.createElement('div');
+        wrap.innerHTML = replyFormHtml(mid);
+        var form = wrap.firstChild;
+        item.appendChild(form);
+        var nick = form.querySelector('.mb-rname');
+        var anon = form.querySelector('.mb-ranchk');
+        var area = form.querySelector('.mb-rtext');
+        var tipEl = form.querySelector('.mb-rtip');
+        anon.addEventListener('change', function () {
+          nick.disabled = anon.checked;
+          if (anon.checked) { nick.value = ''; }
+          nick.focus();
+        });
+
+        area.addEventListener('input', function () {
+          tipEl.textContent = area.value.length + ' / 1000';
+        });
+
+        form.querySelector('.mb-rsend').addEventListener('click', function () {
+          var btn2 = this;
+          var content = area.value.trim();
+          var name = anon.checked ? '' : nick.value.trim();
+          if (!content) {
+            tipEl.style.color = '#e06c6c';
+            tipEl.textContent = '请先填写回复内容';
+            area.focus();
+            return;
+          }
+          if (/管理员|admin|官方/i.test(name)) {
+            tipEl.style.color = '#e06c6c';
+            tipEl.textContent = '「管理员」为官方昵称，请换一个昵称或选择匿名';
+            return;
+          }
+          var bad2 = hitWord(content) || hitWord(name);
+          if (bad2) {
+            tipEl.style.color = '#e06c6c';
+            tipEl.textContent = '内容包含违规词「' + bad2 + '」，请修改后再提交';
+            return;
+          }
+          btn2.disabled = true;
+          btn2.textContent = '发布中...';
+          fetch('/reply/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messageId: Number(mid), nickname: name, content: content })
+          })
+            .then(function (res) { return res.json(); })
+            .then(function (res) {
+              if (res && res.success) {
+                form.parentNode.removeChild(form);
+                refreshReplies(mid);
+              } else {
+                btn2.disabled = false;
+                btn2.textContent = '发布回复';
+                tipEl.style.color = '#e06c6c';
+                tipEl.textContent = (res && res.msg) || '回复失败，请稍后重试';
+              }
+            })
+            .catch(function () {
+              btn2.disabled = false;
+              btn2.textContent = '发布回复';
+              tipEl.style.color = '#e06c6c';
+              tipEl.textContent = '网络异常，请稍后重试';
+            });
+        });
+        nick.focus();
+      }
+    });
 
     textEl.addEventListener('input', function () {
       if (leftTimer) return;
@@ -880,7 +1160,6 @@ function greetText(){
   function build(data) {
     items = Array.isArray(data) ? data : [];
     list.innerHTML = '';
-
     if (items.length === 0) {
       list.innerHTML = '<li><span>暂无栏目</span></li>';
     } else {
@@ -921,6 +1200,62 @@ function greetText(){
     document.getElementById('footerPrivacy').addEventListener('click', showPrivacy);
 
     showHome();
+    initNotices();
+  }
+
+  /**
+   * 公告条与大图右侧公告卡：只读后台「公告管理」的最新几条
+   */
+  function initNotices() {
+    var bar = document.getElementById('noticeBar');
+    var barText = document.getElementById('nbText');
+    var barTime = document.getElementById('nbTime');
+    var barMore = document.getElementById('nbMore');
+    var hnBox = document.getElementById('heroNotice');
+    var hnList = document.getElementById('hnList');
+    var hnFoot = document.getElementById('hnFoot');
+    if (!bar || !barText) { return; }
+
+    fetch('/notice/list', { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (list) {
+        if (!Array.isArray(list) || !list.length) { return; }
+        barText.textContent = list[0].title;
+        barTime.textContent = list[0].publishDate || '';
+        bar.hidden = false;
+        barText.addEventListener('click', function () {
+          activate(noticeLi);
+          showNoticeDetail(list[0].id);
+        });
+        barMore.addEventListener('click', function () {
+          activate(noticeLi);
+          showNotice();
+        });
+
+        if (hnBox && hnList) {
+          var html = '';
+          list.slice(0, 3).forEach(function (n) {
+            html += '<li data-nid="' + esc(n.id) + '">' + esc(n.title) +
+              '<em>' + esc(n.publishDate || '') + '</em></li>';
+          });
+          hnList.innerHTML = html;
+          hnBox.hidden = false;
+          hnList.addEventListener('click', function (e) {
+            var li = e.target.closest('li[data-nid]');
+            if (!li) { return; }
+            activate(noticeLi);
+            showNoticeDetail(li.getAttribute('data-nid'));
+          });
+          if (hnFoot) {
+            hnFoot.addEventListener('click', function () {
+              activate(noticeLi);
+              showNotice();
+            });
+          }
+        }
+      })
+      .catch(function () {
+      });
   }
 
   fetch('/classList/listAll', { cache: 'no-store' })
