@@ -264,20 +264,19 @@
         if (switching) {
             $('#username').val('');
             $('#password').val('');
-            $('.login-desc').text('已退出当前账号，请使用其它账号登录');
-        } else {
-            fetch('/admin/current', {cache: 'no-store'})
-                .then(function (res) {
-                    return res.json();
-                })
-                .then(function (data) {
-                    if (data && data.success === true) {
-                        location.replace('./');
-                    }
-                })
-                .catch(function () {
-                });
         }
+
+        fetch('/admin/current', {cache: 'no-store'})
+            .then(function (res) {
+                return res.json();
+            })
+            .then(function (data) {
+                if (!switching && data && data.success === true) {
+                    location.replace('./');
+                }
+            })
+            .catch(function () {
+            });
 
         function doLogin() {
             var username = $.trim($('#username').val());

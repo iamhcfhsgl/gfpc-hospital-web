@@ -668,6 +668,30 @@
         }
 
         /* ===== 关于页折叠卡片 ===== */
+        #page-about .card + .card {
+            margin-top: 16px;
+        }
+
+        .card-foot {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .card-foot a {
+            color: #1d6fe0;
+        }
+
+        .card-foot a:hover {
+            text-decoration: underline;
+        }
+
+        .card.collapsible.collapsed .card-foot {
+            display: none;
+        }
+
         .card.collapsible .card-head {
             cursor: pointer;
             user-select: none;
@@ -1092,7 +1116,6 @@
             <a href="javascript:;"><i class="layui-icon layui-icon-username"></i><span id="adminName">管理员</span><span class="acc-caret"></span></a>
             <dl class="layui-nav-child">
                 <dd><a href="javascript:;" data-user="account"><i class="layui-icon layui-icon-set"></i>账号设置</a></dd>
-                <dd><a href="javascript:;" data-user="switch"><i class="layui-icon layui-icon-transfer"></i>切换账号</a></dd>
                 <dd><a href="javascript:;" data-user="logout"><i class="layui-icon layui-icon-logout"></i>退出登录</a></dd>
             </dl>
         </li>
@@ -1122,8 +1145,16 @@
                     <dd><a href="javascript:;" data-page="account">账号设置</a></dd>
                 </dl>
             </li>
-            <li class="layui-nav-item">
+            <li class="layui-nav-item" id="menuAbout">
                 <a href="javascript:;" data-page="about">关于系统</a>
+                <dl class="layui-nav-child">
+                    <dd><a href="javascript:;" data-about="about-build">构建信息</a></dd>
+                    <dd><a href="javascript:;" data-about="about-author">作者信息</a></dd>
+                    <dd><a href="javascript:;" data-about="about-log">更新日志</a></dd>
+                    <dd><a href="javascript:;" data-about="about-env">运行环境</a></dd>
+                    <dd><a href="javascript:;" data-about="about-stack">技术栈</a></dd>
+                    <dd><a href="javascript:;" data-about="about-thanks">开源致谢</a></dd>
+                </dl>
             </li>
         </ul>
     </div>
@@ -1134,7 +1165,7 @@
     <div class="page active" id="page-dashboard">
         <div class="banner">
             <h2>欢迎回来，<span id="welcomeName">管理员</span></h2>
-            <p>广药职附属医院官网内容管理系统 · 左侧选择功能，右侧进行维护</p>
+            <p>广药职附属医院官网内容管理系统</p>
             <p class="banner-meta">当前
                 <em class="net-tag" id="dashNet">--</em>
                 <em class="net-tag scheme-tag" id="dashScheme">--</em>
@@ -1294,7 +1325,7 @@
     </div>
 
     <div class="page" id="page-about">
-        <div class="card collapsible">
+        <div class="card collapsible" id="about-build">
             <div class="card-head"><b>构建信息</b></div>
             <ul class="info-list">
                 <li><b>本次构建时间</b><span id="aboutBuild">--</span></li>
@@ -1307,7 +1338,7 @@
             </ul>
         </div>
 
-        <div class="card collapsible collapsed">
+        <div class="card collapsible collapsed" id="about-author">
             <div class="card-head"><b>作者信息</b></div>
             <ul class="info-list">
                 <li><b>作者</b><span>anxy</span></li>
@@ -1317,16 +1348,18 @@
             </ul>
         </div>
 
-        <div class="card collapsible collapsed">
-            <div class="card-head"><b>更新日志</b>
-                <a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-xs" id="btnChangelog">查看当前版本</a>
-            </div>
+        <div class="card collapsible collapsed" id="about-log">
+            <div class="card-head"><b>更新日志</b></div>
             <ul class="info-list" id="verList">
                 <li><b>版本</b><span>加载中…</span></li>
             </ul>
+            <div class="card-foot">
+                <a href="javascript:;" id="btnChangelog">查看当前版本 <i class="layui-icon layui-icon-right"></i></a>
+                <a href="javascript:;" id="btnMoreVer" style="display:none;">展开更多版本</a>
+            </div>
         </div>
 
-        <div class="card collapsible collapsed">
+        <div class="card collapsible collapsed" id="about-env">
             <div class="card-head"><b>运行环境</b></div>
             <ul class="info-list">
                 <li><b>项目</b><span>广药职附属医院官网 demo（Spring Boot + MyBatis-Plus）</span></li>
@@ -1338,7 +1371,7 @@
             </ul>
         </div>
 
-        <div class="card collapsible collapsed">
+        <div class="card collapsible collapsed" id="about-stack">
             <div class="card-head"><b>技术栈</b></div>
             <ul class="info-list">
                 <li><b>后端框架</b><span>Spring Boot 4.2.0 · Spring MVC · 内嵌 Tomcat</span></li>
@@ -1350,7 +1383,7 @@
             </ul>
         </div>
 
-        <div class="card collapsible collapsed">
+        <div class="card collapsible collapsed" id="about-thanks">
             <div class="card-head"><b>开源致谢</b></div>
             <ul class="info-list">
                 <li><b>Spring Boot</b><span>Apache License 2.0 · 应用框架与自动装配</span></li>
@@ -1521,6 +1554,9 @@
             } else {
                 $('.side-nav > .layui-nav-item > a[data-page="' + name + '"]').parent().addClass('layui-this');
             }
+            if (name === 'about') {
+                $('#menuAbout').addClass('layui-nav-itemed');
+            }
         }
 
         function dlgArea(w, h) {
@@ -1580,6 +1616,20 @@
 
         $('.side-nav, .card-head').on('click', 'a[data-page]', function () {
             goPage($(this).data('page'));
+        });
+
+        $('.side-nav').on('click', 'a[data-about]', function () {
+            var id = $(this).data('about');
+            goPage('about');
+            $('#page-about .card.collapsible').each(function () {
+                $(this).toggleClass('collapsed', this.id !== id);
+            });
+            var target = document.getElementById(id);
+            if (target) {
+                setTimeout(function () {
+                    target.scrollIntoView({behavior: 'smooth', block: 'start'});
+                }, 80);
+            }
         });
 
         $('.stats').on('click', '.stat.clickable', function () {
@@ -2144,15 +2194,15 @@
             if (e.key === 'Enter') $('#btnSearchMsg').click();
         });
 
-        function logout(switchAccount) {
-            layer.confirm(switchAccount ? '确定切换账号吗？当前登录状态会退出。' : '确定要退出登录吗？', {
-                title: switchAccount ? '切换账号' : '退出登录',
+        function logout() {
+            layer.confirm('确定要退出登录吗？', {
+                title: '退出登录',
                 icon: 3,
-                btn: [switchAccount ? '切换' : '退出', '取消']
+                btn: ['退出', '取消']
             }, function (idx) {
                 layer.close(idx);
                 fetch('/admin/logout', {method: 'POST'}).finally(function () {
-                    location.replace(switchAccount ? 'login.html?switch=1' : 'login.html');
+                    location.replace('login.html');
                 });
             });
         }
@@ -2160,8 +2210,7 @@
         $('.header-right').on('click', 'a[data-user]', function () {
             var act = $(this).data('user');
             if (act === 'account') goPage('account');
-            if (act === 'switch') logout(true);
-            if (act === 'logout') logout(false);
+            if (act === 'logout') logout();
         });
 
         function openUserForm() {
@@ -2523,7 +2572,11 @@
             return out.join('');
         }
 
-        function openChangelog(version, layero) {
+        var changelogLayer = null;
+        var verAll = [];
+        var verShown = 5;
+
+        function openChangelog(version) {
             var url = '/about/changelog' + (version ? '?version=' + encodeURIComponent(version) : '');
             fetch(url, {cache: 'no-store'})
                 .then(function (res) {
@@ -2536,33 +2589,59 @@
                     }).join('');
                     var inner = '<div class="log-tabs">' + tabs + '</div>' + mdToHtml(body.content);
                     var title = '更新日志 · ' + body.version + (body.date ? '（' + body.date + '）' : '');
+                    var $layer = changelogLayer ? $('#layui-layer' + changelogLayer) : $();
 
-                    function bindTabs($root) {
-                        $root.find('.log-tabs a').on('click', function () {
-                            openChangelog($(this).data('ver'), layero);
-                        });
-                    }
-
-                    if (layero) {
-                        layero.find('.log-body').html(inner);
-                        layero.find('.layui-layer-title').text(title);
-                        bindTabs(layero);
+                    if ($layer.length) {
+                        $layer.find('.log-body').html(inner);
+                        $layer.find('.layui-layer-title').text(title);
+                        bindLogTabs($layer);
                         return;
                     }
-                    layer.open({
+                    changelogLayer = layer.open({
                         type: 1,
                         title: title,
                         area: dlgArea('780px', '640px'),
                         shadeClose: true,
                         content: '<div class="log-body">' + inner + '</div>',
                         success: function (layerObj) {
-                            bindTabs(layerObj);
+                            bindLogTabs(layerObj);
+                        },
+                        end: function () {
+                            changelogLayer = null;
                         }
                     });
                 })
                 .catch(function (err) {
                     layer.msg('更新日志加载失败：' + err.message, {icon: 2});
                 });
+        }
+
+        function bindLogTabs($root) {
+            $root.find('.log-tabs a').on('click', function () {
+                openChangelog($(this).data('ver'));
+            });
+        }
+
+        function renderVerList() {
+            if (!verAll.length) {
+                $('#verList').html('<li><b>版本</b><span>暂无更新日志</span></li>');
+                $('#btnMoreVer').hide();
+                return;
+            }
+            var limit = Math.min(verShown, 10);
+            var html = verAll.slice(0, limit).map(function (v) {
+                return '<li><b>' + esc(v.version) + '</b><span>' + esc(v.date) + ' · ' + esc(v.summary || '') +
+                    ' <a href="javascript:;" class="ver-link" data-ver="' + esc(v.version) + '">查看</a></span></li>';
+            }).join('');
+            if (verAll.length > limit) {
+                html += '<li class="ver-tip"><b>提示</b><span>仅展示最近 10 个版本，更早的日志见项目 ' +
+                    '<a href="https://github.com/iamhcfhsgl/gfpc-hospital-web/tree/master/changelog" target="_blank" rel="noopener">changelog 目录</a></span></li>';
+            }
+            $('#verList').html(html);
+            $('#verList').find('.ver-link').on('click', function () {
+                openChangelog($(this).data('ver'));
+            });
+            $('#btnMoreVer').toggle(verAll.length > limit).text('展开更多版本（共 ' + verAll.length + ' 个）');
         }
 
         (function loadVersion() {
@@ -2573,20 +2652,20 @@
                 .then(function (body) {
                     if (!body || body.success !== true) throw new Error('加载失败');
                     $('#aboutVersion').text('v' + body.version);
-                    var html = (body.versions || []).map(function (v) {
-                        return '<li><b>' + esc(v.version) + '</b><span>' + esc(v.date) + ' · ' + esc(v.summary || '') +
-                            ' <a href="javascript:;" class="ver-link" data-ver="' + esc(v.version) + '">查看</a></span></li>';
-                    }).join('');
-                    $('#verList').html(html || '<li><b>版本</b><span>暂无更新日志</span></li>');
-                    $('#verList').find('.ver-link').on('click', function () {
-                        openChangelog($(this).data('ver'));
-                    });
+                    verAll = body.versions || [];
+                    verShown = 5;
+                    renderVerList();
                 })
                 .catch(function () {
                     $('#aboutVersion').text('--');
                     $('#verList').html('<li><b>版本</b><span>更新日志加载失败</span></li>');
                 });
         })();
+
+        $('#btnMoreVer').on('click', function () {
+            verShown = 10;
+            renderVerList();
+        });
 
         $('#aboutVersion').on('click', function () {
             openChangelog('');
