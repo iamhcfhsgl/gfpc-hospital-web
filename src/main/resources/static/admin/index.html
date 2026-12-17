@@ -1479,6 +1479,335 @@
                 margin-left: 78px;
             }
         }
+
+        /* ===== 工具条：按钮与搜索框统一高度，避免高低不齐 ===== */
+        .toolbar .layui-btn-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            flex-wrap: wrap;
+        }
+
+        .toolbar .layui-btn {
+            margin: 0;
+        }
+
+        .toolbar .layui-btn-sm {
+            height: 32px;
+            line-height: 32px;
+            padding: 0 14px;
+        }
+
+        .toolbar .layui-btn-sm .layui-icon {
+            font-size: 13px;
+            vertical-align: 0;
+        }
+
+        .toolbar .search-box {
+            align-items: center;
+        }
+
+        .toolbar .search-box .layui-input {
+            height: 32px;
+            line-height: 32px;
+        }
+
+        .toolbar .search-box .layui-btn-sm {
+            width: 34px;
+            min-width: 34px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== 顶部横幅：行距放宽 ===== */
+        .banner {
+            padding: 26px 28px;
+            border-radius: 14px;
+        }
+
+        .banner h2 {
+            margin: 0 0 14px;
+        }
+
+        .banner > p {
+            margin: 0 0 18px;
+            font-size: 13.5px;
+        }
+
+        .banner .banner-meta {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+        }
+
+        /* ===== 侧栏：悬浮玻璃面板 + 胶囊选中 ===== */
+        .layui-layout-admin .layui-side {
+            left: 12px !important;
+            top: 72px !important;
+            bottom: 16px !important;
+            width: 212px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #10304c 0%, #0a2136 56%, #0c2942 100%);
+            border: 1px solid rgba(126, 178, 229, .16);
+            box-shadow: 0 22px 48px rgba(6, 26, 44, .32),
+                        inset 0 1px 0 rgba(255, 255, 255, .12);
+        }
+
+        .layui-layout-admin .layui-body {
+            left: 236px;
+        }
+
+        .layui-layout-admin .layui-footer {
+            left: 236px;
+        }
+
+        body.side-collapsed .layui-side {
+            transform: translateX(-118%);
+        }
+
+        .side-nav {
+            padding: 10px 4px !important;
+        }
+
+        .side-nav .layui-nav-bar {
+            display: none !important;
+        }
+
+        .side-nav .layui-nav-child {
+            background: transparent !important;
+        }
+
+        .side-nav .layui-nav-item {
+            margin: 0;
+        }
+
+        .side-nav .layui-nav-item > a,
+        .side-nav .layui-nav-child dd a {
+            border-radius: 999px;
+            margin: 3px 8px;
+        }
+
+        .side-nav .layui-nav-item > a {
+            padding: 0 16px;
+        }
+
+        .side-nav .layui-nav-item a:hover {
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .07);
+        }
+
+        .side-nav .layui-nav-child dd a {
+            padding-left: 34px;
+            margin: 3px 8px 3px 12px;
+        }
+
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-item.layui-this > a,
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-child dd.layui-this a {
+            background: linear-gradient(100deg, #3b8ff5, #1a63d6) !important;
+            border-radius: 999px !important;
+            box-shadow: 0 10px 22px rgba(29, 111, 224, .38),
+                        inset 0 1px 0 rgba(255, 255, 255, .45) !important;
+            color: #fff !important;
+        }
+
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-itemed > a {
+            background: transparent !important;
+            border-radius: 999px;
+        }
+
+        /* ===== 科室标签编辑器 ===== */
+        .tag-editor {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            min-height: 38px;
+            padding: 6px 8px;
+            border: 1px solid #e2ecf3;
+            border-radius: 10px;
+            background: #fbfdff;
+        }
+
+        .tag-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 26px;
+            padding: 0 4px 0 10px;
+            border-radius: 999px;
+            background: #eef5fe;
+            border: 1px solid #d8e8fb;
+            color: #1d6fe0;
+            font-size: 12.5px;
+            white-space: nowrap;
+        }
+
+        .tag-chip i {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: normal;
+            font-size: 13px;
+            line-height: 1;
+            color: #8fb4dc;
+            cursor: pointer;
+            transition: .15s;
+        }
+
+        .tag-chip i:hover {
+            background: #d7e8fc;
+            color: #d9534f;
+        }
+
+        .tag-add {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px dashed #b9d3ee;
+            background: #fff;
+            color: #4a90e2;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            transition: .15s;
+        }
+
+        .tag-add:hover {
+            background: #eef5fe;
+            border-color: #8fbdf0;
+            color: #1d6fe0;
+        }
+
+        .tag-panel {
+            position: relative;
+            z-index: 2;
+            margin-top: 10px;
+            background: #fff;
+            border: 1px solid #e2ecf3;
+            border-radius: 12px;
+            box-shadow: 0 10px 24px rgba(15, 47, 74, .10);
+            padding: 12px 14px;
+        }
+
+        .tag-panel[hidden] {
+            display: none;
+        }
+
+        .tag-panel h4 {
+            margin: 0 0 8px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #7b939f;
+        }
+
+        .tag-panel .tag-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            max-height: 132px;
+            overflow: auto;
+        }
+
+        .tag-panel .tag-option {
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid #e2ecf3;
+            background: #fbfdff;
+            color: #5d7f99;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+
+        .tag-panel .tag-option:hover {
+            border-color: #bcd8f6;
+            color: #1d6fe0;
+            background: #f2f8ff;
+        }
+
+        .tag-panel .tag-new {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tag-panel .tag-new input {
+            height: 32px;
+            line-height: 32px;
+            font-size: 13px;
+        }
+
+        .tag-panel .tag-empty {
+            color: #a5b9c6;
+            font-size: 12.5px;
+        }
+
+        .layui-layer-page .layui-layer-content {
+            overflow-y: auto;
+        }
+
+        /* ===== 科室表格拖动排序 ===== */
+        .dept-drag {
+            cursor: grab;
+            color: #9ab0bd;
+            font-size: 16px;
+            line-height: 1;
+            padding: 0 4px;
+            user-select: none;
+        }
+
+        .dept-drag:active {
+            cursor: grabbing;
+        }
+
+        .layui-table-view[lay-id="deptTable"] tbody tr.drag-over {
+            outline: 2px dashed #7db6f8;
+            outline-offset: -2px;
+             background: #f2f8ff;
+        }
+
+        .layui-table-view[lay-id="deptTable"] tbody tr.dragging {
+            opacity: .5;
+        }
+
+        /* 移动端：侧栏回到抽屉形态，不再悬浮留边 */
+        @media screen and (max-width: 768px) {
+            .layui-layout-admin .layui-side {
+                left: 0 !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                width: 216px;
+                border-radius: 0 20px 20px 0;
+            }
+
+            .layui-layout-admin .layui-body,
+            .layui-layout-admin .layui-footer {
+                left: 0;
+            }
+
+            .banner {
+                padding: 18px 18px;
+                border-radius: 12px;
+            }
+
+            .banner h2 {
+                margin: 0 0 10px;
+            }
+
+            .banner > p {
+                margin: 0 0 12px;
+            }
+        }
     </style>
 </head>
 <body class="layui-layout layui-layout-admin">
@@ -1606,7 +1935,7 @@
 
     <div class="page" id="page-fixedPage">
         <div class="card">
-            <div class="card-head"><b>固定页面</b><span class="muted-note">医院介绍、联系我们两个栏目的入口写死在代码里，这里只能改正文，不能新增或删除。</span></div>
+            <div class="card-head"><b>固定页面</b></div>
             <div class="fp-tabs" id="fpTabs">
                 <button type="button" class="fp-tab active" data-code="intro">医院介绍</button>
                 <button type="button" class="fp-tab" data-code="contact">联系我们</button>
@@ -1641,7 +1970,7 @@
                 <button class="layui-btn layui-btn-sm" id="btnAddDept"><i class="layui-icon layui-icon-add-1"></i> 新增科室</button>
                 <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadDept"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
             </div>
-            <div class="muted-note" style="flex:1 1 auto;">科室导航是固定栏目，栏目入口不可删除；这里维护科室条目，用「上移 / 下移」调整前台展示顺序。</div>
+            <div class="muted-note" style="flex:1 1 auto;">科室导航是固定栏目，栏目入口不可删除；按住表格最右侧的「≡」拖动即可调整前台展示顺序。</div>
             <div class="batch-ops" id="opsDept">
                 <span>已选 <b id="cntDept">0</b> 项</span>
                 <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="btnAllDept">全选</button>
@@ -1996,8 +2325,7 @@
 </script>
 
 <script type="text/html" id="barDeptTpl">
-    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="up" title="上移">↑</a>
-    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="down" title="下移">↓</a>
+    <span class="dept-drag" title="按住拖动排序">≡</span>
     <a class="layui-btn layui-btn-xs" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
     <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
 </script>
@@ -2020,13 +2348,19 @@
         <div class="layui-form-item">
             <label class="layui-form-label">细分标签</label>
             <div class="layui-input-block">
-                <input type="text" name="tags" class="layui-input" maxlength="200" placeholder="用英文逗号分隔，如：心血管内科,呼吸内科">
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">排序值</label>
-            <div class="layui-input-block">
-                <input type="text" name="sortOrder" class="layui-input" maxlength="6" placeholder="留空自动排到最后，数值越小越靠前">
+                <div class="tag-editor" id="deptTagEditor">
+                    <button type="button" class="tag-add" id="deptTagAdd" title="添加标签">+</button>
+                </div>
+                <div class="tag-panel" id="deptTagPanel" hidden>
+                    <h4>从已用标签中选择</h4>
+                    <div class="tag-options" id="deptTagOptions"></div>
+                    <h4>新建标签</h4>
+                    <div class="tag-new">
+                        <input type="text" class="layui-input" id="deptTagInput" maxlength="20" placeholder="输入后按回车或点「添加」">
+                        <button type="button" class="layui-btn layui-btn-sm" id="deptTagCreate">添加</button>
+                    </div>
+                </div>
+                <input type="hidden" name="tags">
             </div>
         </div>
         <div class="dlg-footer">
@@ -3520,8 +3854,7 @@
                         return '<span class="role-tag role-staff">' + esc(t) + '</span>';
                     }).join(' ');
                 }},
-                {field: 'sortOrder', title: '排序', width: 80, align: 'center', sort: true},
-                {title: '操作', width: isPhone ? 210 : 268, align: 'center', toolbar: '#barDeptTpl', fixed: isPhone ? undefined : 'right'}
+                {title: '操作', width: isPhone ? 190 : 210, align: 'center', toolbar: '#barDeptTpl', fixed: isPhone ? undefined : 'right'}
             ]],
             text: {none: '暂无科室，点击「新增科室」添加'}
         });
@@ -3543,12 +3876,12 @@
 
         function renderDeptListM() {
             var html = '';
-            deptRows.forEach(function (r) {
+            deptRows.forEach(function (r, i) {
                 var tags = (Array.isArray(r.tagList) ? r.tagList : []).map(function (t) {
                     return '<span class="role-tag role-staff">' + esc(t) + '</span>';
                 }).join(' ');
                 html += '<div class="m-card">' +
-                    '<div class="m-title">' + esc(r.name) + '<span class="m-id" style="margin-left:auto;">排序 ' + esc(r.sortOrder) + '</span></div>' +
+                    '<div class="m-title">' + esc(r.name) + '<span class="m-id" style="margin-left:auto;">第 ' + (i + 1) + ' 位</span></div>' +
                     '<div class="m-body">' + esc(cut(r.description, 100)) + '</div>' +
                     '<div class="m-body">' + (tags || '<span style="color:#b6c6d1;">未设置标签</span>') + '</div>' +
                     '<div class="m-actions">' +
@@ -3563,6 +3896,7 @@
 
         function openDeptForm(row) {
             var isEdit = !!row;
+            var editId = isEdit ? row.id : null;
             layer.open({
                 type: 1,
                 title: isEdit ? '编辑科室 #' + row.id : '新增科室',
@@ -3573,8 +3907,119 @@
                     layero.find('input[name=id]').val(isEdit ? row.id : '');
                     layero.find('input[name=name]').val(isEdit ? row.name : '');
                     layero.find('textarea[name=description]').val(isEdit ? row.description : '');
-                    layero.find('input[name=tags]').val(isEdit ? row.tags : '');
-                    layero.find('input[name=sortOrder]').val(isEdit ? row.sortOrder : '');
+
+                    /* ---- 细分标签：胶囊 + × 删除 + 「+」选择已有或新建 ---- */
+                    var tagBox = layero.find('#deptTagEditor');
+                    var tagPanel = layero.find('#deptTagPanel');
+                    var tagOpts = layero.find('#deptTagOptions');
+                    var tagVal = [];
+                    if (isEdit && Array.isArray(row.tagList)) {
+                        tagVal = row.tagList.slice();
+                    }
+
+                    function syncTags() {
+                        layero.find('input[name=tags]').val(tagVal.join(','));
+                    }
+
+                    function renderChips() {
+                        tagBox.find('.tag-chip').remove();
+                        tagVal.forEach(function (t) {
+                            var $chip = $('<span class="tag-chip"></span>').text(t);
+                            $('<i title="移除">×</i>').on('click', function () {
+                                tagVal = tagVal.filter(function (x) { return x !== t; });
+                                renderChips();
+                                syncTags();
+                                renderOptions();
+                            }).appendTo($chip);
+                            $chip.insertBefore(tagBox.find('.tag-add'));
+                        });
+                    }
+
+                    function candidates() {
+                        var out = [];
+                        deptRows.forEach(function (r) {
+                            if (isEdit && String(r.id) === String(editId)) { return; }
+                            (Array.isArray(r.tagList) ? r.tagList : []).forEach(function (t) {
+                                if (tagVal.indexOf(t) < 0 && out.indexOf(t) < 0) { out.push(t); }
+                            });
+                        });
+                        return out;
+                    }
+
+                    function renderOptions() {
+                        var list = candidates();
+                        if (!list.length) {
+                            tagOpts.html('<span class="tag-empty">其他科室还没有标签，可直接在下方新建</span>');
+                            return;
+                        }
+                        tagOpts.html(list.map(function (t) {
+                            return '<span class="tag-option" data-tag="' + esc(t) + '">' + esc(t) + '</span>';
+                        }).join(''));
+                    }
+
+                    function addTag(t) {
+                        t = $.trim(t || '');
+                        if (!t) { return; }
+                        if (t.indexOf(',') >= 0) {
+                            layer.msg('标签里不能包含逗号', {icon: 0});
+                            return;
+                        }
+                        if (tagVal.indexOf(t) >= 0) {
+                            layer.msg('已经有这个标签了', {icon: 0});
+                            return;
+                        }
+                        tagVal.push(t);
+                        renderChips();
+                        syncTags();
+                        renderOptions();
+                    }
+
+                    tagBox.find('#deptTagAdd').on('click', function (e) {
+                        e.stopPropagation();
+                        var show = tagPanel.is(':hidden');
+                        if (show) {
+                            renderOptions();
+                            tagPanel.attr('hidden', false);
+                        } else {
+                            tagPanel.attr('hidden', true);
+                        }
+                        fitTagPanel(show);
+                    });
+
+                    tagPanel.on('click', function (e) { e.stopPropagation(); });
+
+                    tagOpts.on('click', '.tag-option', function () {
+                        addTag($(this).attr('data-tag'));
+                    });
+
+                    layero.find('#deptTagCreate').on('click', function () {
+                        var $inp = layero.find('#deptTagInput');
+                        addTag($inp.val());
+                        $inp.val('').focus();
+                    });
+
+                    layero.find('#deptTagInput').on('keydown', function (e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            layero.find('#deptTagCreate').click();
+                        }
+                    });
+
+                    layero.on('click', function (e) {
+                        if (!$(e.target).closest('#deptTagPanel, #deptTagAdd').length && !tagPanel.is(':hidden')) {
+                            tagPanel.attr('hidden', true);
+                            fitTagPanel(false);
+                        }
+                    });
+
+                    function fitTagPanel(show) {
+                        if ($(window).width() < 768) { return; }
+                        layer.style(index, {height: show ? '648px' : '540px'});
+                    }
+
+                    renderChips();
+                    syncTags();
+
                     form.render(null, 'deptForm');
                     layero.find('.btn-cancel').on('click', function () {
                         layer.close(index);
@@ -3585,18 +4030,12 @@
                             layer.msg('科室名称不能为空', {icon: 0});
                             return;
                         }
-                        var sortRaw = $.trim(layero.find('input[name=sortOrder]').val());
                         var payload = {
                             id: isEdit ? row.id : null,
                             name: name,
                             description: $.trim(layero.find('textarea[name=description]').val()),
-                            tags: $.trim(layero.find('input[name=tags]').val()),
-                            sortOrder: sortRaw === '' ? null : Number(sortRaw)
+                            tags: tagVal.join(',')
                         };
-                        if (payload.sortOrder !== null && isNaN(payload.sortOrder)) {
-                            layer.msg('排序值请填数字', {icon: 0});
-                            return;
-                        }
                         var btn = $(this).prop('disabled', true).text('保存中…');
                         post(isEdit ? '/department/update' : '/department/add', payload)
                             .then(function (body) {
@@ -3663,8 +4102,75 @@
         table.on('tool(deptTable)', function (obj) {
             if (obj.event === 'edit') openDeptForm(obj.data);
             if (obj.event === 'del') delDept(obj.data);
-            if (obj.event === 'up') moveDept(obj.data, -1);
-            if (obj.event === 'down') moveDept(obj.data, 1);
+        });
+
+        /* 科室顺序：在表格最右侧按住「≡」拖动，松手即保存 */
+        var dragDeptId = null;
+
+        function deptOrderIds() {
+            return deptRows.map(function (d) { return String(d.id); });
+        }
+
+        function saveDeptOrder(ids) {
+            post('/department/sort', {ids: ids}).then(function (body) {
+                if (body.success === false) {
+                    layer.msg(body.msg || '排序保存失败', {icon: 2});
+                    return;
+                }
+                loadDept();
+            }).catch(function (err) {
+                layer.msg('排序保存失败：' + err.message, {icon: 2});
+            });
+        }
+
+        $(document).on('mousedown', '.layui-table-view[lay-id="deptTable"] .dept-drag', function () {
+            $(this).closest('tr').attr('draggable', 'true');
+        });
+
+        $(document).on('mouseup', '.layui-table-view[lay-id="deptTable"] .dept-drag', function () {
+            $(this).closest('tr').removeAttr('draggable');
+        });
+
+        $(document).on('dragstart', '.layui-table-view[lay-id="deptTable"] tbody tr[draggable]', function (e) {
+            var idx = Number($(this).attr('data-index'));
+            var row = (table.cache.deptTable || deptRows)[idx];
+            if (!row) { return; }
+            dragDeptId = String(row.id);
+            $(this).addClass('dragging');
+            if (e.originalEvent && e.originalEvent.dataTransfer) {
+                e.originalEvent.dataTransfer.effectAllowed = 'move';
+                e.originalEvent.dataTransfer.setData('text/plain', dragDeptId);
+            }
+        });
+
+        $(document).on('dragend', '.layui-table-view[lay-id="deptTable"] tbody tr', function () {
+            $(this).removeClass('dragging').removeAttr('draggable');
+            $('.layui-table-view[lay-id="deptTable"] tbody tr').removeClass('drag-over');
+            dragDeptId = null;
+        });
+
+        $(document).on('dragover', '.layui-table-view[lay-id="deptTable"] tbody tr', function (e) {
+            if (!dragDeptId) { return; }
+            e.preventDefault();
+            $('.layui-table-view[lay-id="deptTable"] tbody tr').removeClass('drag-over');
+            $(this).addClass('drag-over');
+        });
+
+        $(document).on('drop', '.layui-table-view[lay-id="deptTable"] tbody tr', function (e) {
+            e.preventDefault();
+            var $tr = $(this).removeClass('drag-over');
+            var row = (table.cache.deptTable || deptRows)[Number($tr.attr('data-index'))];
+            if (!dragDeptId || !row) { return; }
+            var ids = deptOrderIds();
+            var from = ids.indexOf(dragDeptId);
+            if (from < 0) { return; }
+            if (String(row.id) === dragDeptId) { return; }
+            ids.splice(from, 1);
+            var to = ids.indexOf(String(row.id));
+            if (to < 0) { to = ids.length; }
+            ids.splice(to, 0, dragDeptId);
+            dragDeptId = null;
+            saveDeptOrder(ids);
         });
 
         $('#deptListM').on('click', '[data-dact]', function () {

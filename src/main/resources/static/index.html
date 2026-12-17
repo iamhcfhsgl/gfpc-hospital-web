@@ -174,34 +174,6 @@
   .net-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-style:normal;color:#1d6fe0;background:rgba(29,111,224,.1);border:1px solid rgba(29,111,224,.22);}
   .net-tag.public{color:#12a06a;background:rgba(18,160,106,.1);border-color:rgba(18,160,106,.24);}
 
-  /* ===== 公告条 ===== */
-  .notice-bar{
-    border-bottom:1px solid var(--line);
-    background:linear-gradient(90deg,#eef6ff,#f9fcff 60%,#f3f9ff);
-  }
-  .notice-inner{
-    max-width:1200px;margin:0 auto;padding:9px 24px;
-    display:flex;align-items:center;gap:12px;font-size:13px;
-  }
-  .nb-tag{
-    flex:0 0 auto;background:var(--brand);color:#fff;font-size:11.5px;
-    border-radius:6px;padding:2px 9px;letter-spacing:1px;
-  }
-  .nb-text{
-    flex:1 1 auto;min-width:0;color:#1b3d57;cursor:pointer;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  }
-  .nb-text:hover{color:var(--brand);}
-  .nb-time{flex:0 0 auto;color:#9ab0bd;font-size:12px;}
-  .nb-more{flex:0 0 auto;color:var(--brand);font-size:12.5px;cursor:pointer;}
-  .nb-more:hover{text-decoration:underline;text-underline-offset:3px;}
-  .nb-close{
-    flex:0 0 auto;width:22px;height:22px;margin-left:2px;border-radius:6px;
-    display:flex;align-items:center;justify-content:center;
-    font-size:15px;line-height:1;color:#93a9b6;cursor:pointer;transition:.18s;
-  }
-  .nb-close:hover{background:rgba(29,111,224,.1);color:var(--brand-dark);}
-
   /* ===== 大图右侧公告卡（磨砂玻璃质感） ===== */
   .hero-notice{
     position:absolute;right:26px;top:26px;bottom:26px;width:302px;z-index:3;
@@ -350,25 +322,11 @@
       <a class="top-action primary" id="topBoard" href="javascript:;">
         <span>留言建议</span>
       </a>
-      <a class="top-action" href="admin/" target="_blank" rel="noopener">
-        <span>后台管理</span>
-      </a>
     </div>
   </div>
 </header>
 
-<!-- ===== 公告条（读取后台「公告管理」最新一条，可关闭） ===== -->
-<div class="notice-bar" id="noticeBar" hidden>
-  <div class="notice-inner">
-    <span class="nb-tag">公告</span>
-    <a class="nb-text" id="nbText" href="javascript:;"></a>
-    <span class="nb-time" id="nbTime"></span>
-    <a class="nb-more" id="nbMore" href="javascript:;">全部公告 →</a>
-    <i class="nb-close" id="nbClose" title="关闭公告条" aria-label="关闭公告条">×</i>
-  </div>
-</div>
-
-<!-- ===== 公告弹窗（服务导航不再单列公告，从这里统一查看） ===== -->
+<!-- ===== 公告弹窗（公告只在大图卡片进入，弹窗内查看列表与详情） ===== -->
 <div class="nm-mask" id="nmMask" hidden>
   <div class="nm-box" role="dialog" aria-modal="true" aria-label="医院公告">
     <div class="nm-head">
@@ -423,10 +381,10 @@
       <a class="beian" href="https://beian.mps.gov.cn/" target="_blank" rel="noopener">粤公网安备 00000000000000 号</a>
     </span>
     <div>
+      <a id="footerSite" title="点击复制本站地址"><span id="siteAddr">--</span><em class="net-tag" id="siteNet">--</em><em class="net-tag" id="siteScheme">--</em></a>
       <a href="https://github.com/iamhcfhsgl/gfpc-hospital-web" target="_blank" rel="noopener">GitHub</a>
       <a id="footerMap">网站地图</a>
       <a id="footerPrivacy">隐私政策</a>
-      <a id="footerSite" title="点击复制本站地址"><span id="siteAddr">--</span><em class="net-tag" id="siteNet">--</em><em class="net-tag" id="siteScheme">--</em></a>
     </div>
   </div>
 </footer>
@@ -1385,63 +1343,34 @@ function greetText(){
   }
 
   /**
-   * 公告条与大图右侧公告卡：只读后台「公告管理」的最新几条
-   * 顶部整行公告条可关闭，关闭状态记在 sessionStorage，本次浏览不再打扰
+   * 大图右侧公告卡：只读后台「公告管理」的最新 3 条，点击进入弹窗
    */
   function initNotices() {
-    var bar = document.getElementById('noticeBar');
-    var barText = document.getElementById('nbText');
-    var barTime = document.getElementById('nbTime');
-    var barMore = document.getElementById('nbMore');
-    var barClose = document.getElementById('nbClose');
     var hnBox = document.getElementById('heroNotice');
     var hnList = document.getElementById('hnList');
     var hnFoot = document.getElementById('hnFoot');
-    if (!bar || !barText) { return; }
-
-    var CLOSE_KEY = 'noticeBarClosed';
-    var closed = false;
-    try { closed = sessionStorage.getItem(CLOSE_KEY) === '1'; } catch (e) { closed = false; }
-
-    if (barClose) {
-      barClose.addEventListener('click', function () {
-        bar.hidden = true;
-        try { sessionStorage.setItem(CLOSE_KEY, '1'); } catch (e) {}
-      });
-    }
+    if (!hnBox || !hnList) { return; }
 
     fetch('/notice/list', { cache: 'no-store' })
       .then(function (res) { return res.json(); })
       .then(function (list) {
         if (!Array.isArray(list) || !list.length) { return; }
-        barText.textContent = list[0].title;
-        barTime.textContent = list[0].publishDate || '';
-        bar.hidden = closed;
-        barText.addEventListener('click', function () {
-          showNoticeDetail(list[0].id);
+        var html = '';
+        list.slice(0, 3).forEach(function (n) {
+          html += '<li data-nid="' + esc(n.id) + '">' + esc(n.title) +
+            '<em>' + esc(n.publishDate || '') + '</em></li>';
         });
-        barMore.addEventListener('click', function () {
-          showNotice();
+        hnList.innerHTML = html;
+        hnBox.hidden = false;
+        hnList.addEventListener('click', function (e) {
+          var li = e.target.closest('li[data-nid]');
+          if (!li) { return; }
+          showNoticeDetail(li.getAttribute('data-nid'));
         });
-
-        if (hnBox && hnList) {
-          var html = '';
-          list.slice(0, 3).forEach(function (n) {
-            html += '<li data-nid="' + esc(n.id) + '">' + esc(n.title) +
-              '<em>' + esc(n.publishDate || '') + '</em></li>';
+        if (hnFoot) {
+          hnFoot.addEventListener('click', function () {
+            showNotice();
           });
-          hnList.innerHTML = html;
-          hnBox.hidden = false;
-          hnList.addEventListener('click', function (e) {
-            var li = e.target.closest('li[data-nid]');
-            if (!li) { return; }
-            showNoticeDetail(li.getAttribute('data-nid'));
-          });
-          if (hnFoot) {
-            hnFoot.addEventListener('click', function () {
-              showNotice();
-            });
-          }
         }
       })
       .catch(function () {

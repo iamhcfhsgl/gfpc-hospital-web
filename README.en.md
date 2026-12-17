@@ -41,7 +41,7 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Feedback board: anonymous submission (nickname optional, defaults to "匿名网友") with a graphic captcha; submissions containing blocked words are rejected; one submission per minute per browser
 - Replies: each message can be replied to anonymously or with a nickname; admin replies are always labelled "管理员" and styled differently; visitors may not use that nickname; replies are also word-filtered and rate-limited to one every 20 seconds
 - Message list: grouped by date, only the latest 10 messages are loaded first, older ones are loaded in batches via "show more"; groups can be collapsed
-- Announcements: a dismissible notice bar under the header (the dismissal is remembered for the current browsing session) plus a frosted-glass notice card at the top-right of the hero (latest 3); announcements are no longer a separate navigation item — clicking "all announcements" opens a modal that handles both the list and the detail view
+- Announcements: the only entry is the frosted-glass card at the top-right of the hero (latest 3); clicking it or its footer link opens a modal that handles both the list and the detail view. There is no separate navigation item and no full-width notice bar under the header
 - Footer: sitemap generated from the database, privacy policy, GitHub repository, college website, ICP and public-security filing links
 - Automatic site address detection: intranet IPs are flagged "内网", domain access is flagged "公网", and the scheme follows the real browser address (HTTPS behind a reverse proxy is detected correctly)
 - Responsive: single-column layout and horizontally scrollable navigation on narrow screens
