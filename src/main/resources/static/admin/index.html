@@ -1584,6 +1584,27 @@
             background: transparent !important;
         }
 
+        /* 旧版蓝色竖条 / 方块底色是父级 li 上的，统一清掉，只留胶囊本身 */
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-item.layui-this,
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-child dd.layui-this,
+        .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-item.layui-nav-itemed {
+            background: none !important;
+            background-image: none !important;
+            box-shadow: none !important;
+        }
+
+        /* 侧栏之外的底色统一，避免底部留出白色割裂块 */
+        body,
+        .layui-layout-admin .layui-body,
+        .layui-layout-admin .layui-footer {
+            background: #eef3f8;
+        }
+
+        .layui-layout-admin .layui-footer {
+            border-top: 0;
+            color: #90a6b5;
+        }
+
         .side-nav .layui-nav-item {
             margin: 0;
         }
@@ -1852,6 +1873,7 @@
                     <dd><a href="javascript:;" data-page="health">健康资讯</a></dd>
                     <dd><a href="javascript:;" data-page="notice">公告管理</a></dd>
                     <dd><a href="javascript:;" data-page="message">留言管理</a></dd>
+    
                 </dl>
             </li>
             <li class="layui-nav-item">
@@ -2542,6 +2564,7 @@
             if (name === 'message') loadMessages();
             if (name === 'fixedPage') loadFixedPage();
             if (name === 'dept') loadDept();
+
             if (name === 'navOrder') loadNavOrder();
             if (name === 'health') loadHealth();
             if (name === 'notice') loadNotice();

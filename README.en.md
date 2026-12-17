@@ -34,7 +34,7 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 
 ### Public site (`/index.html`)
 
-- Brand bar, time-aware greeting, and entry points for the message board and the back office (opens in a new tab)
+- Brand bar, time-aware greeting, and an entry point for the message board; there is no back-office link on the site, visit `/admin` manually
 - Service navigation: fixed entries (Introduction / Departments / Contact / Health News / Feedback) are hard-coded, while custom sections are rendered from `/classList/listAll`; the whole order is configured in the back office and stored in the database
 - Fixed pages: the Introduction and Contact body text come from `/site/page`; administrators can edit the text but cannot add or remove these pages
 - Departments: `/department/list` renders two-column cards (name, summary, tags); the back office supports create, update, delete and reordering
@@ -42,13 +42,14 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Replies: each message can be replied to anonymously or with a nickname; admin replies are always labelled "管理员" and styled differently; visitors may not use that nickname; replies are also word-filtered and rate-limited to one every 20 seconds
 - Message list: grouped by date, only the latest 10 messages are loaded first, older ones are loaded in batches via "show more"; groups can be collapsed
 - Announcements: the only entry is the frosted-glass card at the top-right of the hero (latest 3); clicking it or its footer link opens a modal that handles both the list and the detail view. There is no separate navigation item and no full-width notice bar under the header
+- Live-chat widget: a floating button at the bottom-right opens a chat panel with a welcome message and 8 quick questions (clinic hours / appointments / address / departments / medical insurance / health check-up / parking / complaints); every answer is matched in the browser, unknown questions get a fallback reply. It is a pure front-end demo — no backend, nothing stored, cleared on refresh
 - Footer: sitemap generated from the database, privacy policy, GitHub repository, college website, ICP and public-security filing links
 - Automatic site address detection: intranet IPs are flagged "内网", domain access is flagged "公网", and the scheme follows the real browser address (HTTPS behind a reverse proxy is detected correctly)
 - Responsive: single-column layout and horizontally scrollable navigation on narrow screens
 
 ### Back office (`/admin`)
 
-- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha
+- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha. The eye button reveals the password, and the page marks the two demo accounts (`admin` / `doctor1`, password `123456`)
 - Account dropdown in the top-right: account settings / sign out
 - Collapsible sidebar that keeps its state
 - Dashboard: section count, message count, account count (visible to `ADMIN` only), API status, refresh time, port and access scheme; the cards jump to the matching pages, and the section preview can be expanded item by item and is refreshed every 10 seconds without collapsing what is open
