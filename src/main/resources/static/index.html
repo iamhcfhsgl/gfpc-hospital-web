@@ -308,16 +308,21 @@
   /* ===== 人工客服悬浮窗 ===== */
   .cs-widget{position:fixed;right:26px;bottom:26px;z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:12px;}
   .cs-launch{
-    display:inline-flex;align-items:center;gap:9px;
-    height:48px;padding:0 20px;border:0;border-radius:999px;cursor:pointer;
-    background:linear-gradient(100deg,#2a83f0,#1a63d6);color:#fff;font-size:14px;letter-spacing:.5px;
+    position:relative;
+    width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;padding:0;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(100deg,#2a83f0,#1a63d6);color:#fff;
     box-shadow:0 14px 30px rgba(23,86,178,.34),inset 0 1px 0 rgba(255,255,255,.35);
     transition:transform .18s ease,box-shadow .18s ease;
     font-family:inherit;
   }
-  .cs-launch:hover{transform:translateY(-2px);box-shadow:0 18px 34px rgba(23,86,178,.4),inset 0 1px 0 rgba(255,255,255,.4);}
-  .cs-launch svg{width:20px;height:20px;flex:0 0 auto;}
-  .cs-dot{width:8px;height:8px;border-radius:50%;background:#5ef2a8;box-shadow:0 0 0 3px rgba(94,242,168,.24);}
+  .cs-launch:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 18px 34px rgba(23,86,178,.4),inset 0 1px 0 rgba(255,255,255,.4);}
+  .cs-launch svg{width:26px;height:26px;flex:0 0 auto;}
+  .cs-dot{
+    position:absolute;top:9px;right:11px;
+    width:9px;height:9px;border-radius:50%;background:#5ef2a8;
+    box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(94,242,168,.22);
+  }
 
   .cs-panel{
     width:360px;height:520px;max-height:calc(100vh - 140px);
@@ -327,8 +332,7 @@
     opacity:0;visibility:hidden;transform:translateY(14px) scale(.98);transform-origin:100% 100%;
     transition:opacity .2s ease,transform .2s ease,visibility .2s;
   }
-  .cs-widget:hover .cs-panel,
-  .cs-widget.pinned .cs-panel{opacity:1;visibility:visible;transform:translateY(0) scale(1);}
+  .cs-open .cs-panel{opacity:1;visibility:visible;transform:translateY(0) scale(1);}
 
   .cs-head{
     position:relative;flex:0 0 auto;padding:16px 18px;
@@ -421,7 +425,8 @@
 
   @media screen and (max-width:768px){
     .cs-widget{right:14px;bottom:16px;}
-    .cs-launch{height:44px;padding:0 16px;font-size:13px;}
+    .cs-launch{width:52px;height:52px;}
+    .cs-launch svg{width:23px;height:23px;}
     .cs-panel{width:calc(100vw - 28px);height:70vh;max-height:70vh;}
     .cs-bubble{max-width:200px;}
   }
@@ -529,7 +534,7 @@
     </div>
     <div class="cs-foot-note">对话不保存记录，刷新页面即清空 · 仅作教学演示</div>
   </div>
-  <button type="button" class="cs-launch" id="csLaunch">
+  <button type="button" class="cs-launch" id="csLaunch" title="人工客服" aria-label="人工客服">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
          stroke-linejoin="round" aria-hidden="true">
       <path d="M4 13v-1a8 8 0 0 1 16 0v1"></path>
@@ -538,7 +543,6 @@
       <path d="M18 20.5c0 1.1-1.2 1.8-3 1.8"></path>
     </svg>
     <span class="cs-dot"></span>
-    <span>人工客服</span>
   </button>
 </div>
 
@@ -1723,31 +1727,47 @@ function greetText(){
     renderQuick();
   }
 
-  function openPanel(pin) {
-    if (pin) { widget.classList.add('pinned'); }
+  function openPanel() {
+    widget.classList.add('cs-open');
     panel.setAttribute('aria-hidden', 'false');
     welcome();
   }
 
-  /* 鼠标移入即弹出（不固定）；点按钮固定住，点 × 收起 */
-  widget.addEventListener('mouseenter', function () {
-    openPanel(false);
-  });
+  function closePanel() {
+    widget.classList.remove('cs-open');
+    panel.setAttribute('aria-hidden', 'true');
+  }
 
+  /* 只有点按钮才打开；点面板外的任意位置就收起 */
   document.getElementById('csLaunch').addEventListener('click', function (e) {
-    e.preventDefault();
-    if (widget.classList.contains('pinned')) {
-      widget.classList.remove('pinned');
-      panel.setAttribute('aria-hidden', 'true');
+    e.stopPropagation();
+    if (widget.classList.contains('cs-open')) {
+      closePanel();
     } else {
-      openPanel(true);
-      text.focus();
+      openPanel();
+      setTimeout(function () { text.focus(); }, 60);
     }
   });
 
-  document.getElementById('csClose').addEventListener('click', function () {
-    widget.classList.remove('pinned');
-    panel.setAttribute('aria-hidden', 'true');
+  panel.addEventListener('click', function (e) {
+    e.stopPropagation();
+  });
+
+  document.addEventListener('click', function () {
+    if (widget.classList.contains('cs-open')) {
+      closePanel();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && widget.classList.contains('cs-open')) {
+      closePanel();
+    }
+  });
+
+  document.getElementById('csClose').addEventListener('click', function (e) {
+    e.stopPropagation();
+    closePanel();
   });
 
   send.addEventListener('click', function () {

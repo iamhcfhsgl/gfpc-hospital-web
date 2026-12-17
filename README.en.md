@@ -42,7 +42,7 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Replies: each message can be replied to anonymously or with a nickname; admin replies are always labelled "管理员" and styled differently; visitors may not use that nickname; replies are also word-filtered and rate-limited to one every 20 seconds
 - Message list: grouped by date, only the latest 10 messages are loaded first, older ones are loaded in batches via "show more"; groups can be collapsed
 - Announcements: the only entry is the frosted-glass card at the top-right of the hero (latest 3); clicking it or its footer link opens a modal that handles both the list and the detail view. There is no separate navigation item and no full-width notice bar under the header
-- Live-chat widget: a floating button at the bottom-right opens a chat panel with a welcome message and 8 quick questions (clinic hours / appointments / address / departments / medical insurance / health check-up / parking / complaints); every answer is matched in the browser, unknown questions get a fallback reply. It is a pure front-end demo — no backend, nothing stored, cleared on refresh
+- Live-chat widget: a round floating button at the bottom-right opens a chat panel on click (clicking the button again, clicking elsewhere or pressing Esc closes it; hovering no longer opens it), with a welcome message and 8 quick questions (clinic hours / appointments / address / departments / medical insurance / health check-up / parking / complaints); every answer is matched in the browser, unknown questions get a fallback reply. It is a pure front-end demo — no backend, nothing stored, cleared on refresh
 - Footer: sitemap generated from the database, privacy policy, GitHub repository, college website, ICP and public-security filing links
 - Automatic site address detection: intranet IPs are flagged "内网", domain access is flagged "公网", and the scheme follows the real browser address (HTTPS behind a reverse proxy is detected correctly)
 - Responsive: single-column layout and horizontally scrollable navigation on narrow screens
@@ -53,11 +53,14 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Account dropdown in the top-right: account settings / sign out
 - Collapsible sidebar that keeps its state
 - Dashboard: section count, message count, account count (visible to `ADMIN` only), API status, refresh time, port and access scheme; the cards jump to the matching pages, and the section preview can be expanded item by item and is refreshed every 10 seconds without collapsing what is open
-- Content management: fixed pages (Introduction / Contact, text only), departments (CRUD, move up/down, batch delete), custom sections (CRUD, search, batch delete), health news, announcements, message board
+- Content management: fixed pages (Introduction / Contact, text only), departments, custom sections (CRUD, search, batch delete), health news, announcements
+- Departments: CRUD and batch delete; hold the "≡" handle at the far right of the action column and drag up or down to reorder the public list, released order is saved automatically
 - Navigation order: drag the "≡" handle to reorder the left navigation; fixed and custom entries can be mixed freely; the order is persisted in `site_config`
 - Message management: message list on the left, detail panel on the right (original text, visitor replies, reply as "管理员", delete a single reply); falls back to a dialog on narrow screens
 - Account management: paginated account list (only `ADMIN`; can edit other accounts and batch delete; the current account cannot be selected for deletion), create account, reset password (rejects reusing the old password)
-- Role separation: `ADMIN` has full access; `STAFF` sees no account list and can only edit its own account, while content management stays open (enforced on the server as well)
+- Role separation: `ADMIN` has full access; `STAFF` sees no account list and can only edit its own account, while content management follows the granted permissions
+- Permission assignment: a super administrator opens "account list → permissions" and ticks content modules one by one (Introduction/Contact, departments, custom sections, navigation order, health news, announcements, messages); a staff account only sees and may only modify the ticked modules, enforced both in the menu and on the server
+- Password security: passwords are stored as salted PBKDF2WithHmacSHA256 digests (`pbkdf2$iterations$salt$digest`); login, password change and reset all verify against the digest, and an old plain-text password is upgraded automatically on the first successful login
 - Batch operations: row checkboxes, a select-all toggle, and a confirmation before deletion
 - About page: build information (build time, start time, runtime, site version, site address and portal home address), author information, changelog (collapsed by default, latest 5 versions with expand), runtime environment, tech stack, open-source credits and runtime logs (exportable)
 

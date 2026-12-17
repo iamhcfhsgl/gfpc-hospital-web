@@ -3,6 +3,8 @@ package com.example.demo.admin.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.admin.entity.AdminUser;
 import com.example.demo.admin.service.IAdminUserService;
+import com.example.demo.admin.service.PermissionService;
+import com.example.demo.admin.support.PasswordUtil;
 import com.example.demo.captcha.CaptchaUtil;
 
 import jakarta.annotation.Resource;
@@ -29,6 +31,9 @@ public class AdminController {
     @Resource
     private IAdminUserService adminUserService;
 
+    @Resource
+    private PermissionService permissionService;
+
     /**
      * 登录（需图形验证码）
      */
@@ -43,10 +48,15 @@ public class AdminController {
         String username = body.get("username") == null ? "" : body.get("username").trim();
         String password = body.get("password") == null ? "" : body.get("password").trim();
         AdminUser user = findByUsername(username);
-        if (user == null || !user.getPassword().equals(password)) {
+        if (user == null || !PasswordUtil.matches(password, user.getPassword())) {
             result.put("success", false);
             result.put("msg", "用户名或密码错误");
             return result;
+        }
+        // 历史明文密码：登录成功时顺便升级成摘要
+        if (!PasswordUtil.isHashed(user.getPassword())) {
+            user.setPassword(PasswordUtil.hash(password));
+            adminUserService.updateById(user);
         }
         session.setAttribute(SESSION_KEY, user.getUsername());
         result.put("success", true);
@@ -78,6 +88,72 @@ public class AdminController {
         result.put("success", username != null);
         result.put("username", username == null ? "" : username);
         result.put("role", user == null ? "" : user.getRole());
+        result.put("isSuper", permissionService.isSuper(user));
+        result.put("perms", new ArrayList<>(permissionService.effective(user)));
+        result.put("permOptions", permissionService.options());
+        return result;
+    }
+
+    /**
+     * 读取某个普通管理员的权限（仅超级管理员）
+     */
+    @GetMapping("/permissions")
+    public Map<String, Object> permissions(Long userId, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
+            return fail(result, "登录已失效，请重新登录");
+        }
+        if (!permissionService.isSuper(me)) {
+            return fail(result, "仅超级管理员可分配权限");
+        }
+        AdminUser target = userId == null ? null : adminUserService.getById(userId);
+        if (target == null) {
+            return fail(result, "账号不存在");
+        }
+        result.put("success", true);
+        result.put("userId", target.getId());
+        result.put("username", target.getUsername());
+        result.put("isSuper", permissionService.isSuper(target));
+        result.put("data", new ArrayList<>(permissionService.keysOf(target.getId())));
+        result.put("options", permissionService.options());
+        return result;
+    }
+
+    /**
+     * 保存某个普通管理员的权限（仅超级管理员）
+     */
+    @PostMapping("/permissions")
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> savePermissions(@RequestBody Map<String, Object> body, HttpSession session) {
+        Map<String, Object> result = new HashMap<>();
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
+            return fail(result, "登录已失效，请重新登录");
+        }
+        if (!permissionService.isSuper(me)) {
+            return fail(result, "仅超级管理员可分配权限");
+        }
+        Long userId = parseLong(body.get("userId") == null ? null : String.valueOf(body.get("userId")));
+        AdminUser target = userId == null ? null : adminUserService.getById(userId);
+        if (target == null) {
+            return fail(result, "账号不存在");
+        }
+        if (permissionService.isSuper(target)) {
+            return fail(result, "超级管理员默认拥有全部权限，无需分配");
+        }
+        List<String> keys = new ArrayList<>();
+        Object raw = body.get("keys");
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                if (item != null) {
+                    keys.add(String.valueOf(item).trim());
+                }
+            }
+        }
+        permissionService.save(target.getId(), keys);
+        result.put("success", true);
+        result.put("msg", "权限已保存");
         return result;
     }
 
@@ -102,7 +178,7 @@ public class AdminController {
         String newUsername = trim(body.get("username"));
         String oldPassword = trim(body.get("oldPassword"));
         String newPassword = trim(body.get("newPassword"));
-        if (!user.getPassword().equals(oldPassword)) {
+        if (!PasswordUtil.matches(oldPassword, user.getPassword())) {
             result.put("success", false);
             result.put("msg", "原密码不正确");
             return result;
@@ -117,13 +193,13 @@ public class AdminController {
             result.put("msg", "该账号已被使用");
             return result;
         }
-        if (newPassword.equals(oldPassword)) {
+        if (PasswordUtil.matches(newPassword, user.getPassword())) {
             result.put("success", false);
             result.put("msg", "新密码不能与原密码相同");
             return result;
         }
         user.setUsername(newUsername);
-        user.setPassword(newPassword);
+        user.setPassword(PasswordUtil.hash(newPassword));
         boolean ok = adminUserService.updateById(user);
         if (ok) {
             session.setAttribute(SESSION_KEY, newUsername);
@@ -155,6 +231,7 @@ public class AdminController {
             item.put("username", user.getUsername());
             item.put("role", user.getRole());
             item.put("current", loginName.equals(user.getUsername()));
+            item.put("perms", new ArrayList<>(permissionService.keysOf(user.getId())));
             list.add(item);
         }
         result.put("success", true);
@@ -185,7 +262,7 @@ public class AdminController {
         }
         AdminUser user = new AdminUser();
         user.setUsername(username);
-        user.setPassword(password);
+        user.setPassword(PasswordUtil.hash(password));
         user.setRole("ADMIN".equals(trim(body.get("role"))) ? "ADMIN" : "STAFF");
         boolean ok;
         try {
@@ -224,10 +301,10 @@ public class AdminController {
         if (user == null) {
             return fail(result, "账号不存在");
         }
-        if (password.equals(user.getPassword())) {
+        if (PasswordUtil.matches(password, user.getPassword())) {
             return fail(result, "新密码不能与原密码相同");
         }
-        user.setPassword(password);
+        user.setPassword(PasswordUtil.hash(password));
         boolean ok = adminUserService.updateById(user);
         result.put("success", ok);
         result.put("msg", ok ? "密码已重置" : "重置失败");
@@ -265,6 +342,9 @@ public class AdminController {
             return fail(result, "至少要保留一个后台账号");
         }
         boolean ok = adminUserService.removeById(id);
+        if (ok) {
+            permissionService.removeByUser(id);
+        }
         result.put("success", ok);
         result.put("msg", ok ? "账号已删除" : "删除失败");
         return result;
@@ -299,12 +379,12 @@ public class AdminController {
         if (!username.equals(user.getUsername()) && findByUsername(username) != null) {
             return fail(result, "该账号已被使用");
         }
-        if (!password.isEmpty() && password.equals(user.getPassword())) {
+        if (!password.isEmpty() && PasswordUtil.matches(password, user.getPassword())) {
             return fail(result, "新密码不能与原密码相同");
         }
         user.setUsername(username);
         if (!password.isEmpty()) {
-            user.setPassword(password);
+            user.setPassword(PasswordUtil.hash(password));
         }
         boolean ok;
         try {
@@ -348,6 +428,7 @@ public class AdminController {
                 continue;
             }
             if (adminUserService.removeById(id)) {
+                permissionService.removeByUser(id);
                 deleted++;
             }
         }

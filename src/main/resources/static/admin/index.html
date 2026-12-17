@@ -305,7 +305,7 @@
         .layui-layout-admin .layui-body {
             left: 220px;
             bottom: 40px;
-            background: #f2f5f9;
+            background: #f6f9fd;
             overflow-y: auto;
         }
 
@@ -313,11 +313,12 @@
             left: 220px;
             height: 40px;
             line-height: 40px;
-            background: #fff;
-            border-top: 1px solid var(--line);
-            color: #93a9b6;
-            font-size: 12.5px;
+            background: transparent;
+            border-top: 0;
+            color: #a8b8c5;
+            font-size: 12px;
             padding: 0 20px;
+            letter-spacing: .3px;
         }
 
         .page {
@@ -555,6 +556,78 @@
 
         .dlg-footer .layui-btn {
             margin-right: 12px;
+        }
+
+        /* ===== 权限分配 ===== */
+        .perm-box {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 18px 22px 0;
+            box-sizing: border-box;
+        }
+
+        .perm-box .dlg-footer {
+            position: static;
+            margin: 16px -22px 0;
+            padding: 12px 22px;
+            background: #fafcfe;
+        }
+
+        .perm-tip {
+            margin: 0 0 14px;
+            color: #7f97a7;
+            font-size: 12.5px;
+            line-height: 1.75;
+        }
+
+        .perm-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            flex: 1;
+            align-content: start;
+            overflow-y: auto;
+            padding-bottom: 2px;
+        }
+
+        .perm-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 13px;
+            border: 1px solid #e4edf6;
+            border-radius: 12px;
+            background: #fbfdff;
+            cursor: pointer;
+            font-size: 13px;
+            color: #20394b;
+            transition: border-color .15s, background .15s, box-shadow .15s;
+        }
+
+        .perm-item:hover {
+            border-color: #b9d6f8;
+            background: #f5faff;
+        }
+
+        .perm-item.checked {
+            border-color: #9ec7f5;
+            background: #eef6ff;
+            box-shadow: 0 0 0 3px rgba(42, 131, 240, .08);
+        }
+
+        .perm-item input {
+            width: 15px;
+            height: 15px;
+            accent-color: #2a83f0;
+            cursor: pointer;
+        }
+
+        @media screen and (max-width: 768px) {
+            .perm-list {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* ===== 关于页 ===== */
@@ -1593,16 +1666,23 @@
             box-shadow: none !important;
         }
 
-        /* 侧栏之外的底色统一，避免底部留出白色割裂块 */
+        /* 侧栏之外的底色统一（偏白，贴近前台），底部版权直接压在底图层上 */
         body,
         .layui-layout-admin .layui-body,
         .layui-layout-admin .layui-footer {
-            background: #eef3f8;
+            background: #f6f9fd;
         }
 
         .layui-layout-admin .layui-footer {
             border-top: 0;
-            color: #90a6b5;
+            box-shadow: none;
+            color: #aebcc8;
+            font-size: 11.5px;
+            text-align: center;
+        }
+
+        .layui-layout-admin .layui-footer::before {
+            display: none;
         }
 
         .side-nav .layui-nav-item {
@@ -1779,26 +1859,52 @@
 
         /* ===== 科室表格拖动排序 ===== */
         .dept-drag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
             cursor: grab;
-            color: #9ab0bd;
+            color: #8fa6b5;
             font-size: 16px;
             line-height: 1;
-            padding: 0 4px;
+            border-radius: 6px;
             user-select: none;
+            margin-left: 4px;
+            vertical-align: middle;
+            transition: background .15s, color .15s;
+        }
+
+        .dept-drag:hover {
+            background: #e8f2fe;
+            color: #1d6fe0;
         }
 
         .dept-drag:active {
             cursor: grabbing;
         }
 
-        .layui-table-view[lay-id="deptTable"] tbody tr.drag-over {
-            outline: 2px dashed #7db6f8;
-            outline-offset: -2px;
-             background: #f2f8ff;
+        body.dept-dragging,
+        body.dept-dragging .dept-drag {
+            cursor: grabbing !important;
+            user-select: none;
         }
 
-        .layui-table-view[lay-id="deptTable"] tbody tr.dragging {
-            opacity: .5;
+        .layui-table-view tbody tr.dragging {
+            position: relative;
+            z-index: 3;
+            box-shadow: 0 10px 22px rgba(23, 86, 178, .16);
+        }
+
+        .layui-table-view tbody tr.dragging td {
+            background: #eaf4ff !important;
+            border-top: 1px solid #9ec7f5;
+            border-bottom: 1px solid #9ec7f5;
+        }
+
+        .layui-table-view tbody tr.dragging .dept-drag {
+            background: #d8e9fd;
+            color: #1d6fe0;
         }
 
         /* 移动端：侧栏回到抽屉形态，不再悬浮留边 */
@@ -1863,7 +1969,7 @@
             <li class="layui-nav-item layui-this">
                 <a href="javascript:;" data-page="dashboard">数据概览</a>
             </li>
-            <li class="layui-nav-item">
+            <li class="layui-nav-item" id="menuContent">
                 <a href="javascript:;">内容管理</a>
                 <dl class="layui-nav-child">
                     <dd><a href="javascript:;" data-page="fixedPage">医院介绍 / 联系我们</a></dd>
@@ -2347,9 +2453,9 @@
 </script>
 
 <script type="text/html" id="barDeptTpl">
-    <span class="dept-drag" title="按住拖动排序">≡</span>
     <a class="layui-btn layui-btn-xs" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
     <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
+    <span class="dept-drag" data-did="{{ d.id }}" title="按住上下拖动排序">≡</span>
 </script>
 
 <script type="text/html" id="dlgDeptTpl">
@@ -2407,10 +2513,24 @@
 </script>
 
 <script type="text/html" id="barUserTpl">
+    {{# if (d.role !== 'ADMIN') { }}
+    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="perm"><i class="layui-icon layui-icon-set"></i> 权限</a>
+    {{# } }}
     <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="reset"><i class="layui-icon layui-icon-auz"></i> 重置密码</a>
     {{# if (!d.current && d.role !== 'ADMIN') { }}
     <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
     {{# } }}
+</script>
+
+<script type="text/html" id="dlgPermTpl">
+    <div class="perm-box">
+        <p class="perm-tip">勾选该账号可以进入并修改的内容管理模块；未勾选的模块在左侧菜单里不会显示，接口也会拒绝写入。</p>
+        <div class="perm-list" id="permList"></div>
+        <div class="dlg-footer">
+            <button type="button" class="layui-btn layui-btn-sm btn-save" id="btnSavePerm">保存权限</button>
+            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel" id="btnCancelPerm">取消</button>
+        </div>
+    </div>
 </script>
 
 <script type="text/html" id="dlgUserTpl">
@@ -2557,6 +2677,10 @@
         }
 
         function goPage(name) {
+            if (typeof canUse === 'function' && !canUse(name)) {
+                layer.msg('没有该模块的访问权限，请联系超级管理员分配', {icon: 0});
+                return;
+            }
             $('.page').removeClass('active');
             $('#page-' + name).addClass('active');
             syncSide(name);
@@ -2805,7 +2929,7 @@
                     }
                     return '<span class="role-tag role-staff">普通管理员</span>';
                 }},
-                {title: '操作', width: isPhone ? 150 : 220, align: 'center', toolbar: '#barUserTpl', fixed: isPhone ? undefined : 'right'}
+                {title: '操作', width: isPhone ? 150 : 286, align: 'center', toolbar: '#barUserTpl', fixed: isPhone ? undefined : 'right'}
             ]],
             text: {none: '暂无后台账号，点击「新增后台账号」创建'}
         });
@@ -3877,7 +4001,7 @@
                         return '<span class="role-tag role-staff">' + esc(t) + '</span>';
                     }).join(' ');
                 }},
-                {title: '操作', width: isPhone ? 190 : 210, align: 'center', toolbar: '#barDeptTpl', fixed: isPhone ? undefined : 'right'}
+                {title: '操作', width: isPhone ? 190 : 210, align: 'center', toolbar: '#barDeptTpl'}
             ]],
             text: {none: '暂无科室，点击「新增科室」添加'}
         });
@@ -4127,8 +4251,8 @@
             if (obj.event === 'del') delDept(obj.data);
         });
 
-        /* 科室顺序：在表格最右侧按住「≡」拖动，松手即保存 */
-        var dragDeptId = null;
+        /* 科室顺序：在操作列按住「≡」上下拖动，松手即保存 */
+        var deptDrag = null;
 
         function deptOrderIds() {
             return deptRows.map(function (d) { return String(d.id); });
@@ -4146,53 +4270,79 @@
             });
         }
 
-        $(document).on('mousedown', '.layui-table-view[lay-id="deptTable"] .dept-drag', function () {
-            $(this).closest('tr').attr('draggable', 'true');
+        $(document).on('mousedown', '.layui-table-view .dept-drag', function (e) {
+            if (e.which && e.which !== 1) { return; }
+            e.preventDefault();
+            var $tr = $(this).closest('tr');
+            if (!$tr.length) { return; }
+            deptDrag = {
+                id: String($(this).attr('data-did') || ''),
+                $tr: $tr,
+                $tbody: $tr.parent(),
+                startY: e.clientY,
+                moved: false
+            };
+            $tr.addClass('dragging');
+            $('body').addClass('dept-dragging');
         });
 
-        $(document).on('mouseup', '.layui-table-view[lay-id="deptTable"] .dept-drag', function () {
-            $(this).closest('tr').removeAttr('draggable');
-        });
-
-        $(document).on('dragstart', '.layui-table-view[lay-id="deptTable"] tbody tr[draggable]', function (e) {
-            var idx = Number($(this).attr('data-index'));
-            var row = (table.cache.deptTable || deptRows)[idx];
-            if (!row) { return; }
-            dragDeptId = String(row.id);
-            $(this).addClass('dragging');
-            if (e.originalEvent && e.originalEvent.dataTransfer) {
-                e.originalEvent.dataTransfer.effectAllowed = 'move';
-                e.originalEvent.dataTransfer.setData('text/plain', dragDeptId);
+        $(document).on('mousemove', function (e) {
+            if (!deptDrag) { return; }
+            if (Math.abs(e.clientY - deptDrag.startY) > 3) { deptDrag.moved = true; }
+            var $tr = deptDrag.$tr;
+            var target = null;
+            deptDrag.$tbody.children('tr').each(function () {
+                if (this === $tr[0]) { return; }
+                var box = this.getBoundingClientRect();
+                if (e.clientY >= box.top && e.clientY <= box.bottom) {
+                    target = this;
+                }
+            });
+            if (target) {
+                var box2 = target.getBoundingClientRect();
+                if (e.clientY < box2.top + box2.height / 2) {
+                    $(target).before($tr);
+                } else {
+                    $(target).after($tr);
+                }
             }
         });
 
-        $(document).on('dragend', '.layui-table-view[lay-id="deptTable"] tbody tr', function () {
-            $(this).removeClass('dragging').removeAttr('draggable');
-            $('.layui-table-view[lay-id="deptTable"] tbody tr').removeClass('drag-over');
-            dragDeptId = null;
-        });
+        $(document).on('mouseup', function () {
+            if (!deptDrag) { return; }
+            var drag = deptDrag;
+            deptDrag = null;
+            drag.$tr.removeClass('dragging');
+            $('body').removeClass('dept-dragging');
+            if (!drag.moved || !drag.id) { return; }
 
-        $(document).on('dragover', '.layui-table-view[lay-id="deptTable"] tbody tr', function (e) {
-            if (!dragDeptId) { return; }
-            e.preventDefault();
-            $('.layui-table-view[lay-id="deptTable"] tbody tr').removeClass('drag-over');
-            $(this).addClass('drag-over');
-        });
-
-        $(document).on('drop', '.layui-table-view[lay-id="deptTable"] tbody tr', function (e) {
-            e.preventDefault();
-            var $tr = $(this).removeClass('drag-over');
-            var row = (table.cache.deptTable || deptRows)[Number($tr.attr('data-index'))];
-            if (!dragDeptId || !row) { return; }
+            /* 拖动后的 DOM 顺序 -> 按相邻行推算整表顺序 */
+            var $rows = drag.$tbody.children('tr');
             var ids = deptOrderIds();
-            var from = ids.indexOf(dragDeptId);
+            var from = ids.indexOf(drag.id);
             if (from < 0) { return; }
-            if (String(row.id) === dragDeptId) { return; }
             ids.splice(from, 1);
-            var to = ids.indexOf(String(row.id));
-            if (to < 0) { to = ids.length; }
-            ids.splice(to, 0, dragDeptId);
-            dragDeptId = null;
+
+            var prevId = null;
+            var nextId = null;
+            var passed = false;
+            $rows.each(function () {
+                var did = String($(this).find('.dept-drag').attr('data-did') || '');
+                if (!did) { return; }
+                if (did === drag.id) { passed = true; return; }
+                if (!passed) { prevId = did; }
+                else if (!nextId) { nextId = did; }
+            });
+
+            var insertAt;
+            if (nextId && ids.indexOf(nextId) >= 0) {
+                insertAt = ids.indexOf(nextId);
+            } else if (prevId && ids.indexOf(prevId) >= 0) {
+                insertAt = ids.indexOf(prevId) + 1;
+            } else {
+                insertAt = ids.length;
+            }
+            ids.splice(insertAt, 0, drag.id);
             saveDeptOrder(ids);
         });
 
@@ -4483,7 +4633,70 @@
         $('#btnAddUser').on('click', openUserForm);
         $('#btnReloadUser').on('click', loadUsers);
 
+        /* ===== 权限分配（仅超级管理员） ===== */
+        function permOptionList() {
+            return permOptions.length ? permOptions : [
+                {key: 'fixedPage', label: '医院介绍 / 联系我们'},
+                {key: 'dept', label: '科室导航'},
+                {key: 'classList', label: '自定义栏目'},
+                {key: 'navOrder', label: '导航排序'},
+                {key: 'health', label: '健康资讯'},
+                {key: 'notice', label: '公告管理'},
+                {key: 'message', label: '留言管理'}
+            ];
+        }
+
+        function openPermForm(row) {
+            if (row.role === 'ADMIN') {
+                layer.msg('超级管理员默认拥有全部权限，无需分配', {icon: 0});
+                return;
+            }
+            var chosen = Array.isArray(row.perms) ? row.perms.slice() : [];
+            layer.open({
+                type: 1,
+                title: '分配权限 · ' + esc(row.username),
+                area: dlgArea('560px', '480px'),
+                shadeClose: false,
+                content: $('#dlgPermTpl').html(),
+                success: function (layero, index) {
+                    var $list = layero.find('#permList');
+                    var html = '';
+                    permOptionList().forEach(function (opt) {
+                        var on = chosen.indexOf(opt.key) >= 0;
+                        html += '<label class="perm-item' + (on ? ' checked' : '') + '">' +
+                            '<input type="checkbox" value="' + esc(opt.key) + '"' + (on ? ' checked' : '') + '>' +
+                            '<span>' + esc(opt.label) + '</span></label>';
+                    });
+                    $list.html(html);
+                    $list.on('change', 'input[type=checkbox]', function () {
+                        $(this).closest('.perm-item').toggleClass('checked', this.checked);
+                    });
+                    layero.find('#btnCancelPerm').on('click', function () {
+                        layer.close(index);
+                    });
+                    layero.find('#btnSavePerm').on('click', function () {
+                        var keys = [];
+                        $list.find('input[type=checkbox]:checked').each(function () {
+                            keys.push(this.value);
+                        });
+                        var btn = $(this).prop('disabled', true).text('保存中…');
+                        post('/admin/permissions', {userId: row.id, keys: keys})
+                            .then(function (body) {
+                                layer.close(index);
+                                layer.msg(body.msg || '权限已保存', {icon: 1});
+                                loadUsers();
+                            })
+                            .catch(function (err) {
+                                btn.prop('disabled', false).text('保存权限');
+                                layer.msg(err.message, {icon: 2});
+                            });
+                    });
+                }
+            });
+        }
+
         table.on('tool(userTable)', function (obj) {
+            if (obj.event === 'perm') openPermForm(obj.data);
             if (obj.event === 'reset') resetPwd(obj.data);
             if (obj.event === 'del') delUser(obj.data);
         });
@@ -4529,6 +4742,7 @@
                 return String(u.id) === id;
             })[0];
             if (!row) return;
+            if ($(this).data('uact') === 'perm') openPermForm(row);
             if ($(this).data('uact') === 'reset') resetPwd(row);
             if ($(this).data('uact') === 'del') delUser(row);
         });
@@ -4545,6 +4759,8 @@
                     esc(u.username) + cur + '</div>' +
                     '<div class="m-body">' + roleTag + ' <span class="m-id">ID ' + esc(u.id) + '</span></div>' +
                     '<div class="m-actions">' +
+                    (u.role === 'ADMIN' ? '' :
+                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-uact="perm" data-uid="' + esc(u.id) + '">权限</a>') +
                     '<a class="layui-btn layui-btn-xs layui-btn-normal" data-uact="reset" data-uid="' + esc(u.id) + '">重置密码</a>' +
                     (u.current || u.role === 'ADMIN' ? '' :
                         '<a class="layui-btn layui-btn-xs layui-btn-danger" data-uact="del" data-uid="' + esc(u.id) + '">删除</a>') +
@@ -4554,6 +4770,32 @@
         }
 
         var currentRole = '';
+        var myPerms = [];
+        var myIsSuper = false;
+        var permOptions = [];
+        var PERM_KEYS = ['fixedPage', 'dept', 'classList', 'navOrder', 'health', 'notice', 'message'];
+
+        /* 按权限显示内容管理菜单，没权限的模块直接不出现 */
+        function applyPerms(perms, isSuper, options) {
+            if (Array.isArray(perms)) myPerms = perms;
+            if (typeof isSuper === 'boolean') myIsSuper = isSuper;
+            if (Array.isArray(options) && options.length) permOptions = options;
+            var anyContent = false;
+            PERM_KEYS.forEach(function (key) {
+                var allowed = myIsSuper || myPerms.indexOf(key) >= 0;
+                if (allowed) anyContent = true;
+                $('.side-nav dd a[data-page="' + key + '"]').closest('dd').toggle(allowed);
+                $('#page-dashboard .stat[data-page="' + key + '"]').toggle(allowed);
+            });
+            $('#menuContent').toggle(anyContent);
+        }
+
+        function canUse(name) {
+            if (name === 'about' || name === 'account' || name === 'dashboard') return true;
+            if (name === 'users') return currentRole === 'ADMIN';
+            if (PERM_KEYS.indexOf(name) < 0) return true;
+            return myIsSuper || myPerms.indexOf(name) >= 0;
+        }
 
         function setUser(name, role) {
             if (role !== undefined) currentRole = role;
@@ -4926,12 +5168,15 @@
                     return;
                 }
                 setUser(data.username || 'admin', data.role || '');
+                applyPerms(data.perms, data.isSuper === true, data.permOptions);
                 loadData();
                 loadMessages();
                 loadContentStats();
                 var startPage = new URLSearchParams(location.search).get('page');
-                if (startPage && $('#page-' + startPage).length) {
+                if (startPage && $('#page-' + startPage).length && canUse(startPage)) {
                     goPage(startPage);
+                } else if (!canUse('dashboard')) {
+                    goPage(myPerms.length ? myPerms[0] : 'dashboard');
                 }
             })
             .catch(function () {
