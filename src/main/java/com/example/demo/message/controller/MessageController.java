@@ -3,6 +3,7 @@ package com.example.demo.message.controller;
 import com.example.demo.captcha.CaptchaUtil;
 import com.example.demo.message.entity.Message;
 import com.example.demo.message.service.IMessageService;
+import com.example.demo.message.support.SensitiveWordFilter;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,13 +34,15 @@ public class MessageController {
     private static final int MAX_LEN = 1000;
 
     private final IMessageService messageService;
+    private final SensitiveWordFilter wordFilter;
 
-    public MessageController(IMessageService messageService) {
+    public MessageController(IMessageService messageService, SensitiveWordFilter wordFilter) {
         this.messageService = messageService;
+        this.wordFilter = wordFilter;
     }
 
     /**
-     * 前台匿名留言，提交前需通过图形验证码，提交后不可修改
+     * 前台匿名留言，提交前需通过图形验证码与违规词校验，提交后不可修改
      */
     @PostMapping("/add")
     public Map<String, Object> add(@RequestBody Map<String, Object> body, HttpSession session) {
@@ -61,6 +64,13 @@ public class MessageController {
             result.put("msg", "留言内容不能超过 " + MAX_LEN + " 字");
             return result;
         }
+        String hit = wordFilter.find(nickname + " " + content);
+        if (!hit.isEmpty()) {
+            result.put("success", false);
+            result.put("hit", hit);
+            result.put("msg", "留言包含违规词「" + hit + "」，请修改后重新提交");
+            return result;
+        }
         if (nickname.isEmpty()) {
             nickname = "匿名网友";
         }
@@ -79,6 +89,14 @@ public class MessageController {
 
     private static String str(Object value) {
         return value == null ? "" : String.valueOf(value);
+    }
+
+    /**
+     * 违规词库，供前台提交前做一次本地预校验（正式校验以 /message/add 为准）
+     */
+    @GetMapping("/keywords")
+    public List<String> keywords() {
+        return wordFilter.words();
     }
 
     /**

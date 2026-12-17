@@ -1,9 +1,17 @@
 
 <!DOCTYPE html>
+<!--
+  广药职附属医院官网（实训作品）
+  广东食品药品职业学院 · 软件技术1班 · 125616112113
+  源码：https://github.com/iamhcfhsgl/gfpc-hospital-web
+  author: anxy
+-->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="anxy">
+<meta name="description" content="广药职附属医院官网 Demo · 软件技术1班 125616112113">
 <title>广药职附属医院 · 官方网站</title>
 
 
@@ -199,7 +207,7 @@
       <a class="top-action primary" id="topBoard" href="javascript:;">
         <span>留言建议</span>
       </a>
-      <a class="top-action" href="admin/">
+      <a class="top-action" href="admin/" target="_blank" rel="noopener">
         <span>后台管理</span>
       </a>
     </div>
@@ -440,6 +448,7 @@ function greetText(){
     return crumb('留言建议') +
       '<h2>留言建议</h2>' +
       '<p class="desc">欢迎对医院的服务、环境与就诊流程提出建议。留言为匿名提交，提交后无法修改或删除，请核对内容后再发送。</p>' +
+      '<p class="desc" style="color:#0d4bad;"><b>请文明留言</b>：请勿发布广告、辱骂、色情、涉枪涉爆等违规内容，系统会自动拦截违规词；每条留言提交后 1 分钟内不可再次提交。</p>' +
       '<div class="mb-form">' +
       '<div class="mb-row"><label>昵称（可不填，默认匿名网友）</label><input id="mbName" maxlength="50" placeholder="匿名网友"></div>' +
       '<div class="mb-row"><label>留言内容（必填）</label><textarea id="mbText" maxlength="1000" placeholder="请写下您的建议或意见，最多 1000 字"></textarea></div>' +
@@ -464,11 +473,68 @@ function greetText(){
     var tip = doc.getElementById('mbTip');
     var btn = doc.getElementById('mbSend');
 
+    var COOLDOWN = 60 * 1000;
+    var COOLDOWN_KEY = 'mbLastSubmitAt';
+    var words = [];
+    var leftTimer = null;
+
+    fetch('/message/keywords', { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (list) { words = Array.isArray(list) ? list : []; })
+      .catch(function () { words = []; });
+
+    function normalize(s) {
+      return String(s == null ? '' : s)
+        .toLowerCase()
+        .replace(/[\s，。、；：！？“”‘’（）《》【】…—·,.!?;:"'()<>\[\]{}~`|\\\/\-_+=*&^%$#@]/g, '');
+    }
+
+    function hitWord(text) {
+      var target = normalize(text);
+      if (!target || !words.length) return '';
+      for (var i = 0; i < words.length; i++) {
+        var w = normalize(words[i]);
+        if (w && target.indexOf(w) >= 0) return words[i];
+      }
+      return '';
+    }
+
+    function lastSubmitAt() {
+      try {
+        return Number(localStorage.getItem(COOLDOWN_KEY) || 0) || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function startCooldown() {
+      if (leftTimer) clearInterval(leftTimer);
+      function tick() {
+        var left = Math.ceil((COOLDOWN - (Date.now() - lastSubmitAt())) / 1000);
+        if (left <= 0) {
+          clearInterval(leftTimer);
+          leftTimer = null;
+          btn.disabled = false;
+          btn.textContent = '提交留言';
+          tip.style.color = '#22a06b';
+          tip.textContent = '现在可以再次留言了';
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = left + ' 秒后可再留言';
+        tip.style.color = '#93a9b6';
+        tip.textContent = '为防止刷屏，每条留言提交后需间隔 1 分钟';
+      }
+      tick();
+      leftTimer = setInterval(tick, 1000);
+    }
+
     function refreshCaptcha() {
       capImg.src = 'captcha?t=' + Date.now();
     }
 
     refreshCaptcha();
+    if (Date.now() - lastSubmitAt() < COOLDOWN) startCooldown();
     capImg.addEventListener('click', function () {
       codeEl.value = '';
       refreshCaptcha();
@@ -495,15 +561,24 @@ function greetText(){
     }
 
     textEl.addEventListener('input', function () {
+      if (leftTimer) return;
       tip.style.color = '#93a9b6';
       tip.textContent = textEl.value.length + ' / 1000';
     });
 
     btn.addEventListener('click', function () {
+      if (leftTimer) return;
       var content = textEl.value.trim();
       if (!content) {
         tip.style.color = '#e06c6c';
         tip.textContent = '请先填写留言内容';
+        textEl.focus();
+        return;
+      }
+      var bad = hitWord(content) || hitWord(nameEl.value);
+      if (bad) {
+        tip.style.color = '#e06c6c';
+        tip.textContent = '内容包含违规词「' + bad + '」，请修改后再提交';
         textEl.focus();
         return;
       }
@@ -530,9 +605,14 @@ function greetText(){
             textEl.value = '';
             codeEl.value = '';
             refreshCaptcha();
+            try {
+              localStorage.setItem(COOLDOWN_KEY, String(Date.now()));
+            } catch (e) {
+            }
             tip.style.color = '#22a06b';
             tip.textContent = '提交成功，留言已公开且不可修改';
             loadList();
+            startCooldown();
           } else {
             codeEl.value = '';
             refreshCaptcha();

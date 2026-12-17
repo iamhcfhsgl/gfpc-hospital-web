@@ -4,28 +4,49 @@
 
 基于 Spring Boot 与 LayUI 搭建的医院官网演示项目，采用「前台展示 + 后台管理」的双端结构：前台所有栏目内容来自数据库，后台可对栏目、留言、账号进行增删改查。本项目为广东食品药品职业学院软件技术专业《JAVA Web 应用开发》课程实训作品，仅用于教学演示，**非真实医院官网，页面中的备案号、电话、科室与医师信息均为示例数据**。
 
+- 前台演示：<https://demo.060923.xyz/>
+- 源码仓库：<https://github.com/iamhcfhsgl/gfpc-hospital-web>
+
+## 界面预览
+
+前台首页：顶栏品牌区 + 首屏主视觉 + 左侧服务导航 + 右侧内容区。
+
+![前台首页](docs/images/home.png)
+
+后台登录：账号密码 + 图形验证码，页面底部给出演示账号。
+
+![后台登录](docs/images/admin-login.png)
+
+数据概览：统计卡片可点击跳转，停留时每 10 秒自动刷新（只刷新数字与栏目预览，保留展开状态）。
+
+![数据概览](docs/images/admin-dashboard.png)
+
+栏目管理：行首勾选框支持多选批量删除，工具栏右侧实时显示已选数量。
+
+![栏目管理](docs/images/admin-content.png)
+
 ## 功能特性
 
 ### 前台（`/index.html`）
 
-- 顶栏品牌区、随时间段变化的问候语（早上好 / 上午好 / 中午好 / 下午好 / 晚上好）、留言建议与后台管理入口
-- 医院服务导航：栏目列表由 `/classList/listAll` 动态渲染，点击切换右侧内容（iframe 承载，正文支持换行）
-- 面包屑：`首页 / 当前栏目`，「首页」可点击回到第一个栏目，右侧显示实时日期
-- 留言建议：匿名提交（昵称可留空，默认「匿名网友」），提交前需通过本地图形验证码，提交后不可修改或删除，由后台审核处理
-- 页脚：网站地图（按数据库栏目动态生成）、隐私政策、GitHub 仓库入口、ICP 备案与公安备案链接
-- 响应式：≤900px 切换为手机布局，导航横向滑动，内容区整宽
+- 顶栏品牌区、随时间段变化的问候语（早上好 / 上午好 / 中午好 / 下午好 / 晚上好）、留言建议与后台管理入口（后台在新标签页打开）
+- 医院服务导航：栏目列表由 `/classList/listAll` 动态渲染，点击切换右侧内容（iframe 承载，正文支持换行分段）
+- 留言建议：匿名提交（昵称可留空，默认「匿名网友」），提交前需通过本地图形验证码；命中违规词直接拦截；提交成功后同一浏览器 1 分钟内不可再次提交
+- 页脚：网站地图（按数据库栏目动态生成）、隐私政策、GitHub 仓库、学校官网入口、ICP 备案与公安网备链接
+- 本站地址自动识别：内网 IP 显示「内网」标记，域名访问显示「公网」标记，协议按浏览器实际地址判断（反向代理到 HTTPS 也能正确显示）
+- 响应式：窄屏自动切换为单列布局，导航横向滑动
 
 ### 后台（访问 `/admin`）
 
-- 登录守卫：未登录访问自动跳转 `login.html`，登录需账号、密码与图形验证码，支持 `?switch=1` 切换账号
-- 右上角账号下拉：账号设置 / 切换账号 / 退出登录
-- 菜单栏可折叠：桌面折叠后内容区满宽并记忆状态，手机端为抽屉式（右上角关闭 + 遮罩）
-- 数据概览：栏目总数、留言总数、后台账号数（仅 `ADMIN`）、接口状态、刷新时间、当前端口、当前协议（HTTP / HTTPS），卡片可点击跳转，停留时每 10 秒自动刷新
-- 内容管理：栏目管理（增删改查 + 搜索 + 批量多选删除）、留言管理（查看 / 编辑 / 删除 + 搜索 + 批量多选删除）
-- 用户管理：账号列表（仅 `ADMIN`，可分页、可修改他人账号、批量删除）、新增账号、重置密码、删除账号，管理员账号带 ADMIN 特权标识
+- 登录守卫：未登录访问自动跳转 `login.html`，登录需账号、密码与图形验证码
+- 右上角账号下拉：账号设置 / 退出登录
+- 菜单栏可折叠：折叠后内容区满宽并记忆状态
+- 数据概览：栏目总数、留言总数、后台账号数（仅 `ADMIN` 可见）、接口状态、刷新时间、当前端口、当前访问方式，卡片与「栏目总数 / 留言总数 / 账号数」均可点击跳转；栏目一览可逐条展开预览，停留时每 10 秒自动刷新且不打断已展开的预览
+- 内容管理：栏目管理（增删改查 + 搜索 + 批量删除）、留言管理（查看 / 编辑 / 删除 + 搜索 + 批量删除）
+- 用户管理：账号列表（仅 `ADMIN`，可分页、可修改他人账号、批量删除；当前登录账号禁止勾选删除）、新增账号、重置密码（校验不能与旧密码重复）
 - 角色分权：`ADMIN` 全功能；`STAFF` 无「账号列表」，只能改自己的账号与密码，内容管理不受限（后端接口同步校验）
-- 列表批量操作：表格每行行首是勾选框，表头复选框或工具栏「全选」可一键全选，工具栏右侧实时显示已选数量，删除前二次确认
-- 关于系统：构建时间、启动时间、运行环境、技术栈与开源致谢、本站地址（点击复制）与公网演示地址
+- 列表批量操作：表格行首为勾选框，工具栏「全选」一键全选，删除前二次确认
+- 关于系统：构建信息（构建时间、启动时间、运行环境、站点版本、本站地址与公网演示地址）、作者信息、更新日志（默认折叠，最多展示 5 个版本，可展开更多）、运行环境、技术栈、开源致谢、运行日志（可导出反馈）
 
 ## 更新日志
 
@@ -36,7 +57,7 @@
 | 分类 | 选型 |
 | --- | --- |
 | 语言 / 运行时 | Java 21 |
-| 后端框架 | Spring Boot 4.2.0、Spring MVC、内嵌 Tomcat |
+| 后端框架 | Spring Boot 4.2.0、Spring MVC、内嵌 Tomcat（可执行 jar） |
 | 持久层 | MyBatis-Plus 3.5.19（`mybatis-plus-spring-boot4-starter`）、HikariCP |
 | 数据库 | MySQL 8.4（`utf8mb4`） |
 | 前端 | LayUI 2.9.21、原生 HTML / CSS / JavaScript |
@@ -50,27 +71,32 @@ demo
 ├── pom.xml
 ├── README.md
 ├── changelog/                            版本更新日志（按版本分文件）
+├── docs/images/                          README 界面演示图
 └── src/main
     ├── java/com/example/demo
     │   ├── DemoApplication.java          启动类（@MapperScan 三个 mapper 包）
+    │   ├── captcha/                      图形验证码生成与校验
     │   ├── classlist/                    栏目模块：entity / mapper / service / controller
-    │   ├── message/                      留言模块：entity / mapper / service / controller
-    │   ├── admin/                        后台账号模块（登录、账号管理）
-    │   └── about/                        构建信息接口
+    │   ├── message/                      留言模块（含 support/SensitiveWordFilter 违规词过滤）
+    │   ├── admin/                        后台账号模块（登录、账号管理、分权）
+    │   ├── about/                        构建信息与更新日志接口
+    │   └── web/                          页面入口（/、/admin 等路由）
     └── resources
         ├── application.yml               端口、数据源配置
+        ├── sensitive/words.txt           违规词库（启动时加载）
         └── static
             ├── index.html                前台首页（单页 + iframe 内容区）
-            ├── images/logo.png           站点 Logo（校徽）
+            ├── images/logo.png           站点院徽（AI 重绘版，原校徽留档 logo-school.png）
             ├── images/hero.jpg           首屏大图
+            ├── images/admin-banner.jpg   后台概览横幅
             └── admin
-                ├── index.html            后台主页（LayUI 经典后台布局，访问入口 /admin）
+                ├── index.html            后台主页（LayUI 经典布局，访问入口 /admin）
                 └── login.html            登录页（账号密码 + 图形验证码）
 ```
 
 ## 数据库
 
-库名 `hosi`，共三张表：
+库名 `hosi`，共三张表（建表语句见根目录 `class_list.sql`）：
 
 ```sql
 CREATE TABLE class_list (
@@ -104,14 +130,15 @@ CREATE TABLE admin_user (
 | 栏目 | `GET /classList/listAll` | 查询全部栏目（返回 `id / class_name / memo`） |
 | 栏目 | `POST /classList/add·update·delete` | 新增 / 修改 / 删除栏目（字段 `className`、`memo`、`id`） |
 | 栏目 | `POST /classList/deleteBatch` | 批量删除栏目（`ids` 数组） |
-| 留言 | `POST /message/add` | 匿名提交留言（公开，需带 `code` 验证码） |
 | 留言 | `GET /message/listAll` | 查询留言列表 |
+| 留言 | `GET /message/keywords` | 违规词库（前台提交前本地预校验） |
+| 留言 | `POST /message/add` | 匿名提交留言（需带 `code` 验证码，命中违规词拒绝） |
 | 留言 | `POST /message/update·delete` | 编辑 / 删除留言（后台） |
 | 留言 | `POST /message/deleteBatch` | 批量删除留言（`ids` 数组） |
 | 账号 | `POST /admin/login·logout` | 登录（需带 `code` 验证码）/ 退出 |
 | 账号 | `GET /admin/current` | 当前登录信息（未登录返回 `success: false`） |
 | 账号 | `POST /admin/updateAccount` | 修改自己的账号与密码（任意角色） |
-| 账号 | `GET /admin/users` | 账号列表（仅 `ADMIN`） |
+| 账号 | `GET /admin/users` | 账号列表（仅 `ADMIN`，支持分页） |
 | 账号 | `POST /admin/addUser·resetPassword·deleteUser` | 新增 / 重置密码 / 删除账号（仅 `ADMIN`） |
 | 账号 | `POST /admin/updateUser·deleteUsers` | 修改指定账号 / 批量删除账号（仅 `ADMIN`） |
 | 账号 | `GET /admin/stats` | 概览统计（`ADMIN` 额外返回后台账号数） |
@@ -128,15 +155,15 @@ CREATE TABLE admin_user (
    mvn spring-boot:run
    ```
 
-   或打包后运行：
+   或打包后运行（jar 内置 Tomcat，具备 Java 21 环境即可）：
 
    ```bash
-   mvn -DskipTests package
-   java -jar target/demo-0.0.1-SNAPSHOT.jar
+   mvn -DskipTests clean package
+   java -jar target/demo-0.8.0.jar
    ```
 
 4. 访问地址：
-   - 前台：<http://localhost:8080/index.html>
+   - 前台：<http://localhost:8080/>
    - 后台登录：<http://localhost:8080/admin/login.html>
    - 后台主页：<http://localhost:8080/admin>
 
@@ -147,8 +174,9 @@ CREATE TABLE admin_user (
 - [LayUI](https://layui.dev/) — MIT License，后台管理界面组件库
 - [MySQL](https://www.mysql.com/) — GPL v2，关系型数据库
 - [HikariCP](https://github.com/brettwooldridge/HikariCP) — Apache License 2.0，数据库连接池
+- [Sensitive-lexicon](https://github.com/konsheng/Sensitive-lexicon) — MIT License，留言板违规词库来源
 
-站点 Logo 使用广东食品药品职业学院校徽（本校素材），院区大图取自公开网络图库，仅用于教学演示。
+站点院徽为 AI 重绘的意象图（原校徽素材留档 `logo-school.png`），院区大图取自公开网络图库，仅用于教学演示，如有版权问题请联系替换。
 
 ## 声明
 
