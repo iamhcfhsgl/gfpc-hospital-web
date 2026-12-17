@@ -68,7 +68,7 @@ CREATE TABLE SITE_CONFIG (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='站点配置表';
 
 INSERT INTO SITE_CONFIG (CONFIG_KEY, CONFIG_VALUE) VALUES
-('nav_order', 'intro,dept,contact,class:1,class:2,health,notice,board');
+('nav_order', 'intro,dept,contact,class:1,class:2,health,board');
 
 
 -- ========== 5. 留言表 ==========

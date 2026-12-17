@@ -195,32 +195,117 @@
   .nb-time{flex:0 0 auto;color:#9ab0bd;font-size:12px;}
   .nb-more{flex:0 0 auto;color:var(--brand);font-size:12.5px;cursor:pointer;}
   .nb-more:hover{text-decoration:underline;text-underline-offset:3px;}
+  .nb-close{
+    flex:0 0 auto;width:22px;height:22px;margin-left:2px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;line-height:1;color:#93a9b6;cursor:pointer;transition:.18s;
+  }
+  .nb-close:hover{background:rgba(29,111,224,.1);color:var(--brand-dark);}
 
-  /* ===== 大图右侧公告卡 ===== */
+  /* ===== 大图右侧公告卡（磨砂玻璃质感） ===== */
   .hero-notice{
     position:absolute;right:26px;top:26px;bottom:26px;width:302px;z-index:3;
-    background:rgba(255,255,255,.95);
-    border-radius:14px;padding:15px 17px;
-    display:flex;flex-direction:column;
-    box-shadow:0 18px 40px rgba(6,28,46,.28);
+    padding:15px 17px;border-radius:16px;
+    display:flex;flex-direction:column;overflow:hidden;
+    background:linear-gradient(158deg,rgba(255,255,255,.74),rgba(240,248,255,.46) 52%,rgba(255,255,255,.60));
+    -webkit-backdrop-filter:blur(18px) saturate(1.4);
+    backdrop-filter:blur(18px) saturate(1.4);
+    border:1px solid rgba(255,255,255,.52);
+    box-shadow:0 20px 44px rgba(6,28,46,.20),
+               inset 0 1px 0 rgba(255,255,255,.72),
+               inset 0 -1px 0 rgba(255,255,255,.22);
+  }
+  /* 左上角高光，模拟玻璃边缘的光泽 */
+  .hero-notice::before{
+    content:"";position:absolute;top:-70px;left:-50px;width:230px;height:230px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 68%);
+    pointer-events:none;
+  }
+  /* 顶边一道细亮线 */
+  .hero-notice::after{
+    content:"";position:absolute;left:14px;right:14px;top:0;height:1px;
+    background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));
+    pointer-events:none;
   }
   .hero-notice[hidden]{display:none;}
   .hn-head{
-    font-size:13.5px;font-weight:700;color:var(--navy);letter-spacing:1px;
+    position:relative;z-index:1;
+    font-size:13.5px;font-weight:700;color:#0f2f44;letter-spacing:1px;
     display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
   }
-  .hn-head span{font-size:9.5px;letter-spacing:2px;color:#9ab0bd;font-weight:400;}
-  .hn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;overflow:hidden;}
+  .hn-head span{font-size:9.5px;letter-spacing:2px;color:#7b93a3;font-weight:400;}
+  .hn-list{position:relative;z-index:1;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;overflow:hidden;}
   .hn-list li{
-    position:relative;padding-left:12px;font-size:12.6px;line-height:1.6;color:#425e6d;cursor:pointer;
+    position:relative;padding-left:12px;font-size:12.6px;line-height:1.6;color:#2c4d61;cursor:pointer;
   }
   .hn-list li::before{
-    content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:#8fc0f4;
+    content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:#3f88de;
+    box-shadow:0 0 0 3px rgba(74,144,226,.16);
   }
-  .hn-list li:hover{color:var(--brand);}
-  .hn-list li em{display:block;font-style:normal;font-size:11.5px;color:#9ab0bd;margin-top:1px;}
-  .hn-foot{margin-top:auto;padding-top:10px;font-size:12px;color:var(--brand);cursor:pointer;}
-  .hn-foot:hover{text-decoration:underline;text-underline-offset:3px;}
+  .hn-list li:hover{color:var(--brand-dark);}
+  .hn-list li em{display:block;font-style:normal;font-size:11.5px;color:#5f7a8b;margin-top:1px;}
+  .hn-foot{
+    position:relative;z-index:1;margin-top:auto;
+    display:flex;align-items:center;justify-content:center;
+    padding:7px 10px;border-radius:9px;
+    font-size:12px;font-weight:600;color:var(--brand-dark);cursor:pointer;
+    background:rgba(255,255,255,.55);
+    border:1px solid rgba(255,255,255,.7);
+    box-shadow:0 2px 8px rgba(6,28,46,.06);
+    transition:.18s;
+  }
+  .hn-foot:hover{background:#fff;color:var(--brand);box-shadow:0 6px 14px rgba(6,28,46,.12);}
+  /* 浏览器不支持 backdrop-filter 时退回半透明白底 */
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .hero-notice{background:rgba(255,255,255,.93);}
+  }
+
+  /* ===== 公告弹窗 ===== */
+  .nm-mask{
+    position:fixed;inset:0;z-index:80;padding:26px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(8,32,52,.42);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+  .nm-mask[hidden]{display:none;}
+  .nm-box{
+    width:min(680px,100%);max-height:78vh;display:flex;flex-direction:column;overflow:hidden;
+    background:#fff;border-radius:16px;box-shadow:0 30px 70px rgba(6,28,46,.32);
+    animation:nmIn .18s ease-out;
+  }
+  @keyframes nmIn{from{opacity:0;transform:translateY(10px) scale(.985);}to{opacity:1;transform:none;}}
+  .nm-head{
+    display:flex;align-items:center;gap:10px;padding:16px 20px;
+    border-bottom:1px solid #eef4f8;background:linear-gradient(180deg,#fbfdff,#fff);
+  }
+  .nm-head b{font-size:15.5px;color:#0f2f44;letter-spacing:.5px;}
+  .nm-head span{font-size:9.5px;letter-spacing:2px;color:#9ab0bd;}
+  .nm-x{
+    margin-left:auto;width:30px;height:30px;border-radius:8px;font-style:normal;font-size:18px;
+    display:flex;align-items:center;justify-content:center;color:#93a9b6;cursor:pointer;transition:.18s;
+  }
+  .nm-x:hover{background:#f1f6fa;color:#425e6d;}
+  .nm-body{padding:16px 20px 20px;overflow:auto;}
+  .nm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
+  .nm-list li{
+    display:flex;align-items:center;gap:12px;border:1px solid #edf3f8;border-radius:11px;
+    padding:12px 15px;cursor:pointer;transition:.18s;
+  }
+  .nm-list li:hover{border-color:#c3dcf6;background:#fbfdff;}
+  .nm-list li b{font-weight:600;font-size:13.4px;color:#132b3a;flex:1 1 auto;}
+  .nm-list li em{font-style:normal;font-size:12px;color:#a5b9c6;flex:0 0 auto;}
+  .nm-dot{width:7px;height:7px;border-radius:50%;background:#1d6fe0;flex:0 0 auto;}
+  .nm-art h3{margin:0 0 8px;font-size:16.5px;color:#0f2f44;line-height:1.6;}
+  .nm-art .meta{font-size:12px;color:#93a9b6;margin-bottom:14px;}
+  .nm-art p{margin:0 0 11px;font-size:13.2px;line-height:1.9;color:#3d5a6b;}
+  .nm-back{display:inline-block;margin-top:4px;font-size:12.5px;color:#1d6fe0;cursor:pointer;}
+  .nm-back:hover{text-decoration:underline;text-underline-offset:3px;}
+  .nm-empty{padding:26px 0;text-align:center;color:#9ab0bd;font-size:13px;}
+  @media(max-width:600px){
+    .nm-mask{padding:14px;}
+    .nm-box{max-height:84vh;}
+    .nm-body{padding:14px 15px 16px;}
+  }
 
   @media(max-width:1080px){
     .hero-notice{display:none !important;}
@@ -272,13 +357,25 @@
   </div>
 </header>
 
-<!-- ===== 公告条（读取后台「公告管理」最新一条） ===== -->
+<!-- ===== 公告条（读取后台「公告管理」最新一条，可关闭） ===== -->
 <div class="notice-bar" id="noticeBar" hidden>
   <div class="notice-inner">
     <span class="nb-tag">公告</span>
     <a class="nb-text" id="nbText" href="javascript:;"></a>
     <span class="nb-time" id="nbTime"></span>
     <a class="nb-more" id="nbMore" href="javascript:;">全部公告 →</a>
+    <i class="nb-close" id="nbClose" title="关闭公告条" aria-label="关闭公告条">×</i>
+  </div>
+</div>
+
+<!-- ===== 公告弹窗（服务导航不再单列公告，从这里统一查看） ===== -->
+<div class="nm-mask" id="nmMask" hidden>
+  <div class="nm-box" role="dialog" aria-modal="true" aria-label="医院公告">
+    <div class="nm-head">
+      <b>医院公告</b><span>NOTICE</span>
+      <i class="nm-x" id="nmX" title="关闭" aria-label="关闭">×</i>
+    </div>
+    <div class="nm-body" id="nmBody"></div>
   </div>
 </div>
 
@@ -391,7 +488,6 @@ function greetText(){
   var msgLi = null;
   var healthLi = null;
   var noticeLi = null;
-
   (function initSite() {
     var addrEl = document.getElementById('siteAddr');
     var netEl = document.getElementById('siteNet');
@@ -1125,55 +1221,85 @@ function greetText(){
       });
   }
 
-  /* ===== 公告 ===== */
+  /* ===== 公告（弹窗展示，服务导航里不再单列） ===== */
+  var nmMask = document.getElementById('nmMask');
+  var nmBody = document.getElementById('nmBody');
+  var nmX = document.getElementById('nmX');
+
+  function openNoticeModal() {
+    if (!nmMask) { return; }
+    nmMask.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeNoticeModal() {
+    if (!nmMask) { return; }
+    nmMask.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if (nmMask) {
+    nmX.addEventListener('click', closeNoticeModal);
+    nmMask.addEventListener('click', function (e) {
+      if (e.target === nmMask) { closeNoticeModal(); }
+    });
+    nmBody.addEventListener('click', function (e) {
+      var t = e.target;
+      var li = t && t.closest ? t.closest('li[data-nid]') : null;
+      if (li) { showNoticeDetail(li.getAttribute('data-nid')); return; }
+      var back = t && t.closest ? t.closest('[data-act="notice"]') : null;
+      if (back) { showNotice(); }
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nmMask && !nmMask.hidden) { closeNoticeModal(); }
+  });
+
   function showNotice() {
-    activate(noticeLi);
-    setDoc(LIST_STYLE + crumb('公告') + '<h2>公告</h2>' +
-      '<p class="desc">门诊安排、就诊须知与院区通知。</p>' +
-      '<ul class="nt-list" id="ntList"><li>加载中…</li></ul>');
+    activate(null);
+    openNoticeModal();
+    nmBody.innerHTML = '<div class="nm-empty">加载中…</div>';
     fetch('/notice/list', {cache: 'no-store'})
       .then(function (res) { return res.json(); })
       .then(function (rows) {
-        var box = frame.contentDocument.getElementById('ntList');
-        if (!box) { return; }
         if (!rows || !rows.length) {
-          box.innerHTML = '<li>暂无公告</li>';
+          nmBody.innerHTML = '<div class="nm-empty">暂无公告</div>';
           return;
         }
-        box.innerHTML = rows.map(function (n) {
-          return '<li data-go="notice:' + esc(n.id) + '"><i class="nt-dot"></i>' +
+        nmBody.innerHTML = '<ul class="nm-list">' + rows.map(function (n) {
+          return '<li data-nid="' + esc(n.id) + '"><i class="nm-dot"></i>' +
             '<b>' + esc(n.title) + '</b><em>' + esc(n.publishDate || '') + '</em></li>';
-        }).join('');
+        }).join('') + '</ul>';
       })
       .catch(function () {
-        var box = frame.contentDocument.getElementById('ntList');
-        if (box) { box.innerHTML = '<li>公告加载失败，请稍后重试</li>'; }
+        nmBody.innerHTML = '<div class="nm-empty">公告加载失败，请稍后重试</div>';
       });
   }
 
   function showNoticeDetail(id) {
-    setDoc(LIST_STYLE + crumb('公告') + '<h2>公告详情</h2><div class="desc">加载中…</div>');
+    openNoticeModal();
+    nmBody.innerHTML = '<div class="nm-empty">加载中…</div>';
     fetch('/notice/get?id=' + encodeURIComponent(id), {cache: 'no-store'})
       .then(function (res) { return res.json(); })
       .then(function (body) {
         if (!body || body.success !== true) {
-          setDoc(LIST_STYLE + crumb('公告') + '<h2>公告详情</h2>' +
-            '<p class="desc">' + esc((body && body.msg) || '公告不存在') + '</p>' +
-            '<a class="back-link" data-go="notice">← 返回公告列表</a>');
+          nmBody.innerHTML = '<div class="nm-art"><h3>公告详情</h3>' +
+            '<p>' + esc((body && body.msg) || '公告不存在') + '</p>' +
+            '<a class="nm-back" data-act="notice">← 返回公告列表</a></div>';
           return;
         }
         var n = body.data;
         var paras = String(n.content || '').split(/\r?\n/).filter(function (s) { return s.trim(); })
           .map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('');
-        setDoc(LIST_STYLE + crumb('公告') +
-          '<h2>' + esc(n.title) + '</h2>' +
-          '<div class="art-meta">发布于 ' + esc(n.publishDate || '') + '</div>' +
-          '<div class="art-body">' + (paras || '<p class="desc">暂无正文</p>') + '</div>' +
-          '<a class="back-link" data-go="notice">← 返回公告列表</a>');
+        nmBody.innerHTML = '<div class="nm-art"><h3>' + esc(n.title) + '</h3>' +
+          '<div class="meta">发布于 ' + esc(n.publishDate || '') + '</div>' +
+          (paras || '<p>暂无正文</p>') +
+          '<a class="nm-back" data-act="notice">← 返回公告列表</a></div>';
       })
       .catch(function () {
-        setDoc(LIST_STYLE + crumb('公告') + '<h2>公告详情</h2><p class="desc">加载失败，请稍后重试</p>' +
-          '<a class="back-link" data-go="notice">← 返回公告列表</a>');
+        nmBody.innerHTML = '<div class="nm-art"><h3>公告详情</h3><p>加载失败，请稍后重试</p>' +
+          '<a class="nm-back" data-act="notice">← 返回公告列表</a></div>';
       });
   }
 
@@ -1183,7 +1309,6 @@ function greetText(){
     {key: 'dept', label: '科室导航', go: showDept},
     {key: 'contact', label: '联系我们', go: showContact},
     {key: 'health', label: '健康资讯', go: showHealth},
-    {key: 'notice', label: '公告', go: showNotice},
     {key: 'board', label: '留言建议', go: showBoard}
   ];
 
@@ -1242,7 +1367,6 @@ function greetText(){
     }
 
     healthLi = navLis.health || null;
-    noticeLi = navLis.notice || null;
     msgLi = navLis.board || null;
 
     document.getElementById('topBoard').addEventListener('click', showBoard);
@@ -1262,16 +1386,29 @@ function greetText(){
 
   /**
    * 公告条与大图右侧公告卡：只读后台「公告管理」的最新几条
+   * 顶部整行公告条可关闭，关闭状态记在 sessionStorage，本次浏览不再打扰
    */
   function initNotices() {
     var bar = document.getElementById('noticeBar');
     var barText = document.getElementById('nbText');
     var barTime = document.getElementById('nbTime');
     var barMore = document.getElementById('nbMore');
+    var barClose = document.getElementById('nbClose');
     var hnBox = document.getElementById('heroNotice');
     var hnList = document.getElementById('hnList');
     var hnFoot = document.getElementById('hnFoot');
     if (!bar || !barText) { return; }
+
+    var CLOSE_KEY = 'noticeBarClosed';
+    var closed = false;
+    try { closed = sessionStorage.getItem(CLOSE_KEY) === '1'; } catch (e) { closed = false; }
+
+    if (barClose) {
+      barClose.addEventListener('click', function () {
+        bar.hidden = true;
+        try { sessionStorage.setItem(CLOSE_KEY, '1'); } catch (e) {}
+      });
+    }
 
     fetch('/notice/list', { cache: 'no-store' })
       .then(function (res) { return res.json(); })
@@ -1279,13 +1416,11 @@ function greetText(){
         if (!Array.isArray(list) || !list.length) { return; }
         barText.textContent = list[0].title;
         barTime.textContent = list[0].publishDate || '';
-        bar.hidden = false;
+        bar.hidden = closed;
         barText.addEventListener('click', function () {
-          activate(noticeLi);
           showNoticeDetail(list[0].id);
         });
         barMore.addEventListener('click', function () {
-          activate(noticeLi);
           showNotice();
         });
 
@@ -1300,12 +1435,10 @@ function greetText(){
           hnList.addEventListener('click', function (e) {
             var li = e.target.closest('li[data-nid]');
             if (!li) { return; }
-            activate(noticeLi);
             showNoticeDetail(li.getAttribute('data-nid'));
           });
           if (hnFoot) {
             hnFoot.addEventListener('click', function () {
-              activate(noticeLi);
               showNotice();
             });
           }

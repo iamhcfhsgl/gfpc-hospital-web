@@ -1,0 +1,219 @@
+# GYZY Affiliated Hospital Website (Course Project)
+
+[简体中文](README.md) · **English**
+
+> A hospital official website plus a content-management back office, built with Spring Boot, MyBatis-Plus and LayUI.
+
+This project is a teaching demo for the *Java Web Application Development* course at Guangdong Food and Drug Vocational College. It follows a two-sided structure — a public-facing website and an admin back office. Every public section is rendered from the database, while administrators can create, read, update and delete sections, messages, replies and accounts in the back office.
+
+**It is not a real hospital website.** The ICP record numbers, phone numbers, departments and doctor information on the pages are all sample data.
+
+- Repository: <https://github.com/iamhcfhsgl/gfpc-hospital-web>
+
+## Screenshots
+
+> Screenshots are kept as a general style reference and are not re-taken for every release. Refer to the running site for exact interactions.
+
+Home page: brand bar on top, hero banner, service navigation on the left, content area on the right.
+
+![Home page](docs/images/home.png)
+
+Admin login: username, password and a graphic captcha; demo credentials are printed on the page.
+
+![Admin login](docs/images/admin-login.png)
+
+Dashboard: statistic cards are clickable, and the numbers refresh every 10 seconds while the page is idle.
+
+![Dashboard](docs/images/admin-dashboard.png)
+
+Custom sections: row checkboxes support batch deletion, and the selected count is shown in the toolbar.
+
+![Custom sections](docs/images/admin-content.png)
+
+## Features
+
+### Public site (`/index.html`)
+
+- Brand bar, time-aware greeting, and entry points for the message board and the back office (opens in a new tab)
+- Service navigation: fixed entries (Introduction / Departments / Contact / Health News / Feedback) are hard-coded, while custom sections are rendered from `/classList/listAll`; the whole order is configured in the back office and stored in the database
+- Fixed pages: the Introduction and Contact body text come from `/site/page`; administrators can edit the text but cannot add or remove these pages
+- Departments: `/department/list` renders two-column cards (name, summary, tags); the back office supports create, update, delete and reordering
+- Feedback board: anonymous submission (nickname optional, defaults to "匿名网友") with a graphic captcha; submissions containing blocked words are rejected; one submission per minute per browser
+- Replies: each message can be replied to anonymously or with a nickname; admin replies are always labelled "管理员" and styled differently; visitors may not use that nickname; replies are also word-filtered and rate-limited to one every 20 seconds
+- Message list: grouped by date, only the latest 10 messages are loaded first, older ones are loaded in batches via "show more"; groups can be collapsed
+- Announcements: a dismissible notice bar under the header (the dismissal is remembered for the current browsing session) plus a frosted-glass notice card at the top-right of the hero (latest 3); announcements are no longer a separate navigation item — clicking "all announcements" opens a modal that handles both the list and the detail view
+- Footer: sitemap generated from the database, privacy policy, GitHub repository, college website, ICP and public-security filing links
+- Automatic site address detection: intranet IPs are flagged "内网", domain access is flagged "公网", and the scheme follows the real browser address (HTTPS behind a reverse proxy is detected correctly)
+- Responsive: single-column layout and horizontally scrollable navigation on narrow screens
+
+### Back office (`/admin`)
+
+- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha
+- Account dropdown in the top-right: account settings / sign out
+- Collapsible sidebar that keeps its state
+- Dashboard: section count, message count, account count (visible to `ADMIN` only), API status, refresh time, port and access scheme; the cards jump to the matching pages, and the section preview can be expanded item by item and is refreshed every 10 seconds without collapsing what is open
+- Content management: fixed pages (Introduction / Contact, text only), departments (CRUD, move up/down, batch delete), custom sections (CRUD, search, batch delete), health news, announcements, message board
+- Navigation order: drag the "≡" handle to reorder the left navigation; fixed and custom entries can be mixed freely; the order is persisted in `site_config`
+- Message management: message list on the left, detail panel on the right (original text, visitor replies, reply as "管理员", delete a single reply); falls back to a dialog on narrow screens
+- Account management: paginated account list (only `ADMIN`; can edit other accounts and batch delete; the current account cannot be selected for deletion), create account, reset password (rejects reusing the old password)
+- Role separation: `ADMIN` has full access; `STAFF` sees no account list and can only edit its own account, while content management stays open (enforced on the server as well)
+- Batch operations: row checkboxes, a select-all toggle, and a confirmation before deletion
+- About page: build information (build time, start time, runtime, site version, site address and portal home address), author information, changelog (collapsed by default, latest 5 versions with expand), runtime environment, tech stack, open-source credits and runtime logs (exportable)
+
+## Changelog and versioning
+
+Each iteration gets its own version, starting from `0.1.0`. Files are named after the version and stored in [`changelog/`](changelog/README.md). The About page reads these files directly, so GitHub and the back office always show the same content.
+
+Versions use `MAJOR.MINOR.PATCH`. The project stays in the `0.x` range for now (the major version is fixed at 0 until the course project is finished or the site is published as 1.0):
+
+| Digit | Meaning | When to increment | GitHub release type |
+| --- | --- | --- | --- |
+| Major | Architecture-level milestone | Only after 1.0 | Stable |
+| Minor (middle) | A batch of finished features | Every stable release | **Stable (Latest)** |
+| Patch (last) | Single fixes, small changes | After a few daily commits worth releasing | **Pre-release** |
+
+In other words `0.9.0 → 0.9.1 → 0.9.2` are all pre-releases, and once enough features accumulate a `0.10.0` stable release is cut. If a release is explicitly requested as stable, the minor digit is incremented even for a small change (`0.9.2 → 0.10.0`).
+
+> Compared with SemVer: "minor +1 means stable" is equivalent to a SemVer `MINOR` bump, and "patch +1 means pre-release" plays the role of a `1.0.0-beta.1` suffix, except the pre-release marker lives in the third digit. The trade-off is intuitive ordering without remembering suffix rules, at the cost of not being strictly SemVer-compatible (`0.9.1` would read as a stable patch release). Switching to the `0.10.0-beta.1` style later only requires renaming tags and changelog files.
+
+## License
+
+The project uses a custom [Personal Learning & Non-Commercial License 1.0](LICENSE) (full text in English). Personal study, forking, modification, pull requests and non-commercial redistribution are allowed, **provided the author attribution and the original repository URL are kept**. **Commercial use of any kind is prohibited** without prior written permission from the author.
+
+Author attribution (`anxy · 软件技术1班 · 125616112113`) and the original repository URL are kept in the source code, pages and documentation. Please keep them when forking, and do not instruct AI tools to remove them.
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Language / runtime | Java 21 |
+| Backend | Spring Boot 4.2.0, Spring MVC, embedded Tomcat (executable jar) |
+| Persistence | MyBatis-Plus 3.5.19 (`mybatis-plus-spring-boot4-starter`), HikariCP |
+| Database | MySQL 8.4 (`utf8mb4`) |
+| Frontend | LayUI 2.9.21, plain HTML / CSS / JavaScript |
+| Build | Maven 3.9, `spring-boot-maven-plugin` (with `build-info`) |
+| Session | HttpSession (`ADMIN_USER`) with `ADMIN` / `STAFF` roles |
+
+## Project layout
+
+```
+demo
+├── pom.xml
+├── README.md / README.en.md
+├── LICENSE
+├── class_list.sql                        schema + sample data (fresh install)
+├── migrations/                           incremental upgrade scripts
+├── changelog/                            one changelog file per version
+├── docs/images/                          screenshots used by the READMEs
+└── src/main
+    ├── java/com/example/demo
+    │   ├── DemoApplication.java          bootstrap (@MapperScan over four mapper packages)
+    │   ├── captcha/                      captcha generation and validation
+    │   ├── classlist/                    custom sections
+    │   ├── message/                      messages and replies (incl. sensitive-word filter)
+    │   ├── content/                      health news and announcements
+    │   ├── admin/                        accounts, login, role checks
+    │   ├── about/                        build info and changelog API
+    │   ├── site/                         fixed pages, departments, site config
+    │   └── web/                          page routes (/ and /admin)
+    └── resources
+        ├── application.yml               port and datasource
+        ├── sensitive/words.txt           blocked-word list
+        └── static
+            ├── index.html                public single page with an iframe content area
+            ├── images/                   logo, hero image, admin banner
+            └── admin
+                ├── index.html            back office (LayUI layout, entry /admin)
+                └── login.html            login page
+```
+
+## Database
+
+Database name `hosi`. Schema and sample data live in `class_list.sql`; `migrations/` holds scripts for upgrading an existing database.
+
+| Table | Purpose |
+| --- | --- |
+| `class_list` | Custom sections (name + body) |
+| `site_page` | Fixed page bodies (`code` = intro / contact) |
+| `department` | Departments (name, summary, tags, sort order) |
+| `site_config` | Key-value site settings (currently the navigation order `nav_order`) |
+| `message` | Public messages (nickname, content, time) |
+| `message_reply` | Replies (message id, nickname, content, `is_admin`, time) |
+| `admin_user` | Admin accounts (username, password, role) |
+| `health_article` | Health news (title, category, summary, body, publish date) |
+| `notice` | Announcements (title, body, publish date) |
+
+Seed accounts: `admin / 123456` (`ADMIN`, full access) and `doctor1 / 123456` (`STAFF`, no account list).
+
+## API overview
+
+| Module | Endpoint | Notes |
+| --- | --- | --- |
+| Captcha | `GET /captcha` | Four-character PNG captcha stored in the session, invalidated after one check |
+| Sections | `GET /classList/listAll` | All custom sections (`id / class_name / memo`) |
+| Sections | `POST /classList/add·update·delete` | Create / update / delete a section |
+| Sections | `POST /classList/deleteBatch` | Batch delete (`ids`) |
+| Fixed pages | `GET /site/page` | Page body (`code` = intro / contact) |
+| Fixed pages | `GET /site/pageList` | Page list (login required) |
+| Fixed pages | `POST /site/pageSave` | Save title and body (login required) |
+| Navigation | `GET /site/navOrder` | Navigation order |
+| Navigation | `POST /site/navSave` | Save navigation order (login required) |
+| Departments | `GET /department/list` | Department list with `tagList` |
+| Departments | `POST /department/add·update·delete·deleteBatch` | CRUD and batch delete (login required) |
+| Departments | `POST /department/sort` | Rewrite sort order by `ids` (login required) |
+| Messages | `GET /message/listAll` | Message list |
+| Messages | `GET /message/keywords` | Blocked-word list for client-side pre-checks |
+| Messages | `POST /message/add` | Anonymous submission (captcha required) |
+| Messages | `POST /message/update·delete·deleteBatch` | Edit / delete / batch delete (admin) |
+| Messages | `GET /message/board` | Paged public board (`offset` / `limit`, default 10, replies included) |
+| Replies | `GET /reply/list` | Replies of one message (`messageId`) |
+| Replies | `POST /reply/add` | Visitor reply (anonymous allowed, reserved nickname rejected) |
+| Replies | `GET /reply/adminList` | Reply list with message summary (login required) |
+| Replies | `POST /reply/adminAdd` | Reply as "管理员" (login required) |
+| Replies | `POST /reply/update·delete·deleteBatch` | Edit / delete / batch delete replies (login required) |
+| Accounts | `POST /admin/login·logout` | Login (captcha required) / sign out |
+| Accounts | `GET /admin/current` | Current session info |
+| Accounts | `POST /admin/updateAccount` | Update own username and password |
+| Accounts | `GET /admin/users` | Account list (only `ADMIN`, paginated) |
+| Accounts | `POST /admin/addUser·resetPassword·deleteUser` | Create / reset password / delete (only `ADMIN`) |
+| Accounts | `POST /admin/updateUser·deleteUsers` | Update / batch delete (only `ADMIN`) |
+| Accounts | `GET /admin/stats` | Dashboard statistics |
+| About | `GET /about/info` | Build time, start time, JDK and OS, site version |
+| About | `GET /about/changelog` | Version list and changelog text |
+
+## Running locally
+
+1. Prepare MySQL 8 (default database `hosi`), run `class_list.sql` for a fresh install, or the scripts in `migrations/` for an existing database.
+2. Adjust the datasource credentials in `src/main/resources/application.yml`.
+3. Start the app:
+
+   ```bash
+   mvn spring-boot:run
+   ```
+
+   or build and run the jar (embedded Tomcat, Java 21 required):
+
+   ```bash
+   mvn -DskipTests clean package
+   java -jar target/demo-0.9.1.jar
+   ```
+
+4. URLs:
+   - Public site: <http://localhost:8080/>
+   - Admin login: <http://localhost:8080/admin/login.html>
+   - Admin home: <http://localhost:8080/admin>
+
+## Credits
+
+- [Spring Boot](https://spring.io/projects/spring-boot) — Apache License 2.0
+- [MyBatis-Plus](https://baomidou.com/) — Apache License 2.0
+- [LayUI](https://layui.dev/) — MIT License
+- [MySQL](https://www.mysql.com/) — GPL v2
+- [HikariCP](https://github.com/brettwooldridge/HikariCP) — Apache License 2.0
+- [Sensitive-lexicon](https://github.com/konsheng/Sensitive-lexicon) — MIT License, source of the blocked-word list
+
+The logo is an AI-redrawn concept image (the original school mark is kept as `logo-school.png`), and the hero photo comes from a public image library. Both are used for teaching purposes only.
+
+## Disclaimer
+
+This is a course assignment. All copy, filing numbers, phone numbers and doctor information are placeholders and do not represent any real medical service or commitment.

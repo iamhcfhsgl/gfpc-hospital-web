@@ -1,59 +1,41 @@
-# 个人学习非商业许可协议 1.0（Personal Learning Non-Commercial License 1.0）
+# Personal Learning & Non-Commercial License 1.0
 
-版权所有 (c) 2026 anxy（广药职附属医院官网 / gfpc-hospital-web）
-作者：anxy · 广东食品药品职业学院 · 软件技术1班 · 125616112113
-原仓库地址：https://github.com/iamhcfhsgl/gfpc-hospital-web
-
-本协议适用于本仓库内的全部源代码、页面、样式、脚本、图片与文档（以下统称「本项目」）。
-任何人对本项目进行复制、修改、运行、分发或提交贡献，即视为已阅读并同意本协议。
-
-## 一、允许（无需另行申请）
-
-1. **个人学习与研究**：下载、阅读、运行、调试本项目，用于课程学习、毕业设计参考、技术研究。
-2. **个人复刻与二次创作**：复制本项目并修改，用于个人非商业用途的作品、练习或作品集展示。
-3. **提交贡献（PR）**：向原仓库提交 Issue、Pull Request，帮助改进本项目。
-4. **非商业二次分发**：在**保留本协议全文、作者署名与原仓库地址**的前提下，可以再分发本项目或其修改版本（例如发布到自己的仓库、打包分享给同学）。
-5. **教学与演示**：教师可在课堂中演示、讲解本项目，学生可在作业中引用并注明出处。
-
-## 二、限制（须事先获得作者书面授权）
-
-1. **禁止商业使用**：不得将本项目或其修改版本用于任何营利目的，包括但不限于：
-   - 作为商业产品或收费服务的一部分；
-   - 用于向客户交付的付费项目、外包项目；
-   - 企业内部商业运营系统（含医院、诊所等真实机构的对外生产站点）；
-   - 带有广告、付费会员、付费下载等变现形式的分发。
-2. **禁止移除署名**：不得删除、替换、隐藏或改写源码、页面、文档中的作者署名、学号/班级信息、原仓库地址与本协议文件。
-3. **禁止冒充原创**：不得将本项目（含实质性修改后的版本）声称为自己的原创作品对外发布或参赛。
-4. **禁止以本项目名义误导**：本项目为课程实训 Demo，页面中的医院名称、电话、备案号、地址等均为示例数据，不得当作真实医疗机构信息对外使用。
-
-## 三、义务
-
-1. 二次分发时须完整保留 `LICENSE` 文件，并在显著位置注明：
-   「本项目基于 anxy 的 gfpc-hospital-web 修改，原仓库：https://github.com/iamhcfhsgl/gfpc-hospital-web」。
-2. 修改后的版本建议同样采用本协议分发。
-3. 使用 AI 工具（含代码助手、大模型）修改本项目时，应保留本协议与署名信息，不得指示 AI 删除作者信息。
-
-## 四、免责声明
-
-本项目按「现状」提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性与不侵权担保。
-因使用或无法使用本项目产生的任何直接或间接损失，作者不承担责任。
-本项目中的医疗相关文案仅用于页面演示，不构成任何医疗建议。
-
-## 五、协议终止
-
-违反本协议任一条款，本协议授予的全部权利自动终止，使用者应立即停止使用并删除全部副本。
-
----
-
-# English Summary (not legally binding, for reference only)
-
-Copyright (c) 2026 anxy — GYZY Affiliated Hospital Website (`gfpc-hospital-web`).
+Copyright (c) 2026 anxy — GYZY Affiliated Hospital Website (`gfpc-hospital-web`)
+Author: anxy · Guangdong Food and Drug Vocational College · Software Technology, Class 1 · 125616112113
 Original repository: https://github.com/iamhcfhsgl/gfpc-hospital-web
 
-**You MAY**, free of charge: study, run and modify this project for personal, educational and non-commercial purposes; fork it; submit pull requests; redistribute it **provided that** this license, the author's attribution and the original repository URL are kept intact.
+This license applies to all source code, pages, styles, scripts, images and documentation contained in this repository (the "Project"). Anyone who copies, modifies, runs, distributes or contributes to the Project is deemed to have read and accepted this license.
 
-**You MAY NOT**, without prior written permission from the author: use this project or any derivative in any commercial product, paid service, client deliverable or real-world production deployment; remove or alter the author's attribution, student ID/class information or the original repository URL; claim the project, or a substantially modified copy of it, as your own original work; present the demo data (hospital name, phone numbers, ICP numbers, addresses) as real medical institution information.
+## 1. Permissions (no further permission required)
 
-**No warranty.** The project is provided "AS IS", without warranty of any kind. The author is not liable for any damages arising from its use. Medical texts inside are demo content only and are not medical advice.
+1. **Personal study and research** — download, read, run and debug the Project for coursework, graduation-project reference or technical research.
+2. **Personal forks and derivative works** — copy and modify the Project for non-commercial personal use, practice or portfolio display.
+3. **Contributions** — open issues and pull requests against the original repository to help improve the Project.
+4. **Non-commercial redistribution** — redistribute the Project or a modified version, including publishing it in your own repository or sharing a build with classmates, **provided that this license in full, the author attribution and the original repository URL are kept**.
+5. **Teaching and demonstration** — instructors may present and explain the Project in class; students may reference it in assignments with proper attribution.
 
-**Termination.** Any breach of these terms terminates all rights granted here; you must stop using the project and delete all copies.
+## 2. Restrictions (prior written permission from the author required)
+
+1. **No commercial use.** The Project or any derivative may not be used for any revenue-generating purpose, including but not limited to:
+   - inclusion in a commercial product or paid service;
+   - delivery to a client as a paid or contracted project;
+   - internal business operations of an enterprise, including production websites of real hospitals or clinics;
+   - distribution combined with advertising, paid membership, paid downloads or any other monetization.
+2. **No removal of attribution.** The author attribution, class/student-ID information, original repository URL and this license file must not be deleted, replaced, hidden or rewritten in the source code, pages or documentation.
+3. **No misrepresentation of authorship.** The Project, including substantially modified copies, must not be presented as your own original work or submitted to competitions as such.
+4. **No misleading use of demo data.** This is a course project. The hospital name, phone numbers, filing numbers and addresses shown on the pages are sample data and must not be presented as information about a real medical institution.
+
+## 3. Obligations
+
+1. When redistributing, keep the `LICENSE` file intact and state prominently:
+   "This work is based on gfpc-hospital-web by anxy. Original repository: https://github.com/iamhcfhsgl/gfpc-hospital-web".
+2. Modified versions are encouraged to be distributed under this same license.
+3. When using AI tools (code assistants, large language models) to modify the Project, the license and attribution must be preserved, and the AI must not be instructed to delete author information.
+
+## 4. Disclaimer
+
+The Project is provided "AS IS", without warranty of any kind, express or implied, including but not limited to merchantability, fitness for a particular purpose and non-infringement. The author is not liable for any direct or indirect damages arising from the use of, or inability to use, the Project. Medical-related text in the Project is demo content only and does not constitute medical advice.
+
+## 5. Termination
+
+Any breach of these terms automatically terminates all rights granted under this license. You must then stop using the Project and delete all copies.
