@@ -77,7 +77,7 @@ Versions use `MAJOR.MINOR.PATCH`. The project stays in the `0.x` range for now (
 | Minor (middle) | A batch of finished features or a milestone | When the patch digit wraps past 9, or for a bigger feature batch | Stable (Latest) |
 | Patch (last) | Daily iterations: small changes, fixes, style tweaks | After each batch of small changes | Stable (Latest) |
 
-In practice the line runs `0.11.0 → 0.11.1 → 0.11.2 …`, and each of them is a stable release. **The patch digit wraps at 9**: the release after `0.11.9` is `0.12.0`, so you never see `0.11.10`. A pre-release is only used when a build is meant for early testing and explicitly not as the official release.
+In practice the line runs `0.11.0 → 0.11.1 → 0.11.2 …`, and each of them is a stable release. **The patch digit wraps at 9**: the release after `0.11.9` is `0.12.0`, so you never see `0.11.10`. Starting with 0.11.2 there are no pre-releases: everything published is a stable release marked Latest, and test runs happen locally against the jar.
 
 > Compared with SemVer: minor maps to `MINOR` and patch maps to `PATCH`; the only difference is that the patch digit wraps after 9, which keeps the third digit a single character and the version string tidy, at the cost of a different carry point than standard SemVer.
 

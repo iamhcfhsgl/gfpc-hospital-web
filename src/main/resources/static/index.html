@@ -19,7 +19,7 @@
 <meta name="copyright" content="anxy · 125616112113 · https://github.com/iamhcfhsgl/gfpc-hospital-web">
 <meta name="description" content="广药职附属医院官网 Demo · 软件技术1班 125616112113">
 <title>广药职附属医院 · 官方网站</title>
-<link rel="icon" type="image/png" href="images/logo.png">
+<link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/logo.png">
 
 
@@ -315,6 +315,7 @@
     .hero p{font-size:12.5px;line-height:1.8;}
     .layout{padding:0 14px;margin:16px auto 28px;flex-direction:column;gap:14px;}
     .sidenav{width:100%;}
+    .panel{width:100%;}
     .nav-head{padding:11px 14px;font-size:13px;}
     .nav-list{display:flex;overflow-x:auto;gap:4px;padding:6px;-webkit-overflow-scrolling:touch;}
     .nav-list li{white-space:nowrap;flex:0 0 auto;padding:8px 12px;font-size:13px;}
@@ -325,7 +326,9 @@
   }
 
   /* ===== 人工客服悬浮窗 ===== */
-  .cs-widget{position:fixed;right:26px;bottom:26px;z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:12px;}
+  /* 容器只占按钮大小，弹窗用绝对定位悬浮，避免收起时挡住页面点击 */
+  .cs-widget{position:fixed;right:26px;bottom:26px;z-index:80;display:block;pointer-events:none;}
+  .cs-widget > *{pointer-events:auto;}
   .cs-launch{
     position:relative;
     width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;padding:0;
@@ -344,6 +347,7 @@
   }
 
   .cs-panel{
+    position:absolute;right:0;bottom:calc(100% + 12px);
     width:360px;height:520px;max-height:calc(100vh - 140px);
     display:flex;flex-direction:column;overflow:hidden;
     background:#fff;border-radius:18px;border:1px solid rgba(29,111,224,.12);
@@ -447,7 +451,7 @@
     .cs-widget{right:14px;bottom:16px;}
     .cs-launch{width:52px;height:52px;}
     .cs-launch svg{width:23px;height:23px;}
-    .cs-panel{width:calc(100vw - 28px);height:70vh;max-height:70vh;}
+    .cs-panel{width:calc(100vw - 28px);height:70vh;max-height:70vh;right:0;}
     .cs-bubble{max-width:200px;}
   }
 </style>
@@ -1823,6 +1827,45 @@ function greetText(){
     }
     window.addEventListener('scroll', sync, {passive: true});
     sync();
+  })();
+</script>
+<script>
+  /* 窄屏：点栏目或「留言建议」后把内容区带到眼前，避免看起来像没反应 */
+  (function () {
+    var list = document.getElementById('navList');
+    var board = document.getElementById('topBoard');
+    var panel = document.querySelector('.panel');
+    if (!panel) { return; }
+
+    function narrow() {
+      return window.matchMedia('(max-width:900px)').matches;
+    }
+
+    function reveal() {
+      if (!narrow()) { return; }
+      setTimeout(function () {
+        var top = panel.getBoundingClientRect().top + window.pageYOffset - 72;
+        var start = window.pageYOffset;
+        if (window.scrollTo) {
+          window.scrollTo({top: top, behavior: 'smooth'});
+        } else {
+          window.scrollTo(0, top);
+        }
+        // 个别浏览器不支持平滑滚动时兜底，直接跳到内容区
+        setTimeout(function () {
+          if (Math.abs(window.pageYOffset - start) < 4 && Math.abs(top - start) > 8) {
+            window.scrollTo(0, top);
+          }
+        }, 420);
+      }, 120);
+    }
+
+    if (list) {
+      list.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('li')) { reveal(); }
+      });
+    }
+    if (board) { board.addEventListener('click', reveal); }
   })();
 </script>
 </body>
