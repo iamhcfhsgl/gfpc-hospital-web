@@ -19,7 +19,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author anxy
  */
 @SpringBootApplication
-@MapperScan({"com.example.demo.classlist.mapper", "com.example.demo.admin.mapper", "com.example.demo.message.mapper", "com.example.demo.content.mapper"})
+@MapperScan({"com.example.demo.classlist.mapper", "com.example.demo.admin.mapper", "com.example.demo.message.mapper", "com.example.demo.content.mapper", "com.example.demo.site.mapper"})
 public class DemoApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(DemoApplication.class, args);

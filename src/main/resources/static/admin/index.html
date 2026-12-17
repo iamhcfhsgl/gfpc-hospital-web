@@ -781,6 +781,272 @@
         }
 
         /* ===== 留言对话（回复）弹窗 ===== */
+        /* ===== 留言管理：左列表 + 右详情 ===== */
+        .msg-wrap {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .msg-left {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .msg-detail {
+            flex: 0 0 380px;
+            position: sticky;
+            top: 14px;
+            background: #fff;
+            border: 1px solid #e9f1f7;
+            border-radius: 12px;
+            padding: 14px 16px 16px;
+            max-height: calc(100vh - 150px);
+            overflow: auto;
+        }
+
+        .md-empty {
+            font-size: 12.8px;
+            color: #93a9b6;
+            line-height: 1.9;
+            padding: 30px 6px;
+            text-align: center;
+        }
+
+        .md-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            color: #93a9b6;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eef4f8;
+            margin-bottom: 10px;
+        }
+
+        .md-head b {
+            font-size: 13px;
+            color: #0d4bad;
+        }
+
+        .md-head em {
+            margin-left: auto;
+            font-style: normal;
+            font-size: 12px;
+        }
+
+        .md-origin {
+            background: #f5f9fd;
+            border: 1px solid #e6eef2;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .md-nick {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #0d4bad;
+            margin-bottom: 5px;
+        }
+
+        .md-text {
+            font-size: 13px;
+            color: #425e6d;
+            line-height: 1.8;
+            word-break: break-word;
+        }
+
+        .md-sub {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #5d7f99;
+            margin: 14px 0 8px;
+        }
+
+        .md-replies {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .md-reply {
+            background: #fbfdff;
+            border: 1px solid #eef4f8;
+            border-radius: 9px;
+            padding: 8px 11px;
+        }
+
+        .md-reply.admin {
+            background: #f2f8ff;
+            border-color: #d6e8fd;
+        }
+
+        .md-reply .md-nick {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 3px;
+        }
+
+        .md-reply .md-nick span {
+            margin-left: auto;
+            font-weight: 400;
+            font-size: 11.5px;
+            color: #9db2bf;
+        }
+
+        .md-reply .md-del {
+            font-weight: 400;
+            font-size: 11.5px;
+            color: #e06c6c;
+            cursor: pointer;
+        }
+
+        .md-reply .md-del:hover {
+            text-decoration: underline;
+        }
+
+        .md-reply .md-text {
+            font-size: 12.6px;
+        }
+
+        #mdText {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 84px;
+            border: 1px solid #dfeaf1;
+            border-radius: 9px;
+            padding: 8px 11px;
+            font-size: 12.8px;
+            font-family: inherit;
+            line-height: 1.7;
+            outline: none;
+            resize: vertical;
+            margin-top: 10px;
+        }
+
+        #mdText:focus {
+            border-color: #8fc0f4;
+            box-shadow: 0 0 0 3px rgba(29, 111, 224, .1);
+        }
+
+        .md-foot {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .md-foot .layui-btn {
+            margin: 0;
+        }
+
+        .md-foot span {
+            font-size: 12px;
+            color: #93a9b6;
+        }
+
+        @media (max-width: 1200px) {
+            .msg-wrap {
+                display: block;
+            }
+
+            .msg-detail {
+                display: none;
+            }
+        }
+
+        /* ===== 导航排序（拖动） ===== */
+        .sort-list {
+            list-style: none;
+            margin: 6px 0 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 560px;
+        }
+
+        .sort-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #e6eef2;
+            border-radius: 10px;
+            padding: 10px 14px;
+            background: #fbfdff;
+            font-size: 13px;
+            color: #132b3a;
+        }
+
+        .sort-item.dragging {
+            opacity: .5;
+            background: #eef5fe;
+        }
+
+        .sort-item .sort-key {
+            font-size: 11.5px;
+            color: #a5b9c6;
+            margin-left: auto;
+        }
+
+        .sort-item .sort-tag {
+            font-size: 11.5px;
+            color: #0d4bad;
+            background: #eaf2fe;
+            border-radius: 6px;
+            padding: 1px 7px;
+        }
+
+        .sort-handle {
+            cursor: grab;
+            color: #9ab0bd;
+            font-size: 15px;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .sort-handle:active {
+            cursor: grabbing;
+        }
+
+        .sort-empty {
+            font-size: 12.8px;
+            color: #93a9b6;
+        }
+
+        /* ===== 固定页面 ===== */
+        .fp-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0 14px;
+        }
+
+        .fp-tab {
+            border: 1px solid #dfeaf1;
+            background: #fbfdff;
+            color: #5d7f99;
+            border-radius: 8px;
+            padding: 7px 18px;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: .18s;
+        }
+
+        .fp-tab.active {
+            background: #1d6fe0;
+            border-color: #1d6fe0;
+            color: #fff;
+        }
+
+        .muted-note {
+            font-size: 12.3px;
+            color: #93a9b6;
+            font-weight: 400;
+            line-height: 1.7;
+        }
+
         .mr-origin {
             background: #f5f9fd;
             border: 1px solid #e6eef2;
@@ -1250,11 +1516,13 @@
             <li class="layui-nav-item">
                 <a href="javascript:;">内容管理</a>
                 <dl class="layui-nav-child">
-                    <dd><a href="javascript:;" data-page="classList">栏目管理</a></dd>
+                    <dd><a href="javascript:;" data-page="fixedPage">医院介绍 / 联系我们</a></dd>
+                    <dd><a href="javascript:;" data-page="dept">科室导航</a></dd>
+                    <dd><a href="javascript:;" data-page="classList">自定义栏目</a></dd>
+                    <dd><a href="javascript:;" data-page="navOrder">导航排序</a></dd>
                     <dd><a href="javascript:;" data-page="health">健康资讯</a></dd>
                     <dd><a href="javascript:;" data-page="notice">公告管理</a></dd>
                     <dd><a href="javascript:;" data-page="message">留言管理</a></dd>
-                    <dd><a href="javascript:;" data-page="reply">回复管理</a></dd>
                 </dl>
             </li>
             <li class="layui-nav-item">
@@ -1329,17 +1597,80 @@
         </div>
 
         <div class="card">
-            <div class="card-head"><b>栏目一览</b><a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-xs" data-page="classList">进入管理</a></div>
+            <div class="card-head"><b>自定义栏目一览</b><a href="javascript:;" class="layui-btn layui-btn-primary layui-btn-xs" data-page="classList">进入管理</a></div>
             <ul class="dash-list" id="dashList">
                 <li class="empty">加载中…</li>
             </ul>
         </div>
     </div>
 
+    <div class="page" id="page-fixedPage">
+        <div class="card">
+            <div class="card-head"><b>固定页面</b><span class="muted-note">医院介绍、联系我们两个栏目的入口写死在代码里，这里只能改正文，不能新增或删除。</span></div>
+            <div class="fp-tabs" id="fpTabs">
+                <button type="button" class="fp-tab active" data-code="intro">医院介绍</button>
+                <button type="button" class="fp-tab" data-code="contact">联系我们</button>
+            </div>
+            <div class="layui-form" style="padding-top:6px;">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">标题</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="fpTitle" class="layui-input" maxlength="100">
+                    </div>
+                </div>
+                <div class="layui-form-item layui-form-text">
+                    <label class="layui-form-label">正文</label>
+                    <div class="layui-input-block">
+                        <textarea id="fpContent" class="layui-textarea" style="min-height:320px;" placeholder="一行一段，空行会被忽略"></textarea>
+                        <div class="muted-note" style="margin-top:8px;"><span id="fpCount">0</span> 字 · 后台修改后前台刷新即可看到</div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button type="button" class="layui-btn" id="btnSaveFp">保存</button>
+                        <button type="button" class="layui-btn layui-btn-primary" id="btnReloadFp">重新读取</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page" id="page-dept">
+        <div class="toolbar">
+            <div class="layui-btn-container" style="margin:0;">
+                <button class="layui-btn layui-btn-sm" id="btnAddDept"><i class="layui-icon layui-icon-add-1"></i> 新增科室</button>
+                <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadDept"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
+            </div>
+            <div class="muted-note" style="flex:1 1 auto;">科室导航是固定栏目，栏目入口不可删除；这里维护科室条目，用「上移 / 下移」调整前台展示顺序。</div>
+            <div class="batch-ops" id="opsDept">
+                <span>已选 <b id="cntDept">0</b> 项</span>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="btnAllDept">全选</button>
+                <button type="button" class="layui-btn layui-btn-xs layui-btn-danger layui-btn-disabled" id="btnDelDept">删除选中</button>
+            </div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+            <div class="table-only">
+                <table id="deptTable" lay-filter="deptTable"></table>
+            </div>
+            <div class="m-list" id="deptListM"></div>
+        </div>
+    </div>
+
+    <div class="page" id="page-navOrder">
+        <div class="card">
+            <div class="card-head"><b>前台导航顺序</b><span class="muted-note">拖动右侧「≡」调整前台左侧服务导航的顺序，保存后前台刷新生效。</span></div>
+            <ul class="sort-list" id="sortList"><li class="sort-empty">加载中…</li></ul>
+            <div style="margin-top:14px;">
+                <button type="button" class="layui-btn" id="btnSaveOrder">保存顺序</button>
+                <button type="button" class="layui-btn layui-btn-primary" id="btnResetOrder">恢复默认</button>
+            </div>
+        </div>
+    </div>
+
     <div class="page" id="page-classList">
         <div class="toolbar">
             <div class="layui-btn-container" style="margin:0;">
-                <button class="layui-btn layui-btn-sm" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i> 新增栏目</button>
+                <button class="layui-btn layui-btn-sm" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i> 新增自定义栏目</button>
                 <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReload"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
             </div>
             <div class="search-box">
@@ -1423,35 +1754,18 @@
                 <button type="button" class="layui-btn layui-btn-xs layui-btn-danger layui-btn-disabled" id="btnDelMsg">删除选中</button>
             </div>
         </div>
-        <div class="card" style="padding:10px 14px;">
-            <div class="table-only">
-                <table id="msgTable" lay-filter="msgTable"></table>
+        <div class="msg-wrap">
+            <div class="msg-left">
+                <div class="card" style="padding:10px 14px;">
+                    <div class="table-only">
+                        <table id="msgTable" lay-filter="msgTable"></table>
+                    </div>
+                    <div class="m-list" id="msgListM"></div>
+                </div>
             </div>
-            <div class="m-list" id="msgListM"></div>
-        </div>
-    </div>
-
-    <div class="page" id="page-reply">
-        <div class="toolbar">
-            <div class="layui-btn-container" style="margin:0;">
-                <button class="layui-btn layui-btn-sm" id="btnAddReply"><i class="layui-icon layui-icon-add-1"></i> 新增回复</button>
-                <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadReply"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
+            <div class="msg-detail" id="msgDetail">
+                <div class="md-empty">点击左侧任意一条留言，在这里查看原文、游客回复，并以「管理员」身份直接回复。</div>
             </div>
-            <div class="search-box">
-                <input type="text" id="kwReply" class="layui-input" placeholder="搜索回复人 / 回复内容">
-                <button class="layui-btn layui-btn-sm layui-btn-normal" id="btnSearchReply"><i class="layui-icon layui-icon-search"></i></button>
-            </div>
-            <div class="batch-ops" id="opsReply">
-                <span>已选 <b id="cntReply">0</b> 项</span>
-                <button type="button" class="layui-btn layui-btn-xs layui-btn-primary" id="btnAllReply">全选</button>
-                <button type="button" class="layui-btn layui-btn-xs layui-btn-danger layui-btn-disabled" id="btnDelReply">删除选中</button>
-            </div>
-        </div>
-        <div class="card" style="padding:10px 14px;">
-            <div class="table-only">
-                <table id="replyTable" lay-filter="replyTable"></table>
-            </div>
-            <div class="m-list" id="replyListM"></div>
         </div>
     </div>
 
@@ -1564,8 +1878,8 @@
             <ul class="info-list">
                 <li><b>项目</b><span>广药职附属医院官网 demo（Spring Boot + MyBatis-Plus）</span></li>
                 <li><b>访问地址</b><span id="aboutHost">--</span></li>
-                <li><b>数据接口</b><span>/classList/listAll · /classList/add · /classList/update · /classList/delete · /classList/deleteBatch · /message/listAll · /message/add · /message/update · /message/delete · /message/deleteBatch · /captcha · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/updateUser · /admin/resetPassword · /admin/deleteUser · /admin/deleteUsers · /admin/stats · /about/info · /about/changelog</span></li>
-                <li><b>数据表</b><span>hosi.class_list（id / class_name / memo）· hosi.message（id / nickname / content / create_time）· hosi.admin_user（id / username / password / role）</span></li>
+                <li><b>数据接口</b><span>/classList/listAll · /site/page · /site/pageList · /site/pageSave · /site/navOrder · /site/navSave · /department/list · /department/sort · /message/listAll · /message/board · /reply/list · /reply/adminAdd · /captcha · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/updateUser · /admin/resetPassword · /admin/deleteUser · /admin/deleteUsers · /admin/stats · /about/info · /about/changelog</span></li>
+                <li><b>数据表</b><span>hosi.class_list（自定义栏目）· hosi.site_page（固定页面正文）· hosi.department（科室导航）· hosi.site_config（导航顺序）· hosi.message（留言）· hosi.message_reply（回复）· hosi.admin_user（后台账号）</span></li>
                 <li><b>登录入口</b><span>/admin/login.html（默认 admin / 123456）</span></li>
                 <li><b>后台入口</b><span>/admin</span></li>
             </ul>
@@ -1681,30 +1995,38 @@
     </form>
 </script>
 
-<script type="text/html" id="barReplyTpl">
+<script type="text/html" id="barDeptTpl">
+    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="up" title="上移">↑</a>
+    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="down" title="下移">↓</a>
     <a class="layui-btn layui-btn-xs" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
     <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
 </script>
 
-<script type="text/html" id="dlgReplyTpl">
-    <form class="layui-form dlg-form" lay-filter="replyForm">
+<script type="text/html" id="dlgDeptTpl">
+    <form class="layui-form dlg-form" lay-filter="deptForm">
         <input type="hidden" name="id">
         <div class="layui-form-item">
-            <label class="layui-form-label">所属留言</label>
+            <label class="layui-form-label">科室名称</label>
             <div class="layui-input-block">
-                <input type="text" name="messageId" class="layui-input" readonly>
-            </div>
-        </div>
-        <div class="layui-form-item">
-            <label class="layui-form-label">回复人</label>
-            <div class="layui-input-block">
-                <input type="text" name="nickname" class="layui-input" maxlength="50" placeholder="管理员回复固定为「管理员」">
+                <input type="text" name="name" class="layui-input" maxlength="50" placeholder="如：内科">
             </div>
         </div>
         <div class="layui-form-item layui-form-text">
-            <label class="layui-form-label">回复内容</label>
+            <label class="layui-form-label">科室简介</label>
             <div class="layui-input-block">
-                <textarea name="content" class="layui-textarea" style="height:170px;" maxlength="1000" placeholder="回复内容"></textarea>
+                <textarea name="description" class="layui-textarea" style="height:110px;" maxlength="300" placeholder="一句话介绍该科室的诊疗范围"></textarea>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">细分标签</label>
+            <div class="layui-input-block">
+                <input type="text" name="tags" class="layui-input" maxlength="200" placeholder="用英文逗号分隔，如：心血管内科,呼吸内科">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">排序值</label>
+            <div class="layui-input-block">
+                <input type="text" name="sortOrder" class="layui-input" maxlength="6" placeholder="留空自动排到最后，数值越小越靠前">
             </div>
         </div>
         <div class="dlg-footer">
@@ -1884,7 +2206,9 @@
             syncSide(name);
             if (name === 'users') loadUsers();
             if (name === 'message') loadMessages();
-            if (name === 'reply') loadReplies();
+            if (name === 'fixedPage') loadFixedPage();
+            if (name === 'dept') loadDept();
+            if (name === 'navOrder') loadNavOrder();
             if (name === 'health') loadHealth();
             if (name === 'notice') loadNotice();
             if (name === 'about' && typeof updateLogCount === 'function') updateLogCount();
@@ -1994,9 +2318,9 @@
         var SELECT_CFG = {
             classTable: {url: '/classList/deleteBatch', label: '栏目', count: '#cntClass', del: '#btnDelClass', all: '#btnAllClass', data: function () { return rows; }, reload: function () { loadData(true); }},
             msgTable: {url: '/message/deleteBatch', label: '留言', count: '#cntMsg', del: '#btnDelMsg', all: '#btnAllMsg', data: function () { return msgRows; }, reload: function () { loadMessages(); }},
+            deptTable: {url: '/department/deleteBatch', label: '科室', count: '#cntDept', del: '#btnDelDept', all: '#btnAllDept', data: function () { return deptRows; }, reload: function () { loadDept(); }},
             healthTable: {url: '/health/deleteBatch', label: '资讯', count: '#cntHealth', del: '#btnDelHealth', all: '#btnAllHealth', data: function () { return healthRows; }, reload: function () { loadHealth(); }},
             noticeTable: {url: '/notice/deleteBatch', label: '公告', count: '#cntNotice', del: '#btnDelNotice', all: '#btnAllNotice', data: function () { return noticeRows; }, reload: function () { loadNotice(); }},
-            replyTable: {url: '/reply/deleteBatch', label: '回复', count: '#cntReply', del: '#btnDelReply', all: '#btnAllReply', data: function () { return replyRows; }, reload: function () { loadReplies(); }},
             userTable: {url: '/admin/deleteUsers', label: '账号', count: '#cntUser', del: '#btnDelUser', all: '#btnAllUser', data: function () { return userTableData(); }, reload: function () { loadUsers(); }}
         };
 
@@ -2783,6 +3107,18 @@
                     reloadTable('msgTable', 'msgTable', msgRows);
                     renderMsgListM();
                     $('#statMsgCount').text(msgRows.length);
+                    if (wideDetail()) {
+                        var keep = null;
+                        if (curMsg) {
+                            keep = msgRows.filter(function (r) {
+                                return String(r.id) === String(curMsg.id);
+                            })[0] || null;
+                        }
+                        curMsg = keep || msgRows[0] || null;
+                        renderDetail(curMsg);
+                    } else {
+                        renderDetail(null);
+                    }
                 })
                 .catch(function (err) {
                     layer.msg('留言加载失败：' + err.message, {icon: 2, time: 3000});
@@ -2792,7 +3128,7 @@
         function renderMsgListM() {
             var html = '';
             msgRows.forEach(function (r) {
-                html += '<div class="m-card">' +
+                html += '<div class="m-card" data-mid="' + esc(r.id) + '">' +
                     '<div class="m-title"><i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i>' +
                     esc(r.nickname) + '<span class="m-id" style="margin-left:auto;">' + esc(r.create_time) + '</span></div>' +
                     '<div class="m-body">' + esc(cut(r.content, 120)) + '</div>' +
@@ -2867,6 +3203,15 @@
             if (obj.event === 'del') delMsg(obj.data);
         });
 
+        $('#msgListM').on('click', '.m-card', function (e) {
+            if ($(e.target).closest('[data-gact]').length) return;
+            var id = String($(this).data('mid'));
+            var row = msgRows.filter(function (r) {
+                return String(r.id) === id;
+            })[0];
+            if (row) selectMsg(row);
+        });
+
         $('#msgListM').on('click', '[data-gact]', function () {
             var id = String($(this).data('gid'));
             var row = msgRows.filter(function (r) {
@@ -2893,193 +3238,115 @@
             if (e.key === 'Enter') $('#btnSearchMsg').click();
         });
 
-        /* ===== 回复管理 ===== */
-        var replyRows = [];
+        /* ===== 留言详情（回复合并进留言管理） ===== */
+        var curMsg = null;
 
-        table.render({
-            elem: '#replyTable',
-            data: [],
-            id: 'replyTable',
-            page: {limit: 10, limits: [10, 20, 50]},
-            even: true,
-            cols: [[
-                {type: 'checkbox', width: 54, align: 'center'},
-                {field: 'id', title: '编号', width: isPhone ? 64 : 80, align: 'center', sort: true},
-                {field: 'messageContent', title: '所属留言', minWidth: isPhone ? 160 : 240, templet: function (d) {
-                    return '<div class="memo-cell" title="' + esc(d.messageContent) + '">' + esc(cut(d.messageContent, 48)) + '</div>';
-                }},
-                {field: 'nickname', title: '回复人', width: 120, align: 'center', templet: function (d) {
-                    return Number(d.isAdmin) === 1
-                        ? '<span class="role-tag role-admin">管理员</span>'
-                        : '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.nickname);
-                }},
-                {field: 'content', title: '回复内容', minWidth: isPhone ? 160 : 260, templet: function (d) {
-                    return '<div class="memo-cell" title="' + esc(d.content) + '">' + esc(cut(d.content, 60)) + '</div>';
-                }},
-                {field: 'createTime', title: '回复时间', width: 150, align: 'center', sort: true},
-                {title: '操作', width: isPhone ? 130 : 180, align: 'center', toolbar: '#barReplyTpl', fixed: isPhone ? undefined : 'right'}
-            ]],
-            text: {none: '暂无回复，前台留言下的回复与后台管理员回复都会显示在这里'}
-        });
+        function wideDetail() {
+            return $(window).width() > 1200;
+        }
 
-        bindSelect('replyTable');
+        function replyListHtml(replies) {
+            if (!replies || !replies.length) {
+                return '<div class="md-empty" style="padding:12px 2px;text-align:left;">还没有回复，可在下方输入框直接回复</div>';
+            }
+            var html = '';
+            replies.forEach(function (r) {
+                var admin = Number(r.isAdmin) === 1;
+                html += '<div class="md-reply' + (admin ? ' admin' : '') + '">' +
+                    '<div class="md-nick">' + (admin ? '管理员' : esc(r.nickname)) +
+                    '<span>' + esc(r.createTime) + '</span>' +
+                    '<a class="md-del" data-rid="' + esc(r.id) + '">删除</a></div>' +
+                    '<div class="md-text">' + esc(r.content).replace(/\r?\n/g, '<br>') + '</div></div>';
+            });
+            return html;
+        }
 
-        function loadReplies() {
-            fetch('/reply/adminList', {cache: 'no-store'})
-                .then(function (res) {
-                    return res.json();
+        function loadDetailReplies(mid) {
+            var box = $('#mdReplies');
+            if (!box.length) return;
+            fetch('/reply/list?messageId=' + encodeURIComponent(mid), {cache: 'no-store'})
+                .then(function (res) { return res.json(); })
+                .then(function (replies) {
+                    box.html(replyListHtml(Array.isArray(replies) ? replies : []));
                 })
-                .then(function (body) {
-                    if (!body || body.success !== true) {
-                        layer.msg((body && body.msg) || '回复加载失败', {icon: 2, time: 3000});
-                        return;
-                    }
-                    replyRows = Array.isArray(body.data) ? body.data : [];
-                    reloadTable('replyTable', 'replyTable', replyRows);
-                    renderReplyM();
-                })
-                .catch(function (err) {
-                    layer.msg('回复加载失败：' + err.message, {icon: 2, time: 3000});
+                .catch(function () {
+                    box.html('<div class="md-empty" style="padding:10px 2px;text-align:left;">回复加载失败</div>');
                 });
         }
 
-        function renderReplyM() {
-            var html = '';
-            replyRows.forEach(function (r) {
-                var who = Number(r.isAdmin) === 1
-                    ? '<span class="role-tag role-admin">管理员</span>'
-                    : esc(r.nickname);
-                html += '<div class="m-card">' +
-                    '<div class="m-title">' + who + '<span class="m-id" style="margin-left:auto;">' + esc(r.createTime) + '</span></div>' +
-                    '<div class="m-body">' + esc(cut(r.content, 120)) + '</div>' +
-                    '<div class="m-body" style="color:#93a9b6;font-size:12px;">所属留言：' + esc(cut(r.messageContent, 40)) + '</div>' +
-                    '<div class="m-actions">' +
-                    '<a class="layui-btn layui-btn-xs" data-ract="edit" data-rid="' + esc(r.id) + '">编辑</a>' +
-                    '<a class="layui-btn layui-btn-xs layui-btn-danger" data-ract="del" data-rid="' + esc(r.id) + '">删除</a>' +
-                    '<span class="m-id" style="margin-left:auto;">ID ' + esc(r.id) + '</span>' +
-                    '</div></div>';
-            });
-            $('#replyListM').html(html || '<div class="m-empty">暂无回复</div>');
+        function renderDetail(msg) {
+            var box = $('#msgDetail');
+            if (!msg) {
+                box.html('<div class="md-empty">点击左侧任意一条留言，在这里查看原文、游客回复，并以「管理员」身份直接回复。</div>');
+                return;
+            }
+            box.html('<div class="md-head"><b>留言 #' + esc(msg.id) + '</b><em>' + esc(msg.create_time) + '</em></div>' +
+                '<div class="md-origin"><div class="md-nick">' + esc(msg.nickname) + '</div>' +
+                '<div class="md-text">' + esc(msg.content).replace(/\r?\n/g, '<br>') + '</div></div>' +
+                '<div class="md-sub">回复</div>' +
+                '<div class="md-replies" id="mdReplies">加载中…</div>' +
+                '<textarea id="mdText" maxlength="1000" placeholder="以「管理员」身份回复，违规词会被拦截"></textarea>' +
+                '<div class="md-foot"><button type="button" class="layui-btn layui-btn-sm" id="mdSend">发布回复</button>' +
+                '<span>回复人固定显示为「管理员」，游客无法使用该昵称</span></div>');
+            loadDetailReplies(msg.id);
         }
 
-        function findReply(id) {
-            return replyRows.filter(function (r) {
-                return String(r.id) === String(id);
-            })[0];
+        function selectMsg(row) {
+            curMsg = row;
+            if (wideDetail()) {
+                renderDetail(row);
+            } else {
+                openMsgReply(row);
+            }
         }
 
-        function openReplyForm(row) {
-            var isEdit = !!row;
-            layer.open({
-                type: 1,
-                title: isEdit ? '编辑回复 #' + row.id : '新增回复',
-                area: dlgArea('640px', '540px'),
-                shadeClose: false,
-                content: $('#dlgReplyTpl').html(),
-                success: function (layero, index) {
-                    var idInput = layero.find('input[name=id]');
-                    var msgInput = layero.find('input[name=messageId]');
-                    var nickInput = layero.find('input[name=nickname]');
-                    var text = layero.find('textarea[name=content]');
-                    if (isEdit) {
-                        idInput.val(row.id);
-                        msgInput.val(row.messageId).attr('readonly', true);
-                        nickInput.val(row.nickname);
-                        text.val(row.content);
-                        if (Number(row.isAdmin) === 1) {
-                            nickInput.val('管理员').attr('readonly', true);
-                        }
-                    } else {
-                        idInput.val('');
-                        msgInput.val('').removeAttr('readonly');
-                        nickInput.val('管理员').attr('readonly', true);
-                        text.val('');
-                    }
-                    form.render(null, 'replyForm');
-                    layero.find('.btn-cancel').on('click', function () {
-                        layer.close(index);
-                    });
-                    layero.find('.btn-save').on('click', function () {
-                        var content = $.trim(text.val());
-                        var messageId = $.trim(msgInput.val());
-                        if (!content) {
-                            layer.msg('回复内容不能为空', {icon: 0});
-                            return;
-                        }
-                        var btn = $(this).prop('disabled', true).text('保存中…');
-                        var req = isEdit
-                            ? post('/reply/update', {id: row.id, nickname: nickInput.val(), content: content})
-                            : post('/reply/adminAdd', {messageId: messageId, content: content});
-                        req.then(function (body) {
-                            if (body.success === false) {
-                                btn.prop('disabled', false).text('保存');
-                                layer.msg(body.msg || '保存失败', {icon: 2});
-                                return;
-                            }
-                            layer.close(index);
-                            layer.msg(body.msg || '保存成功', {icon: 1});
-                            loadReplies();
-                            loadMessages();
-                        }).catch(function (err) {
-                            btn.prop('disabled', false).text('保存');
-                            layer.msg('保存失败：' + err.message, {icon: 2});
-                        });
-                    });
-                }
-            });
-        }
+        table.on('row(msgTable)', function (obj) {
+            selectMsg(obj.data);
+        });
 
-        function delReply(row) {
-            layer.confirm('确定删除这条回复吗？删除后不可恢复。', {
-                title: '删除确认',
-                icon: 3,
-                btn: ['确定删除', '取消']
-            }, function (idx) {
-                layer.close(idx);
-                post('/reply/delete', {id: row.id}).then(function (body) {
-                    layer.msg(body.msg || '回复已删除', {icon: 1});
-                    loadReplies();
+        $('#msgDetail').on('click', '.md-del', function () {
+            var rid = $(this).data('rid');
+            layer.confirm('确定删除这条回复吗？删除后不可恢复。', {title: '删除确认', icon: 3, btn: ['确定删除', '取消']}, function (i2) {
+                layer.close(i2);
+                post('/reply/delete', {id: rid}).then(function (body) {
+                    layer.msg(body.msg || '已删除', {icon: 1});
+                    if (curMsg) loadDetailReplies(curMsg.id);
                     loadMessages();
                 }).catch(function (err) {
                     layer.msg('删除失败：' + err.message, {icon: 2});
                 });
             });
-        }
-
-        table.on('tool(replyTable)', function (obj) {
-            if (obj.event === 'edit') openReplyForm(obj.data);
-            if (obj.event === 'del') delReply(obj.data);
         });
 
-        $('#replyListM').on('click', '[data-ract]', function () {
-            var row = findReply($(this).data('rid'));
-            if (!row) return;
-            if ($(this).data('ract') === 'edit') openReplyForm(row);
-            if ($(this).data('ract') === 'del') delReply(row);
-        });
-
-        $('#btnAddReply').on('click', function () {
-            openReplyForm(null);
-        });
-
-        $('#btnReloadReply').on('click', loadReplies);
-
-        $('#btnSearchReply').on('click', function () {
-            var kw = $.trim($('#kwReply').val()).toLowerCase();
-            var data = kw ? replyRows.filter(function (r) {
-                return String(r.nickname || '').toLowerCase().indexOf(kw) > -1 ||
-                    String(r.content || '').toLowerCase().indexOf(kw) > -1 ||
-                    String(r.messageContent || '').toLowerCase().indexOf(kw) > -1;
-            }) : replyRows;
-            reloadTable('replyTable', 'replyTable', data);
-        });
-
-        $('#kwReply').on('keydown', function (e) {
-            if (e.key === 'Enter') $('#btnSearchReply').click();
+        $('#msgDetail').on('click', '#mdSend', function () {
+            if (!curMsg) return;
+            var text = $('#mdText');
+            var content = $.trim(text.val());
+            if (!content) {
+                layer.msg('请先填写回复内容', {icon: 0});
+                return;
+            }
+            var btn = $(this).prop('disabled', true).text('发布中…');
+            post('/reply/adminAdd', {messageId: curMsg.id, content: content})
+                .then(function (body) {
+                    btn.prop('disabled', false).text('发布回复');
+                    if (body.success === false) {
+                        layer.msg(body.msg || '发布失败', {icon: 2});
+                        return;
+                    }
+                    text.val('');
+                    layer.msg(body.msg || '回复已发布', {icon: 1});
+                    loadDetailReplies(curMsg.id);
+                    loadMessages();
+                })
+                .catch(function (err) {
+                    btn.prop('disabled', false).text('发布回复');
+                    layer.msg('发布失败：' + err.message, {icon: 2});
+                });
         });
 
         /**
-         * 留言列表里的「回复」：展示该条留言的对话，并以管理员身份追加回复
+         * 窄屏用弹窗看留言对话（桌面端走右侧详情面板）
          */
         function openMsgReply(row) {
             layer.open({
@@ -3127,7 +3394,6 @@
                             post('/reply/delete', {id: rid}).then(function (body) {
                                 layer.msg(body.msg || '已删除', {icon: 1});
                                 loadOne();
-                                loadReplies();
                                 loadMessages();
                             }).catch(function (err) {
                                 layer.msg('删除失败：' + err.message, {icon: 2});
@@ -3156,7 +3422,6 @@
                                 text.val('');
                                 layer.msg(body.msg || '回复已发布', {icon: 1});
                                 loadOne();
-                                loadReplies();
                                 loadMessages();
                             })
                             .catch(function (err) {
@@ -3167,6 +3432,416 @@
                 }
             });
         }
+
+        /* ===== 固定页面：医院介绍 / 联系我们 ===== */
+        var fpPages = {};
+        var fpCode = 'intro';
+
+        function fillFp() {
+            var page = fpPages[fpCode] || {};
+            $('#fpTitle').val(page.title || '');
+            $('#fpContent').val(page.content || '');
+            $('#fpCount').text(String(page.content || '').length);
+            $('#fpTabs .fp-tab').removeClass('active');
+            $('#fpTabs .fp-tab[data-code="' + fpCode + '"]').addClass('active');
+        }
+
+        function loadFixedPage() {
+            fetch('/site/pageList', {cache: 'no-store'})
+                .then(function (res) { return res.json(); })
+                .then(function (body) {
+                    if (!body || body.success !== true) {
+                        layer.msg((body && body.msg) || '固定页面加载失败', {icon: 2, time: 3000});
+                        return;
+                    }
+                    fpPages = {};
+                    (body.data || []).forEach(function (p) {
+                        fpPages[p.code] = p;
+                    });
+                    if (!fpPages[fpCode]) {
+                        fpCode = Object.keys(fpPages)[0] || 'intro';
+                    }
+                    fillFp();
+                })
+                .catch(function (err) {
+                    layer.msg('固定页面加载失败：' + err.message, {icon: 2, time: 3000});
+                });
+        }
+
+        $('#fpTabs').on('click', '.fp-tab', function () {
+            fpCode = String($(this).data('code'));
+            fillFp();
+        });
+
+        $('#fpContent').on('input', function () {
+            $('#fpCount').text(String($(this).val() || '').length);
+        });
+
+        $('#btnReloadFp').on('click', loadFixedPage);
+
+        $('#btnSaveFp').on('click', function () {
+            var title = $.trim($('#fpTitle').val());
+            var content = $('#fpContent').val();
+            if (!title) {
+                layer.msg('标题不能为空', {icon: 0});
+                return;
+            }
+            var btn = $(this).prop('disabled', true).text('保存中…');
+            post('/site/pageSave', {code: fpCode, title: title, content: content})
+                .then(function (body) {
+                    btn.prop('disabled', false).text('保存');
+                    layer.msg(body.msg || (body.success ? '已保存' : '保存失败'), {icon: body.success ? 1 : 2});
+                    if (body.success) loadFixedPage();
+                })
+                .catch(function (err) {
+                    btn.prop('disabled', false).text('保存');
+                    layer.msg('保存失败：' + err.message, {icon: 2});
+                });
+        });
+
+        /* ===== 科室导航 ===== */
+        var deptRows = [];
+
+        table.render({
+            elem: '#deptTable',
+            data: [],
+            id: 'deptTable',
+            page: {limit: 10, limits: [10, 20, 50]},
+            even: true,
+            cols: [[
+                {type: 'checkbox', width: 54, align: 'center'},
+                {field: 'name', title: '科室名称', width: isPhone ? 110 : 150},
+                {field: 'description', title: '科室简介', minWidth: isPhone ? 170 : 260, templet: function (d) {
+                    return '<div class="memo-cell" title="' + esc(d.description) + '">' + esc(cut(d.description, 60)) + '</div>';
+                }},
+                {field: 'tags', title: '细分标签', width: isPhone ? 150 : 250, templet: function (d) {
+                    var tags = Array.isArray(d.tagList) ? d.tagList : [];
+                    return tags.map(function (t) {
+                        return '<span class="role-tag role-staff">' + esc(t) + '</span>';
+                    }).join(' ');
+                }},
+                {field: 'sortOrder', title: '排序', width: 80, align: 'center', sort: true},
+                {title: '操作', width: isPhone ? 210 : 268, align: 'center', toolbar: '#barDeptTpl', fixed: isPhone ? undefined : 'right'}
+            ]],
+            text: {none: '暂无科室，点击「新增科室」添加'}
+        });
+
+        bindSelect('deptTable');
+
+        function loadDept() {
+            fetch('/department/list', {cache: 'no-store'})
+                .then(function (res) { return res.json(); })
+                .then(function (rows2) {
+                    deptRows = Array.isArray(rows2) ? rows2 : [];
+                    reloadTable('deptTable', 'deptTable', deptRows);
+                    renderDeptListM();
+                })
+                .catch(function (err) {
+                    layer.msg('科室加载失败：' + err.message, {icon: 2, time: 3000});
+                });
+        }
+
+        function renderDeptListM() {
+            var html = '';
+            deptRows.forEach(function (r) {
+                var tags = (Array.isArray(r.tagList) ? r.tagList : []).map(function (t) {
+                    return '<span class="role-tag role-staff">' + esc(t) + '</span>';
+                }).join(' ');
+                html += '<div class="m-card">' +
+                    '<div class="m-title">' + esc(r.name) + '<span class="m-id" style="margin-left:auto;">排序 ' + esc(r.sortOrder) + '</span></div>' +
+                    '<div class="m-body">' + esc(cut(r.description, 100)) + '</div>' +
+                    '<div class="m-body">' + (tags || '<span style="color:#b6c6d1;">未设置标签</span>') + '</div>' +
+                    '<div class="m-actions">' +
+                    '<a class="layui-btn layui-btn-xs layui-btn-primary" data-dact="up" data-did="' + esc(r.id) + '">上移</a>' +
+                    '<a class="layui-btn layui-btn-xs layui-btn-primary" data-dact="down" data-did="' + esc(r.id) + '">下移</a>' +
+                    '<a class="layui-btn layui-btn-xs" data-dact="edit" data-did="' + esc(r.id) + '">编辑</a>' +
+                    '<a class="layui-btn layui-btn-xs layui-btn-danger" data-dact="del" data-did="' + esc(r.id) + '">删除</a>' +
+                    '</div></div>';
+            });
+            $('#deptListM').html(html || '<div class="m-empty">暂无科室</div>');
+        }
+
+        function openDeptForm(row) {
+            var isEdit = !!row;
+            layer.open({
+                type: 1,
+                title: isEdit ? '编辑科室 #' + row.id : '新增科室',
+                area: dlgArea('620px', '540px'),
+                shadeClose: false,
+                content: $('#dlgDeptTpl').html(),
+                success: function (layero, index) {
+                    layero.find('input[name=id]').val(isEdit ? row.id : '');
+                    layero.find('input[name=name]').val(isEdit ? row.name : '');
+                    layero.find('textarea[name=description]').val(isEdit ? row.description : '');
+                    layero.find('input[name=tags]').val(isEdit ? row.tags : '');
+                    layero.find('input[name=sortOrder]').val(isEdit ? row.sortOrder : '');
+                    form.render(null, 'deptForm');
+                    layero.find('.btn-cancel').on('click', function () {
+                        layer.close(index);
+                    });
+                    layero.find('.btn-save').on('click', function () {
+                        var name = $.trim(layero.find('input[name=name]').val());
+                        if (!name) {
+                            layer.msg('科室名称不能为空', {icon: 0});
+                            return;
+                        }
+                        var sortRaw = $.trim(layero.find('input[name=sortOrder]').val());
+                        var payload = {
+                            id: isEdit ? row.id : null,
+                            name: name,
+                            description: $.trim(layero.find('textarea[name=description]').val()),
+                            tags: $.trim(layero.find('input[name=tags]').val()),
+                            sortOrder: sortRaw === '' ? null : Number(sortRaw)
+                        };
+                        if (payload.sortOrder !== null && isNaN(payload.sortOrder)) {
+                            layer.msg('排序值请填数字', {icon: 0});
+                            return;
+                        }
+                        var btn = $(this).prop('disabled', true).text('保存中…');
+                        post(isEdit ? '/department/update' : '/department/add', payload)
+                            .then(function (body) {
+                                if (body.success === false) {
+                                    btn.prop('disabled', false).text('保存');
+                                    layer.msg(body.msg || '保存失败', {icon: 2});
+                                    return;
+                                }
+                                layer.close(index);
+                                layer.msg(body.msg || '已保存', {icon: 1});
+                                loadDept();
+                            })
+                            .catch(function (err) {
+                                btn.prop('disabled', false).text('保存');
+                                layer.msg('保存失败：' + err.message, {icon: 2});
+                            });
+                    });
+                }
+            });
+        }
+
+        function delDept(row) {
+            layer.confirm('确定删除科室「' + esc(row.name) + '」吗？删除后前台科室导航不再显示。', {
+                title: '删除确认',
+                icon: 3,
+                btn: ['确定删除', '取消']
+            }, function (idx) {
+                layer.close(idx);
+                post('/department/delete', {id: row.id}).then(function (body) {
+                    layer.msg(body.msg || '已删除', {icon: 1});
+                    loadDept();
+                }).catch(function (err) {
+                    layer.msg('删除失败：' + err.message, {icon: 2});
+                });
+            });
+        }
+
+        function moveDept(row, step) {
+            var idx = -1;
+            for (var i = 0; i < deptRows.length; i++) {
+                if (String(deptRows[i].id) === String(row.id)) { idx = i; }
+            }
+            if (idx < 0) return;
+            var to = idx + step;
+            if (to < 0 || to >= deptRows.length) {
+                layer.msg(step < 0 ? '已经在最前面了' : '已经在最后面了', {icon: 0});
+                return;
+            }
+            var ids = deptRows.map(function (d) { return d.id; });
+            var tmp = ids[idx];
+            ids[idx] = ids[to];
+            ids[to] = tmp;
+            post('/department/sort', {ids: ids}).then(function (body) {
+                if (body.success === false) {
+                    layer.msg(body.msg || '保存失败', {icon: 2});
+                    return;
+                }
+                loadDept();
+            }).catch(function (err) {
+                layer.msg('保存失败：' + err.message, {icon: 2});
+            });
+        }
+
+        table.on('tool(deptTable)', function (obj) {
+            if (obj.event === 'edit') openDeptForm(obj.data);
+            if (obj.event === 'del') delDept(obj.data);
+            if (obj.event === 'up') moveDept(obj.data, -1);
+            if (obj.event === 'down') moveDept(obj.data, 1);
+        });
+
+        $('#deptListM').on('click', '[data-dact]', function () {
+            var id = String($(this).data('did'));
+            var row = deptRows.filter(function (r) {
+                return String(r.id) === id;
+            })[0];
+            if (!row) return;
+            var act = $(this).data('dact');
+            if (act === 'edit') openDeptForm(row);
+            if (act === 'del') delDept(row);
+            if (act === 'up') moveDept(row, -1);
+            if (act === 'down') moveDept(row, 1);
+        });
+
+        $('#btnAddDept').on('click', function () {
+            openDeptForm(null);
+        });
+
+        $('#btnReloadDept').on('click', loadDept);
+
+        /* ===== 前台导航排序（拖动） ===== */
+        var NAV_FIXED = {
+            intro: '医院介绍',
+            dept: '科室导航',
+            contact: '联系我们',
+            health: '健康资讯',
+            notice: '公告',
+            board: '留言建议'
+        };
+        var NAV_DEFAULT = ['intro', 'dept', 'contact', 'health', 'notice', 'board'];
+        var navItems = [];
+        var dragKey = null;
+
+        function buildNavItems(order, classes) {
+            var labels = {};
+            var fixedKeys = [];
+            Object.keys(NAV_FIXED).forEach(function (k) {
+                labels[k] = NAV_FIXED[k];
+                fixedKeys.push(k);
+            });
+            classes.forEach(function (c) {
+                labels['class:' + c.id] = c.class_name;
+            });
+            var keys = [];
+            (Array.isArray(order) ? order : []).forEach(function (k) {
+                if (labels[k] && keys.indexOf(k) < 0) keys.push(k);
+            });
+            (NAV_DEFAULT).forEach(function (k) {
+                if (keys.indexOf(k) < 0) keys.push(k);
+            });
+            classes.forEach(function (c) {
+                var k = 'class:' + c.id;
+                if (keys.indexOf(k) < 0) keys.push(k);
+            });
+            return keys.map(function (k) {
+                return {key: k, label: labels[k], custom: k.indexOf('class:') === 0};
+            });
+        }
+
+        function renderNavItems() {
+            var html = '';
+            navItems.forEach(function (it) {
+                html += '<li class="sort-item" draggable="true" data-key="' + esc(it.key) + '">' +
+                    '<span class="sort-handle" title="拖动排序">≡</span>' +
+                    '<span>' + esc(it.label) + '</span>' +
+                    (it.custom ? '<span class="sort-tag">自定义栏目</span>' : '<span class="sort-tag">固定栏目</span>') +
+                    '<span class="sort-key">' + esc(it.key) + '</span></li>';
+            });
+            $('#sortList').html(html || '<li class="sort-empty">暂无可排序的导航项</li>');
+        }
+
+        function loadNavOrder() {
+            $('#sortList').html('<li class="sort-empty">加载中…</li>');
+            Promise.all([
+                fetch('/site/navOrder', {cache: 'no-store'}).then(function (res) { return res.json(); }),
+                fetch('/classList/listAll', {cache: 'no-store'}).then(function (res) { return res.json(); })
+            ]).then(function (res) {
+                var order = Array.isArray(res[0]) ? res[0] : [];
+                var classes = Array.isArray(res[1]) ? res[1] : [];
+                navItems = buildNavItems(order.length ? order : NAV_DEFAULT, classes);
+                renderNavItems();
+            }).catch(function (err) {
+                $('#sortList').html('<li class="sort-empty">导航顺序加载失败：' + esc(err.message) + '</li>');
+            });
+        }
+
+        $('#sortList').on('dragstart', '.sort-item', function (e) {
+            dragKey = String($(this).data('key'));
+            $(this).addClass('dragging');
+            if (e.originalEvent && e.originalEvent.dataTransfer) {
+                e.originalEvent.dataTransfer.effectAllowed = 'move';
+                try {
+                    e.originalEvent.dataTransfer.setData('text/plain', dragKey);
+                } catch (err) {
+                }
+            }
+        });
+
+        $('#sortList').on('dragend', '.sort-item', function () {
+            dragKey = null;
+            $('#sortList .sort-item').removeClass('dragging');
+        });
+
+        $('#sortList').on('dragover', '.sort-item', function (e) {
+            e.preventDefault();
+            var self = this;
+            var dragging = $('#sortList .sort-item.dragging')[0];
+            if (!dragging || dragging === self) return;
+            var rect = self.getBoundingClientRect();
+            var after = (e.originalEvent.clientY - rect.top) > rect.height / 2;
+            if (after) {
+                $(self).after(dragging);
+            } else {
+                $(self).before(dragging);
+            }
+        });
+
+        $('#sortList').on('drop', function (e) {
+            e.preventDefault();
+        });
+
+        function collectNavOrder() {
+            var keys = [];
+            $('#sortList .sort-item').each(function () {
+                keys.push(String($(this).data('key')));
+            });
+            return keys;
+        }
+
+        $('#btnSaveOrder').on('click', function () {
+            var keys = collectNavOrder();
+            if (!keys.length) {
+                layer.msg('没有可保存的顺序', {icon: 0});
+                return;
+            }
+            var btn = $(this).prop('disabled', true).text('保存中…');
+            post('/site/navSave', {order: keys})
+                .then(function (body) {
+                    btn.prop('disabled', false).text('保存顺序');
+                    layer.msg(body.msg || (body.success ? '已保存' : '保存失败'), {icon: body.success ? 1 : 2});
+                })
+                .catch(function (err) {
+                    btn.prop('disabled', false).text('保存顺序');
+                    layer.msg('保存失败：' + err.message, {icon: 2});
+                });
+        });
+
+        $('#btnResetOrder').on('click', function () {
+            layer.confirm('恢复为默认顺序（医院介绍 → 科室导航 → 联系我们 → 健康资讯 → 公告 → 留言建议）？', {
+                title: '恢复默认',
+                icon: 3,
+                btn: ['恢复', '取消']
+            }, function (idx) {
+                layer.close(idx);
+                var custom = navItems.filter(function (it) { return it.custom; }).map(function (it) { return it.key; });
+                $('#sortList .sort-item').each(function () {
+                    var key = String($(this).data('key'));
+                    if (key.indexOf('class:') !== 0) { $(this).remove(); }
+                });
+                // 固定项按默认顺序排在前，自定义栏目保持原相对顺序排在后面
+                var html = '';
+                NAV_DEFAULT.forEach(function (k) {
+                    html += '<li class="sort-item" draggable="true" data-key="' + k + '">' +
+                        '<span class="sort-handle">≡</span><span>' + esc(NAV_FIXED[k]) + '</span>' +
+                        '<span class="sort-tag">固定栏目</span><span class="sort-key">' + k + '</span></li>';
+                });
+                custom.forEach(function (k) {
+                    var item = navItems.filter(function (x) { return x.key === k; })[0];
+                    html += '<li class="sort-item" draggable="true" data-key="' + esc(k) + '">' +
+                        '<span class="sort-handle">≡</span><span>' + esc(item ? item.label : k) + '</span>' +
+                        '<span class="sort-tag">自定义栏目</span><span class="sort-key">' + esc(k) + '</span></li>';
+                });
+                $('#sortList').html(html);
+                layer.msg('已恢复默认顺序，记得点「保存顺序」', {icon: 1});
+            });
+        });
 
         function logout() {
             layer.confirm('确定要退出登录吗？', {

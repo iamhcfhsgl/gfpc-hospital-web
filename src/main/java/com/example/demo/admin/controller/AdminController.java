@@ -8,6 +8,7 @@ import com.example.demo.captcha.CaptchaUtil;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpSession;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -186,7 +187,13 @@ public class AdminController {
         user.setUsername(username);
         user.setPassword(password);
         user.setRole("ADMIN".equals(trim(body.get("role"))) ? "ADMIN" : "STAFF");
-        boolean ok = adminUserService.save(user);
+        boolean ok;
+        try {
+            ok = adminUserService.save(user);
+        } catch (DuplicateKeyException e) {
+            // 数据库唯一索引兜底：并发提交时也可能走到这里，统一提示为账号已存在
+            return fail(result, "该账号已存在，请换一个用户名");
+        }
         result.put("success", ok);
         result.put("msg", ok ? "账号已新增" : "新增失败");
         return result;
@@ -299,7 +306,12 @@ public class AdminController {
         if (!password.isEmpty()) {
             user.setPassword(password);
         }
-        boolean ok = adminUserService.updateById(user);
+        boolean ok;
+        try {
+            ok = adminUserService.updateById(user);
+        } catch (DuplicateKeyException e) {
+            return fail(result, "该账号已被使用，请换一个用户名");
+        }
         if (ok && username.equals(String.valueOf(session.getAttribute(SESSION_KEY)))) {
             session.setAttribute(SESSION_KEY, username);
         }

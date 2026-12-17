@@ -291,7 +291,7 @@
         <div class="hero-hi" id="heroHi"></div>
       </div>
       <h1>明德精业 · 药护安康</h1>
-      <p>开设 42 个临床科室，开放床位 800 张，打造以患者为中心的智慧医疗服务体系。<br>为您提供全方位、全周期的健康守护。</p>
+      <p>开设 8 个临床与医技科室，开放床位 220 张，打造以患者为中心的智慧医疗服务体系。<br>为您提供全方位、全周期的健康守护。</p>
     </div>
     <div class="hero-notice" id="heroNotice" hidden>
       <div class="hn-head">医院公告<span>NOTICE</span></div>
@@ -386,6 +386,8 @@ function greetText(){
   var frame = document.getElementById('contentFrame');
   var list = document.getElementById('navList');
   var items = [];
+  var navOrder = [];
+  var navLis = {};
   var msgLi = null;
   var healthLi = null;
   var noticeLi = null;
@@ -466,6 +468,9 @@ function greetText(){
         if (t && t.tagName === 'A') { return; }
         if (t && t.tagName === 'LI') {
           var act = t.getAttribute('data-act');
+          if (act === 'intro') { showIntro(); return; }
+          if (act === 'dept') { showDept(); return; }
+          if (act === 'contact') { showContact(); return; }
           if (act === 'board') { showBoard(); return; }
           if (act === 'health') { showHealth(); return; }
           if (act === 'notice') { showNotice(); return; }
@@ -487,33 +492,7 @@ function greetText(){
     return found;
   }
 
-  /* 科室导航：把栏目正文按行解析成卡片（名称：说明 / 名称|说明|标签1,标签2） */
-  function parseDepts(memo) {
-    var out = [];
-    String(memo == null ? '' : memo).split(/\r?\n/).forEach(function (line) {
-      var s = line.trim();
-      if (!s) { return; }
-      var name = '';
-      var desc = '';
-      var tags = [];
-      if (s.indexOf('|') > -1) {
-        var p = s.split('|');
-        name = (p[0] || '').trim();
-        desc = (p[1] || '').trim();
-        tags = (p[2] || '').split(/[、,，;；]/).map(function (t) { return t.trim(); }).filter(Boolean);
-      } else {
-        var m = s.match(/^(.{2,30}?)[：:](.*)$/);
-        if (m) { name = m[1].trim(); desc = m[2].trim(); } else { name = s; }
-        if (desc && desc.indexOf('。') < 0) {
-          var parts = desc.split(/[、,，;；]/).map(function (t) { return t.trim(); }).filter(Boolean);
-          if (parts.length > 1) { tags = parts; desc = ''; }
-        }
-      }
-      if (name) { out.push({name: name, desc: desc, tags: tags}); }
-    });
-    return out;
-  }
-
+  /* 科室导航：读取后台「科室导航」的结构化数据渲染卡片 */
   function deptIcon() {
     return '<svg class="dp-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' +
       '<path d="M12 3 4 7.2l8 4.2 8-4.2L12 3z" fill="#4a90e2" opacity=".95"/>' +
@@ -522,32 +501,77 @@ function greetText(){
       '</svg>';
   }
 
-  function renderDeptPage(title, memo) {
-    var list2 = parseDepts(memo);
+  function renderDeptPage(rows) {
+    var arr = Array.isArray(rows) ? rows : [];
     var cards = '';
-    list2.forEach(function (d) {
-      var tags = '';
-      if (d.tags.length) {
-        tags = '<div class="dp-tags">' + d.tags.map(function (t) {
+    arr.forEach(function (d) {
+      var tags = d && d.tagList && d.tagList.length ? d.tagList : [];
+      var tagHtml = '';
+      if (tags.length) {
+        tagHtml = '<div class="dp-tags">' + tags.map(function (t) {
           return '<span>' + esc(t) + '</span>';
         }).join('') + '</div>';
       }
       cards += '<div class="dp-card">' +
         '<div class="dp-head">' + deptIcon() + '<h3>' + esc(d.name) + '</h3></div>' +
-        (d.desc ? '<p class="dp-desc">' + esc(d.desc) + '</p>' : '') +
-        tags +
+        (d.description ? '<p class="dp-desc">' + esc(d.description) + '</p>' : '') +
+        tagHtml +
         '</div>';
     });
-    setDoc(DEPT_STYLE + crumb(esc(title)) + '<h2>' + esc(title) + '</h2>' +
-      '<p class="desc">共 ' + list2.length + ' 个科室，内容由后台「栏目管理」维护。</p>' +
-      '<div class="dp-grid">' + cards + '</div>');
+    setDoc(DEPT_STYLE + crumb('科室导航') + '<h2>科室导航</h2>' +
+      '<p class="desc">共 ' + arr.length + ' 个科室，内容由后台「内容管理 → 科室导航」维护。</p>' +
+      '<div class="dp-grid">' + (cards || '<div class="desc">暂无科室信息</div>') + '</div>');
+  }
+
+  function showDept() {
+    activate(navLis.dept || null);
+    setDoc(DEPT_STYLE + crumb('科室导航') + '<h2>科室导航</h2>' +
+      '<p class="desc">科室信息加载中…</p>');
+    fetch('/department/list', { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(renderDeptPage)
+      .catch(function () {
+        setDoc(DEPT_STYLE + crumb('科室导航') + '<h2>科室导航</h2>' +
+          '<p class="desc">科室信息加载失败，请稍后重试。</p>');
+      });
+  }
+
+  /* 固定页面（医院介绍 / 联系我们）：正文来自后台「固定页面」，栏目写死在代码里 */
+  function renderText(title, content) {
+    var lines = String(content == null ? '' : content).split(/\r?\n/);
+    var body = '';
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trim() !== '') { body += '<p>' + esc(lines[i]) + '</p>'; }
+    }
+    setDoc(crumb(esc(title)) + '<h2>' + esc(title) + '</h2>' + body);
+  }
+
+  function showFixedPage(code, fallbackTitle, li) {
+    activate(li || null);
+    setDoc(crumb(fallbackTitle) + '<h2>' + fallbackTitle + '</h2><p class="desc">内容加载中…</p>');
+    fetch('/site/page?code=' + encodeURIComponent(code), { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (body) {
+        if (!body || body.success !== true) {
+          renderText(fallbackTitle, '页面内容正在维护，请稍后再来。');
+          return;
+        }
+        renderText(body.data.title || fallbackTitle, body.data.content);
+      })
+      .catch(function () {
+        renderText(fallbackTitle, '内容加载失败，请稍后重试。');
+      });
+  }
+
+  function showIntro() {
+    showFixedPage('intro', '医院介绍', navLis.intro);
+  }
+
+  function showContact() {
+    showFixedPage('contact', '联系我们', navLis.contact);
   }
 
   function renderPage(title, memo) {
-    if (String(title || '').indexOf('科室') > -1 && parseDepts(memo).length > 0) {
-      renderDeptPage(title, memo);
-      return;
-    }
     var lines = String(memo == null ? '' : memo).split(/\r?\n/);
     var body = '';
     for (var i = 0; i < lines.length; i++) {
@@ -557,14 +581,7 @@ function greetText(){
   }
 
   function showHome() {
-    if (items.length) {
-      renderPage(items[0].class_name, items[0].memo);
-      activate(liOf(items[0].id));
-      return;
-    }
-    setDoc(crumb('首页') + '<h2>欢迎访问</h2>' +
-      '<p class="desc">广药职附属医院官网内容由后台「内容管理 → 栏目管理」维护，添加栏目后会显示在左侧导航中。</p>');
-    activate(null);
+    showIntro();
   }
 
   /* ===== 留言建议 ===== */
@@ -990,6 +1007,9 @@ function greetText(){
   /* ===== 页脚两个页面 ===== */
   function showSitemap() {
     var lis = '';
+    lis += '<li data-act="intro">医院介绍</li>';
+    lis += '<li data-act="dept">科室导航</li>';
+    lis += '<li data-act="contact">联系我们</li>';
     items.forEach(function (it) {
       lis += '<li data-key="' + esc(it.id) + '">' + esc(it.class_name) + '</li>';
     });
@@ -1157,49 +1177,86 @@ function greetText(){
       });
   }
 
-  function build(data) {
+  /* 固定栏目入口写在代码里，顺序由后台「导航排序」决定（保存在 site_config.nav_order） */
+  var FIXED_NAV = [
+    {key: 'intro', label: '医院介绍', go: showIntro},
+    {key: 'dept', label: '科室导航', go: showDept},
+    {key: 'contact', label: '联系我们', go: showContact},
+    {key: 'health', label: '健康资讯', go: showHealth},
+    {key: 'notice', label: '公告', go: showNotice},
+    {key: 'board', label: '留言建议', go: showBoard}
+  ];
+
+  function build(data, order) {
     items = Array.isArray(data) ? data : [];
+    navOrder = Array.isArray(order) ? order : [];
     list.innerHTML = '';
-    if (items.length === 0) {
-      list.innerHTML = '<li><span>暂无栏目</span></li>';
-    } else {
-      items.forEach(function (item) {
+    navLis = {};
+
+    var fixedMap = {};
+    FIXED_NAV.forEach(function (def) { fixedMap[def.key] = def; });
+
+    // 先按后台配置的顺序，再追加配置里没出现的新增项（新建栏目、新加的固定项）
+    var keys = [];
+    navOrder.forEach(function (k) {
+      if (keys.indexOf(k) < 0) { keys.push(k); }
+    });
+    FIXED_NAV.forEach(function (def) {
+      if (keys.indexOf(def.key) < 0) { keys.push(def.key); }
+    });
+    items.forEach(function (item) {
+      var k = 'class:' + item.id;
+      if (keys.indexOf(k) < 0) { keys.push(k); }
+    });
+
+    keys.forEach(function (key) {
+      if (key.indexOf('class:') === 0) {
+        var cid = key.slice(6);
+        var item = items.filter(function (x) { return String(x.id) === String(cid); })[0];
+        if (!item) { return; }
         var li = document.createElement('li');
         li.setAttribute('data-id', item.id);
         li.innerHTML = '<span>' + esc(item.class_name) + '</span>';
-        li.addEventListener('click', function () {
-          activate(li);
-          renderPage(item.class_name, item.memo);
-        });
+        li.addEventListener('click', (function (it, el) {
+          return function () {
+            activate(el);
+            renderPage(it.class_name, it.memo);
+          };
+        })(item, li));
         list.appendChild(li);
-      });
+        navLis[key] = li;
+        return;
+      }
+      var def = fixedMap[key];
+      if (!def) { return; }
+      var fli = document.createElement('li');
+      fli.setAttribute('data-id', key);
+      fli.innerHTML = '<span>' + esc(def.label) + '</span>';
+      fli.addEventListener('click', def.go);
+      list.appendChild(fli);
+      navLis[key] = fli;
+    });
+
+    if (!list.children.length) {
+      list.innerHTML = '<li><span>暂无栏目</span></li>';
     }
 
-    msgLi = document.createElement('li');
-    msgLi.setAttribute('data-id', 'message');
-    msgLi.innerHTML = '<span>留言建议</span>';
-    msgLi.addEventListener('click', showBoard);
-
-    healthLi = document.createElement('li');
-    healthLi.setAttribute('data-id', 'health');
-    healthLi.innerHTML = '<span>健康资讯</span>';
-    healthLi.addEventListener('click', showHealth);
-
-    noticeLi = document.createElement('li');
-    noticeLi.setAttribute('data-id', 'notice');
-    noticeLi.innerHTML = '<span>公告</span>';
-    noticeLi.addEventListener('click', showNotice);
-
-    list.appendChild(healthLi);
-    list.appendChild(noticeLi);
-    list.appendChild(msgLi);
+    healthLi = navLis.health || null;
+    noticeLi = navLis.notice || null;
+    msgLi = navLis.board || null;
 
     document.getElementById('topBoard').addEventListener('click', showBoard);
     document.getElementById('brandHome').addEventListener('click', showHome);
     document.getElementById('footerMap').addEventListener('click', showSitemap);
     document.getElementById('footerPrivacy').addEventListener('click', showPrivacy);
 
-    showHome();
+    // 支持 #dept、#board 这类锚点直达（也方便分享具体栏目）
+    var hashKey = String(location.hash || '').replace('#', '');
+    if (hashKey && navLis[hashKey]) {
+      navLis[hashKey].click();
+    } else {
+      showHome();
+    }
     initNotices();
   }
 
@@ -1258,9 +1315,13 @@ function greetText(){
       });
   }
 
-  fetch('/classList/listAll', { cache: 'no-store' })
-    .then(function (res) { return res.json(); })
-    .then(build)
+  Promise.all([
+    fetch('/classList/listAll', { cache: 'no-store' }).then(function (res) { return res.json(); }),
+    fetch('/site/navOrder', { cache: 'no-store' }).then(function (res) { return res.json(); })
+  ])
+    .then(function (res) {
+      build(res[0], res[1]);
+    })
     .catch(function (err) {
       list.innerHTML = '<li><span>栏目加载失败</span></li>';
       document.getElementById('topBoard').addEventListener('click', showBoard);
