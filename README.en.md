@@ -34,6 +34,7 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 
 ### Public site (`/index.html`)
 
+- Sticky top bar: plain white with no divider while at the top, then a translucent frosted-glass bar with a soft shadow once the page scrolls, restoring on the way back up
 - Brand bar, time-aware greeting, and an entry point for the message board; there is no back-office link on the site, visit `/admin` manually
 - Service navigation: fixed entries (Introduction / Departments / Contact / Health News / Feedback) are hard-coded, while custom sections are rendered from `/classList/listAll`; the whole order is configured in the back office and stored in the database
 - Fixed pages: the Introduction and Contact body text come from `/site/page`; administrators can edit the text but cannot add or remove these pages
@@ -53,13 +54,13 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Account dropdown in the top-right: account settings / sign out
 - Collapsible sidebar that keeps its state
 - Dashboard: section count, message count, account count (visible to `ADMIN` only), API status, refresh time, port and access scheme; the cards jump to the matching pages, and the section preview can be expanded item by item and is refreshed every 10 seconds without collapsing what is open
-- Content management: fixed pages (Introduction / Contact, text only), departments, custom sections (CRUD, search, batch delete), health news, announcements
+- Content management: intro & contact (text only for the two fixed pages), departments, custom sections (CRUD, search, batch delete), health news, announcements
 - Departments: CRUD and batch delete; hold the "≡" handle at the far right of the action column and drag up or down to reorder the public list, released order is saved automatically
 - Navigation order: drag the "≡" handle to reorder the left navigation; fixed and custom entries can be mixed freely; the order is persisted in `site_config`
 - Message management: message list on the left, detail panel on the right (original text, visitor replies, reply as "管理员", delete a single reply); falls back to a dialog on narrow screens
 - Account management: paginated account list (only `ADMIN`; can edit other accounts and batch delete; the current account cannot be selected for deletion), create account, reset password (rejects reusing the old password)
 - Role separation: `ADMIN` has full access; `STAFF` sees no account list and can only edit its own account, while content management follows the granted permissions
-- Permission assignment: a super administrator opens "account list → permissions" and ticks content modules one by one (Introduction/Contact, departments, custom sections, navigation order, health news, announcements, messages); a staff account only sees and may only modify the ticked modules, enforced both in the menu and on the server
+- Permission assignment: a super administrator opens "account list → permissions" and ticks content modules one by one (intro & contact, departments, custom sections, navigation order, health news, announcements, messages); a staff account only sees and may only modify the ticked modules, enforced both in the menu and on the server
 - Password security: passwords are stored as salted PBKDF2WithHmacSHA256 digests (`pbkdf2$iterations$salt$digest`); login, password change and reset all verify against the digest, and an old plain-text password is upgraded automatically on the first successful login
 - Batch operations: row checkboxes, a select-all toggle, and a confirmation before deletion
 - About page: build information (build time, start time, runtime, site version, site address and portal home address), author information, changelog (collapsed by default, latest 5 versions with expand), runtime environment, tech stack, open-source credits and runtime logs (exportable)
@@ -73,12 +74,12 @@ Versions use `MAJOR.MINOR.PATCH`. The project stays in the `0.x` range for now (
 | Digit | Meaning | When to increment | GitHub release type |
 | --- | --- | --- | --- |
 | Major | Architecture-level milestone | Only after 1.0 | Stable |
-| Minor (middle) | A batch of finished features | Every stable release | **Stable (Latest)** |
-| Patch (last) | Single fixes, small changes | After a few daily commits worth releasing | **Pre-release** |
+| Minor (middle) | A batch of finished features or a milestone | When the patch digit wraps past 9, or for a bigger feature batch | Stable (Latest) |
+| Patch (last) | Daily iterations: small changes, fixes, style tweaks | After each batch of small changes | Stable (Latest) |
 
-In other words `0.9.0 → 0.9.1 → 0.9.2` are all pre-releases, and once enough features accumulate a `0.10.0` stable release is cut. If a release is explicitly requested as stable, the minor digit is incremented even for a small change (`0.9.2 → 0.10.0`).
+In practice the line runs `0.11.0 → 0.11.1 → 0.11.2 …`, and each of them is a stable release. **The patch digit wraps at 9**: the release after `0.11.9` is `0.12.0`, so you never see `0.11.10`. A pre-release is only used when a build is meant for early testing and explicitly not as the official release.
 
-> Compared with SemVer: "minor +1 means stable" is equivalent to a SemVer `MINOR` bump, and "patch +1 means pre-release" plays the role of a `1.0.0-beta.1` suffix, except the pre-release marker lives in the third digit. The trade-off is intuitive ordering without remembering suffix rules, at the cost of not being strictly SemVer-compatible (`0.9.1` would read as a stable patch release). Switching to the `0.10.0-beta.1` style later only requires renaming tags and changelog files.
+> Compared with SemVer: minor maps to `MINOR` and patch maps to `PATCH`; the only difference is that the patch digit wraps after 9, which keeps the third digit a single character and the version string tidy, at the cost of a different carry point than standard SemVer.
 
 ## License
 

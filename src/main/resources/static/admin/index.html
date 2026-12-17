@@ -18,6 +18,7 @@
     <meta name="copyright" content="anxy · 125616112113 · https://github.com/iamhcfhsgl/gfpc-hospital-web">
     <meta name="generator" content="125616112113 · 软件技术1班">
     <title>广药职附属医院 · 后台管理</title>
+<link rel="icon" type="image/png" href="../images/logo.png">
     <script>
         window.__LOG_BUF__ = [];
         (function () {
@@ -190,8 +191,17 @@
             border-top-color: #8fa6bb;
         }
 
+        .header-right .layui-nav-item {
+            position: relative;
+        }
+
         .header-right .layui-nav-child {
-            margin-top: 3px;
+            position: absolute;
+            top: 52px;
+            left: auto;
+            right: 0;
+            margin: 0;
+            min-width: 132px;
             border-radius: 8px;
             overflow: hidden;
             border: 1px solid #e8f0f6;
@@ -660,6 +670,18 @@
             word-break: break-all;
         }
 
+        .info-list a {
+            color: #1d6fe0;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(29, 111, 224, .22);
+            transition: border-color .15s, color .15s;
+        }
+
+        .info-list a:hover {
+            color: #0d4bad;
+            border-bottom-color: #0d4bad;
+        }
+
         .net-tag {
             display: inline-block;
             margin-left: 8px;
@@ -1092,7 +1114,7 @@
         .fp-tabs {
             display: flex;
             gap: 8px;
-            margin: 10px 0 14px;
+            margin: 2px 0 14px;
         }
 
         .fp-tab {
@@ -1972,7 +1994,7 @@
             <li class="layui-nav-item" id="menuContent">
                 <a href="javascript:;">内容管理</a>
                 <dl class="layui-nav-child">
-                    <dd><a href="javascript:;" data-page="fixedPage">医院介绍 / 联系我们</a></dd>
+                    <dd><a href="javascript:;" data-page="fixedPage">介绍与联系</a></dd>
                     <dd><a href="javascript:;" data-page="dept">科室导航</a></dd>
                     <dd><a href="javascript:;" data-page="classList">自定义栏目</a></dd>
                     <dd><a href="javascript:;" data-page="navOrder">导航排序</a></dd>
@@ -2063,7 +2085,6 @@
 
     <div class="page" id="page-fixedPage">
         <div class="card">
-            <div class="card-head"><b>固定页面</b></div>
             <div class="fp-tabs" id="fpTabs">
                 <button type="button" class="fp-tab active" data-code="intro">医院介绍</button>
                 <button type="button" class="fp-tab" data-code="contact">联系我们</button>
@@ -2335,8 +2356,8 @@
             <ul class="info-list">
                 <li><b>项目</b><span>广药职附属医院官网 demo（Spring Boot + MyBatis-Plus）</span></li>
                 <li><b>访问地址</b><span id="aboutHost">--</span></li>
-                <li><b>数据接口</b><span>/classList/listAll · /site/page · /site/pageList · /site/pageSave · /site/navOrder · /site/navSave · /department/list · /department/sort · /message/listAll · /message/board · /reply/list · /reply/adminAdd · /captcha · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/updateUser · /admin/resetPassword · /admin/deleteUser · /admin/deleteUsers · /admin/stats · /about/info · /about/changelog</span></li>
-                <li><b>数据表</b><span>hosi.class_list（自定义栏目）· hosi.site_page（固定页面正文）· hosi.department（科室导航）· hosi.site_config（导航顺序）· hosi.message（留言）· hosi.message_reply（回复）· hosi.admin_user（后台账号）</span></li>
+                <li><b>数据接口</b><span>/classList/listAll · /site/page · /site/pageList · /site/pageSave · /site/navOrder · /site/navSave · /department/list · /department/sort · /message/listAll · /message/board · /reply/list · /reply/adminAdd · /captcha · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/updateUser · /admin/resetPassword · /admin/deleteUser · /admin/deleteUsers · /admin/permissions · /admin/stats · /about/info · /about/changelog</span></li>
+                <li><b>数据表</b><span>hosi.class_list（自定义栏目）· hosi.site_page（固定页面正文）· hosi.department（科室导航）· hosi.site_config（导航顺序）· hosi.message（留言）· hosi.message_reply（回复）· hosi.admin_user（后台账号）· hosi.admin_permission（账号权限）</span></li>
                 <li><b>登录入口</b><span>/admin/login.html（默认 admin / 123456）</span></li>
                 <li><b>后台入口</b><span>/admin</span></li>
             </ul>
@@ -2357,12 +2378,13 @@
         <div class="card collapsible collapsed" id="about-thanks">
             <div class="card-head"><b>开源致谢</b></div>
             <ul class="info-list">
-                <li><b>Spring Boot</b><span>Apache License 2.0 · 应用框架与自动装配</span></li>
-                <li><b>MyBatis-Plus</b><span>Apache License 2.0 · 通用 Mapper 与 CRUD 封装</span></li>
-                <li><b>LayUI</b><span>MIT License · 后台管理界面组件库</span></li>
-                <li><b>MySQL</b><span>GPL v2 · 关系型数据库</span></li>
-                <li><b>HikariCP</b><span>Apache License 2.0 · 高性能数据库连接池</span></li>
-                <li><b>图标与图片</b><span>院徽由 AI 依据校徽风格重绘（原校徽留档 logo-school.png），院区大图取自公开网络图库，仅用于教学演示</span></li>
+                <li><b>Spring Boot</b><span>Apache License 2.0 · 应用框架与自动装配 · <a href="https://github.com/spring-projects/spring-boot" target="_blank" rel="noopener">spring-projects/spring-boot</a></span></li>
+                <li><b>MyBatis-Plus</b><span>Apache License 2.0 · 通用 Mapper 与 CRUD 封装 · <a href="https://github.com/baomidou/mybatis-plus" target="_blank" rel="noopener">baomidou/mybatis-plus</a></span></li>
+                <li><b>LayUI</b><span>MIT License · 后台管理界面组件库 · <a href="https://github.com/layui/layui" target="_blank" rel="noopener">layui/layui</a></span></li>
+                <li><b>MySQL</b><span>GPL v2 · 关系型数据库 · <a href="https://github.com/mysql/mysql-server" target="_blank" rel="noopener">mysql/mysql-server</a></span></li>
+                <li><b>HikariCP</b><span>Apache License 2.0 · 高性能数据库连接池 · <a href="https://github.com/brettwooldridge/HikariCP" target="_blank" rel="noopener">brettwooldridge/HikariCP</a></span></li>
+                <li><b>Sensitive-lexicon</b><span>MIT License · 留言板违规词库来源 · <a href="https://github.com/konsheng/Sensitive-lexicon" target="_blank" rel="noopener">konsheng/Sensitive-lexicon</a></span></li>
+                <li><b>图标与图片</b><span>院徽为 AI 依据校徽风格重绘的意象图（原校徽素材留档 logo-school.png），院区大图取自公开网络图库，仅用于教学演示，如有版权问题请联系替换</span></li>
                 <li><b>说明</b><span>本项目为广东食品药品职业学院软件技术专业 JAVA Web 课程实训作品，仅用于教学演示，非真实医院官网</span></li>
             </ul>
         </div>
@@ -4636,7 +4658,7 @@
         /* ===== 权限分配（仅超级管理员） ===== */
         function permOptionList() {
             return permOptions.length ? permOptions : [
-                {key: 'fixedPage', label: '医院介绍 / 联系我们'},
+                {key: 'fixedPage', label: '介绍与联系'},
                 {key: 'dept', label: '科室导航'},
                 {key: 'classList', label: '自定义栏目'},
                 {key: 'navOrder', label: '导航排序'},

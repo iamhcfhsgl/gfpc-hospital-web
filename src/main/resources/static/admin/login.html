@@ -11,6 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="anxy">
     <title>广药职附属医院 · 后台登录</title>
+    <link rel="icon" type="image/png" href="../images/logo.png">
     <link rel="stylesheet" href="https://cdn.staticfile.org/layui/2.9.21/css/layui.css"
           onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/layui@2.9.21/dist/layui.css'">
     <style>
@@ -243,6 +244,90 @@
             font-weight: 500;
         }
 
+        .tip-title {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .tip-title b {
+            font-size: 12.5px;
+            color: #46606f;
+            font-weight: 600;
+        }
+
+        .tip-title span {
+            font-size: 11.5px;
+            color: #a7bac7;
+        }
+
+        .tip-list {
+            list-style: none;
+            margin: 0 0 8px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tip-list li {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 9px;
+            border-radius: 8px;
+            background: #f7fafd;
+            border: 1px solid #eef4f9;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+
+        .tip-list .tag {
+            flex: 0 0 auto;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .tip-list .tag.admin {
+            background: #e8f1fe;
+            color: #1d6fe0;
+        }
+
+        .tip-list .tag.staff {
+            background: #eef4f8;
+            color: #6b8494;
+        }
+
+        .tip-list b {
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-weight: 600;
+            color: #20394b;
+        }
+
+        .tip-list code {
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 11.5px;
+            color: #1d6fe0;
+            background: #eef4fb;
+            border-radius: 5px;
+            padding: 0 5px;
+        }
+
+        .tip-list .perm {
+            margin-left: auto;
+            font-size: 11px;
+            color: #93a9b6;
+        }
+
+        .tip-note {
+            margin: 0;
+            font-size: 11.5px;
+            color: #a7bac7;
+        }
+
         .login-foot {
             position: fixed;
             bottom: 22px;
@@ -299,10 +384,12 @@
     <button type="button" class="btn-login" id="btnLogin">登 录</button>
 
     <div class="login-tip">
-        <b>演示账号</b>（教学演示用，不是真实人员账号）<br>
-        超级管理员 <b>admin</b> ／ <b>123456</b>（全部功能）<br>
-        普通管理员 <b>doctor1</b> ／ <b>123456</b>（无账号列表权限）<br>
-        登录后可在「账号设置」里修改账号与密码
+        <div class="tip-title"><b>演示账号</b><span>课程实训演示数据 · 非真实人员账号</span></div>
+        <ul class="tip-list">
+            <li><span class="tag admin">超级管理员</span><b>admin</b><code>123456</code><span class="perm">全部菜单 + 权限分配</span></li>
+            <li><span class="tag staff">普通管理员</span><b>doctor1</b><code>123456</code><span class="perm">资讯 / 公告 / 留言</span></li>
+        </ul>
+        <p class="tip-note">两个账号密码相同，登录后可在「账号设置」中自行修改账号与密码</p>
     </div>
 </div>
 

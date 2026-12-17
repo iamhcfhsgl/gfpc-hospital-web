@@ -34,7 +34,7 @@ public class PermissionService {
     public static final Map<String, String> OPTIONS = new LinkedHashMap<>();
 
     static {
-        OPTIONS.put("fixedPage", "医院介绍 / 联系我们");
+        OPTIONS.put("fixedPage", "介绍与联系");
         OPTIONS.put("dept", "科室导航");
         OPTIONS.put("classList", "自定义栏目");
         OPTIONS.put("navOrder", "导航排序");
