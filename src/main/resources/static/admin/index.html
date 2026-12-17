@@ -4,6 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>广药职附属医院 · 后台管理</title>
+    <script>
+        window.__LOG_BUF__ = [];
+        (function () {
+            var MAX = 400;
+            var raw = {log: console.log, info: console.info, warn: console.warn, error: console.error};
+            function push(level, args) {
+                var text = Array.prototype.slice.call(args).map(function (a) {
+                    if (a instanceof Error) return a.stack || a.message;
+                    if (typeof a === 'object' && a !== null) {
+                        try { return JSON.stringify(a); } catch (e) { return String(a); }
+                    }
+                    return String(a);
+                }).join(' ');
+                window.__LOG_BUF__.push({t: new Date().toISOString(), level: level, text: text});
+                if (window.__LOG_BUF__.length > MAX) window.__LOG_BUF__.shift();
+            }
+            ['log', 'info', 'warn', 'error'].forEach(function (level) {
+                console[level] = function () {
+                    push(level, arguments);
+                    raw[level].apply(console, arguments);
+                };
+            });
+            window.addEventListener('error', function (e) {
+                push('error', ['未捕获异常：' + (e.message || '') + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)]);
+            });
+            window.addEventListener('unhandledrejection', function (e) {
+                push('error', ['未处理的 Promise 拒绝：' + ((e.reason && (e.reason.message || e.reason)) || '')]);
+            });
+        })();
+    </script>
     <link rel="stylesheet" href="https://cdn.staticfile.org/layui/2.9.21/css/layui.css"
           onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/layui@2.9.21/dist/css/layui.css'">
     <style>
@@ -1154,6 +1184,7 @@
                     <dd><a href="javascript:;" data-about="about-env">运行环境</a></dd>
                     <dd><a href="javascript:;" data-about="about-stack">技术栈</a></dd>
                     <dd><a href="javascript:;" data-about="about-thanks">开源致谢</a></dd>
+                    <dd><a href="javascript:;" data-about="about-logfile">运行日志</a></dd>
                 </dl>
             </li>
         </ul>
@@ -1391,9 +1422,23 @@
                 <li><b>LayUI</b><span>MIT License · 后台管理界面组件库</span></li>
                 <li><b>MySQL</b><span>GPL v2 · 关系型数据库</span></li>
                 <li><b>HikariCP</b><span>Apache License 2.0 · 高性能数据库连接池</span></li>
-                <li><b>图标与图片</b><span>站点 Logo 使用广东食品药品职业学院校徽（本校素材），院区大图取自公开网络图库，仅用于教学演示</span></li>
+                <li><b>图标与图片</b><span>院徽由 AI 依据校徽风格重绘（原校徽留档 logo-school.png），院区大图取自公开网络图库，仅用于教学演示</span></li>
                 <li><b>说明</b><span>本项目为广东食品药品职业学院软件技术专业 JAVA Web 课程实训作品，仅用于教学演示，非真实医院官网</span></li>
             </ul>
+        </div>
+
+        <div class="card collapsible collapsed" id="about-logfile">
+            <div class="card-head"><b>运行日志</b></div>
+            <ul class="info-list">
+                <li><b>已捕获记录</b><span id="logCount">0 条</span></li>
+                <li><b>内容</b><span>页面运行期间的控制台输出、未捕获异常与失败的 Promise，导出为文本文件后可随问题一并反馈</span></li>
+                <li><b>说明</b><span>仅保存在当前浏览器内存中，刷新页面即清空，不记录账号与密码</span></li>
+            </ul>
+            <div class="card-foot">
+                <a href="javascript:;" id="btnLogDownload"><i class="layui-icon layui-icon-download-circle"></i> 下载日志</a>
+                <a href="javascript:;" id="btnLogCopy"><i class="layui-icon layui-icon-file"></i> 复制日志</a>
+                <a href="javascript:;" id="btnLogClear"><i class="layui-icon layui-icon-delete"></i> 清空</a>
+            </div>
         </div>
     </div>
 
@@ -1541,10 +1586,12 @@
             syncSide(name);
             if (name === 'users') loadUsers();
             if (name === 'message') loadMessages();
+            if (name === 'about' && typeof updateLogCount === 'function') updateLogCount();
             $('body').removeClass('side-open');
         }
 
         function syncSide(name) {
+            var aboutOpen = $('#menuAbout').hasClass('layui-nav-itemed');
             var leaf = $('.side-nav dd a[data-page="' + name + '"]');
             $('.side-nav .layui-nav-item').removeClass('layui-this layui-nav-itemed');
             $('.side-nav dd').removeClass('layui-this');
@@ -1554,7 +1601,7 @@
             } else {
                 $('.side-nav > .layui-nav-item > a[data-page="' + name + '"]').parent().addClass('layui-this');
             }
-            if (name === 'about') {
+            if (aboutOpen) {
                 $('#menuAbout').addClass('layui-nav-itemed');
             }
         }
@@ -2673,6 +2720,75 @@
 
         $('#btnChangelog').on('click', function () {
             openChangelog('');
+        });
+
+        function p2(n) {
+            return n < 10 ? '0' + n : '' + n;
+        }
+
+        function logText() {
+            var buf = window.__LOG_BUF__ || [];
+            var lines = [];
+            lines.push('广药职附属医院 · 后台运行日志');
+            lines.push('导出时间：' + new Date().toLocaleString('zh-CN'));
+            lines.push('站点版本：' + ($('#aboutVersion').text() || '--'));
+            lines.push('页面地址：' + location.href);
+            lines.push('登录账号：' + (currentUser || '--') + '（' + (currentRole || '--') + '）');
+            lines.push('浏览器：' + navigator.userAgent);
+            lines.push('窗口尺寸：' + window.innerWidth + '×' + window.innerHeight);
+            lines.push('----------------------------------------');
+            if (!buf.length) {
+                lines.push('（暂无控制台记录）');
+            }
+            buf.forEach(function (item) {
+                lines.push('[' + String(item.t).replace('T', ' ').replace('Z', '') + '][' + item.level + '] ' + item.text);
+            });
+            return lines.join('\n');
+        }
+
+        function updateLogCount() {
+            $('#logCount').text((window.__LOG_BUF__ || []).length + ' 条');
+        }
+
+        $('#btnLogDownload').on('click', function () {
+            var d = new Date();
+            var stamp = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds());
+            var blob = new Blob([logText()], {type: 'text/plain;charset=utf-8'});
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'hospital-admin-log-' + stamp + '.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(function () {
+                URL.revokeObjectURL(link.href);
+            }, 2000);
+            layer.msg('日志已导出', {icon: 1});
+        });
+
+        $('#btnLogCopy').on('click', function () {
+            var text = logText();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () {
+                    layer.msg('日志已复制到剪贴板', {icon: 1});
+                }).catch(function () {
+                    layer.msg('复制失败，请改用下载', {icon: 2});
+                });
+                return;
+            }
+            var area = document.createElement('textarea');
+            area.value = text;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            document.body.removeChild(area);
+            layer.msg('日志已复制到剪贴板', {icon: 1});
+        });
+
+        $('#btnLogClear').on('click', function () {
+            window.__LOG_BUF__ = [];
+            updateLogCount();
+            layer.msg('日志已清空', {icon: 1});
         });
 
         fetch('/admin/current', {cache: 'no-store'})
