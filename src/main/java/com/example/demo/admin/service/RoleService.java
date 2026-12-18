@@ -26,7 +26,6 @@ public class RoleService {
 
     public static final String CODE_SUPER = "ADMIN";
     public static final String CODE_EDITOR = "EDITOR";
-    public static final String CODE_STAFF = "STAFF";
 
     @Resource
     private AdminRoleMapper adminRoleMapper;
@@ -49,7 +48,7 @@ public class RoleService {
                 .eq(AdminRole::getRoleCode, code.trim()).last("limit 1"));
     }
 
-    /** 账号实际挂载的角色；历史数据没有 role_id 时按 role 字段兜底 */
+    /** 账号实际挂载的角色；历史数据没有 role_id 时，超级管理员仍按 ADMIN 代码兜底 */
     public AdminRole roleOf(AdminUser user) {
         if (user == null) {
             return null;
@@ -61,7 +60,7 @@ public class RoleService {
         if (CODE_SUPER.equals(user.getRole())) {
             return byCode(CODE_SUPER);
         }
-        return byCode(CODE_STAFF);
+        return null;
     }
 
     public boolean isSuper(AdminRole role) {

@@ -45,14 +45,14 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Replies: each message can be replied to anonymously or with a nickname; admin replies are always labelled "管理员" and styled differently; visitors may not use that nickname; replies are also word-filtered and rate-limited to one every 20 seconds
 - Message list: grouped by date, only the latest 10 messages are loaded first, older ones are loaded in batches via "show more"; groups can be collapsed
 - Announcements: the only entry is the frosted-glass card at the top-right of the hero (latest 3); clicking it or its footer link opens a modal that handles both the list and the detail view. There is no separate navigation item and no full-width notice bar under the header
-- Live-chat widget: a round floating button at the bottom-right opens a chat panel on click (clicking the button again, clicking elsewhere or pressing Esc closes it; hovering no longer opens it), with a welcome message and 8 quick questions (clinic hours / appointments / address / departments / medical insurance / health check-up / parking / complaints); every answer is matched in the browser, unknown questions get a fallback reply. It is a pure front-end demo — no backend, nothing stored, cleared on refresh
+- Smart assistant: a "Live chat" button in the top bar opens a chat panel right underneath it on click (clicking the button again, clicking elsewhere or pressing Esc closes it; hovering never opens it), with a welcome message and 8 quick questions (clinic hours / appointments / address / departments / medical insurance / health check-up / parking / complaints); every answer is matched in the browser, unknown questions get a fallback reply. It is a pure front-end demo — no backend, nothing stored, cleared on refresh, and the panel header states it is automated, not a human agent
 - Footer: sitemap generated from the database, privacy policy, GitHub repository, college website, ICP and public-security filing links
 - Automatic site address detection: intranet IPs are flagged "内网", domain access is flagged "公网", and the scheme follows the real browser address (HTTPS behind a reverse proxy is detected correctly)
 - Responsive: single-column layout and horizontally scrollable navigation on narrow screens
 
 ### Back office (`/admin`)
 
-- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha. The eye button reveals the password, and the page marks four demo accounts (`root` super admin / `admin` admin / `admin01` restricted admin / `user` normal user, password `123456`)
+- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha. The eye button reveals the password, and the page marks four demo accounts (`root` super admin / `admin` admin / `editor` department maintainer / `user01` health editor, password `123456`)
 - Account dropdown in the top-right: account settings / sign out
 - Collapsible sidebar that keeps its state
 - Dashboard: section count, message count, account count (for accounts with management rights), API status, refresh time, port and access scheme; the cards jump to the matching pages, and the section preview can be expanded item by item and is refreshed every 10 seconds without collapsing what is open
@@ -60,10 +60,10 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Departments: CRUD and batch delete; hold the "≡" handle at the far right of the action column and drag up or down to reorder the public list, released order is saved automatically
 - Navigation order: drag the "≡" handle to reorder the left navigation; fixed and custom entries can be mixed freely; the order is persisted in `site_config`
 - Message management: a full-width message list with a reply count; click any row to open a dialog with the original text, visitor replies, reply as "管理员" and per-reply deletion — messages that need no reply can simply be ignored
-- Account management: paginated account list (root and admins with the management switch on; can edit other accounts and batch delete; the current account cannot be selected for deletion; a non-root admin never sees `root` or other `admin` accounts), create account with a role, reset password (rejects reusing the old password)
-- Role management: create, rename and delete custom roles, tick the content modules each role may see, and read the permission summary and account count on every card; the built-in `root` / `admin` / `user` roles cannot be deleted, and `admin`-type roles are maintained by root only
-- Three-tier roles: `root` has everything and manages all accounts and roles; `admin` maintains normal users and custom roles and grants content permissions; `user` and custom roles only get the content modules granted to their role and never see the whole user-management group
-- Per-account management switch: root can flip "may manage accounts and roles" on or off for any `admin` account; `admin01` is the demo account with it off — it keeps its content permissions but the account list is read-only
+- Account management: the list shows every account (`root`, admins and custom-role accounts) with pagination and batch delete; the current account cannot be selected for deletion; accounts outside your scope (e.g. `root` or other admins for a plain admin) come back as read-only with no edit / reset / delete buttons; create account with any permitted role, reset password (rejects reusing the old password)
+- Role management: create, rename and delete custom roles, tick the content modules each role may see, and read the permission summary and account count on every card; the built-in `root` / `admin` roles cannot be deleted, and `admin`-type roles are maintained by root only
+- Three-tier roles: `root` has everything and manages all accounts and roles; `admin` maintains accounts and custom roles and grants content permissions; custom roles (health editor / announcement publisher / message support / department maintainer) only get the content modules granted to their role and never see the whole user-management group
+- Permissions follow the role only: changing an account role in the edit dialog is equivalent to changing its permissions — root may assign any non-root role, a plain admin may only edit accounts in scope and only pick non-management roles
 - Permission assignment: open "role management" and tick content modules one by one (site info, departments, custom sections, navigation order, health news, announcements, messages); accounts of that role only see and may only modify the ticked modules, enforced both in the menu and on the server. `root` is unrestricted, and `admin` may grant content permissions to other roles
 - Password security: passwords are stored as salted PBKDF2WithHmacSHA256 digests (`pbkdf2$iterations$salt$digest`); login, password change and reset all verify against the digest, and an old plain-text password is upgraded automatically on the first successful login
 - Batch operations: row checkboxes, a select-all toggle, and a confirmation before deletion
@@ -148,11 +148,11 @@ Database name `hosi`. Schema and sample data live in `class_list.sql`; `migratio
 | `site_config` | Key-value site settings (currently the navigation order `nav_order`) |
 | `message` | Public messages (nickname, content, time) |
 | `message_reply` | Replies (message id, nickname, content, `is_admin`, time) |
-| `admin_user` | Admin accounts (username, nickname, password digest, `role_id`, `manage_override` per-account switch) |
+| `admin_user` | Admin accounts (username, nickname, password digest, `role_id`, `manage_override` is a legacy per-account switch, now unused) |
 | `health_article` | Health news (title, category, summary, body, publish date) |
 | `notice` | Announcements (title, body, publish date) |
 
-Seed accounts (nickname in brackets): `root / 123456` (艾诺希雅, super admin, full access), `admin / 123456` (陈志远) and `admin02 / 123456` (黄俊豪) as admins with the management switch on, `admin01 / 123456` (林晓雯, admin with the switch off, account list read-only), `user / user01~user03 / 123456` (苏敏 / 郑凯 / 何静怡 / 梁俊, normal users with health news, announcements and messages only).
+Seed accounts (nickname in brackets): `root / 123456` (艾诺希雅, super admin, full access), `admin / 123456` (陈志远, admin: all content modules plus account and role management), `admin01 / 123456` (林晓雯, admin), `admin02 / 123456` (黄俊豪, admin), `editor / 123456` (苏敏, department maintainer: departments and custom sections), `user01~user03 / 123456` (郑凯 / 何静怡 / 梁俊, health editor / announcement publisher / message support).
 
 ## API overview
 
@@ -204,7 +204,7 @@ Seed accounts (nickname in brackets): `root / 123456` (艾诺希雅, super admin
 
    ```bash
    mvn -DskipTests clean package
-   java -jar target/demo-0.12.4.jar
+   java -jar target/demo-0.12.5.jar
    ```
 
 4. URLs:
