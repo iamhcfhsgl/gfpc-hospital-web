@@ -1110,6 +1110,193 @@
             color: #93a9b6;
         }
 
+        /* ===== 站点信息：名称 / Logo / 轮播图 ===== */
+        .site-grid {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            padding: 6px 4px 0;
+            flex-wrap: wrap;
+        }
+
+        .site-logo {
+            width: 170px;
+            flex: 0 0 auto;
+            padding-top: 4px;
+        }
+
+        .site-logo-box {
+            width: 132px;
+            height: 132px;
+            margin: 0 auto 10px;
+            border-radius: 16px;
+            border: 1px solid #e6eef2;
+            background: #fbfdff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .site-logo-box img {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+
+        .site-logo .layui-btn {
+            width: 100%;
+            margin: 0 0 8px;
+        }
+
+        .site-fields {
+            flex: 1 1 360px;
+            min-width: 300px;
+        }
+
+        .hero-list {
+            list-style: none;
+            margin: 4px 0 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 12px;
+        }
+
+        .hero-item {
+            position: relative;
+            border: 1px solid #e6eef2;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fbfdff;
+        }
+
+        .hero-item.dragging {
+            opacity: .45;
+        }
+
+        .hero-item .hero-thumb {
+            width: 100%;
+            height: 118px;
+            object-fit: cover;
+            display: block;
+            background: #eef3f7;
+        }
+
+        .hero-item .hero-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            color: #5d7f99;
+        }
+
+        .hero-item .hero-bar .sort-handle {
+            font-size: 14px;
+        }
+
+        .hero-item .hero-index {
+            font-size: 11.5px;
+            color: #0d4bad;
+            background: #eaf2fe;
+            border-radius: 6px;
+            padding: 1px 7px;
+        }
+
+        .hero-item .hero-ops-cell {
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .hero-item .hero-ops-cell a {
+            cursor: pointer;
+            color: #5d7f99;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .hero-item .hero-ops-cell a:hover {
+            color: #0d4bad;
+        }
+
+        .hero-item .hero-ops-cell a.danger:hover {
+            color: #e0563f;
+        }
+
+        .hero-tip {
+            font-size: 12px;
+            color: #93a9b6;
+            grid-column: 1 / -1;
+        }
+
+        .hero-ops {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .hero-ops .layui-btn {
+            margin: 0;
+        }
+
+        /* ===== 角色管理 ===== */
+        .role-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .role-card {
+            border: 1px solid #e6eef2;
+            border-radius: 12px;
+            padding: 12px 16px;
+            background: #fbfdff;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .role-card .role-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #132b3a;
+        }
+
+        .role-card .sort-tag {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 400;
+            color: #0d4bad;
+            background: #eaf2fe;
+            border-radius: 6px;
+            padding: 1px 7px;
+            margin-left: 2px;
+            vertical-align: 1px;
+        }
+
+        .role-card .role-meta {
+            font-size: 12px;
+            color: #7d99a9;
+            line-height: 1.7;
+            flex: 1 1 260px;
+            min-width: 220px;
+        }
+
+        .role-card .role-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .role-card .role-actions .layui-btn {
+            margin: 0;
+        }
+
         /* ===== 固定页面 ===== */
         .fp-tabs {
             display: flex;
@@ -1994,7 +2181,7 @@
             <li class="layui-nav-item" id="menuContent">
                 <a href="javascript:;">内容管理</a>
                 <dl class="layui-nav-child">
-                    <dd><a href="javascript:;" data-page="fixedPage">介绍与联系</a></dd>
+                    <dd><a href="javascript:;" data-page="fixedPage">站点信息</a></dd>
                     <dd><a href="javascript:;" data-page="dept">科室导航</a></dd>
                     <dd><a href="javascript:;" data-page="classList">自定义栏目</a></dd>
                     <dd><a href="javascript:;" data-page="navOrder">导航排序</a></dd>
@@ -2008,6 +2195,7 @@
                 <a href="javascript:;">用户管理</a>
                 <dl class="layui-nav-child">
                     <dd id="menuUsers"><a href="javascript:;" data-page="users">账号列表</a></dd>
+                    <dd id="menuRoles"><a href="javascript:;" data-page="roles">角色管理</a></dd>
                     <dd><a href="javascript:;" data-page="account">账号设置</a></dd>
                 </dl>
             </li>
@@ -2085,6 +2273,52 @@
 
     <div class="page" id="page-fixedPage">
         <div class="card">
+            <div class="card-head"><b>站点标识</b><span class="muted-note">前台顶栏名称、浏览器标题与客服头像都读这里，留空则使用默认值。</span></div>
+            <div class="site-grid">
+                <div class="site-logo">
+                    <div class="site-logo-box"><img id="siteLogoImg" alt="站点 Logo"></div>
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="btnUploadLogo">上传 Logo</button>
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="btnResetLogo">恢复默认</button>
+                    <input type="file" id="fileLogo" accept="image/*" style="display:none;">
+                    <p class="muted-note" style="text-align:center;margin:8px 0 0;">建议正方形 PNG</p>
+                </div>
+                <div class="layui-form site-fields">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">医院名称</label>
+                        <div class="layui-input-block">
+                            <input type="text" id="siteName" class="layui-input" maxlength="40" placeholder="广药职附属医院">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">英文名称</label>
+                        <div class="layui-input-block">
+                            <input type="text" id="siteNameEn" class="layui-input" maxlength="80" placeholder="GYZY AFFILIATED HOSPITAL">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <div class="layui-input-block">
+                            <button type="button" class="layui-btn" id="btnSaveSite">保存站点信息</button>
+                            <button type="button" class="layui-btn layui-btn-primary" id="btnReloadSite">重新读取</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><b>首页轮播大图</b><span class="muted-note">拖动「≡」调整顺序，可替换、删除，至少保留一张；保存后前台刷新生效。</span></div>
+            <ul class="hero-list" id="heroList"><li class="sort-empty">加载中…</li></ul>
+            <div class="hero-ops">
+                <button type="button" class="layui-btn layui-btn-sm" id="btnAddHero">上传新图</button>
+                <button type="button" class="layui-btn layui-btn-sm layui-btn-normal" id="btnSaveHero">保存轮播</button>
+                <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="btnResetHero">恢复默认三张</button>
+                <input type="file" id="fileHero" accept="image/*" style="display:none;">
+                <span class="muted-note" id="heroTip">--</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><b>医院介绍 / 联系我们</b><span class="muted-note">前台服务导航里两个固定栏目的正文内容。</span></div>
             <div class="fp-tabs" id="fpTabs">
                 <button type="button" class="fp-tab active" data-code="intro">医院介绍</button>
                 <button type="button" class="fp-tab" data-code="contact">联系我们</button>
@@ -2110,6 +2344,19 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div class="page" id="page-roles">
+        <div class="toolbar">
+            <div class="layui-btn-container" style="margin:0;">
+                <button class="layui-btn layui-btn-sm" id="btnAddRole"><i class="layui-icon layui-icon-add-1"></i> 新增角色</button>
+                <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadRole"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
+            </div>
+            <div class="muted-note" style="flex:1 1 auto;">角色决定账号能看到哪些内容模块；普通管理员拥有分配权限与新建账号的能力，可按需下放。</div>
+        </div>
+        <div class="card">
+            <div class="role-list" id="roleList"><div class="m-empty">加载中…</div></div>
         </div>
     </div>
 
@@ -2356,9 +2603,9 @@
             <ul class="info-list">
                 <li><b>项目</b><span>广药职附属医院官网 demo（Spring Boot + MyBatis-Plus）</span></li>
                 <li><b>访问地址</b><span id="aboutHost">--</span></li>
-                <li><b>数据接口</b><span>/classList/listAll · /site/page · /site/pageList · /site/pageSave · /site/navOrder · /site/navSave · /department/list · /department/sort · /message/listAll · /message/board · /reply/list · /reply/adminAdd · /captcha · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/updateUser · /admin/resetPassword · /admin/deleteUser · /admin/deleteUsers · /admin/permissions · /admin/stats · /about/info · /about/changelog</span></li>
-                <li><b>数据表</b><span>hosi.class_list（自定义栏目）· hosi.site_page（固定页面正文）· hosi.department（科室导航）· hosi.site_config（导航顺序）· hosi.message（留言）· hosi.message_reply（回复）· hosi.admin_user（后台账号）· hosi.admin_permission（账号权限）</span></li>
-                <li><b>登录入口</b><span>/admin/login.html（默认 admin / 123456）</span></li>
+                <li><b>数据接口</b><span>/classList/listAll · /site/page · /site/pageList · /site/pageSave · /site/profile · /site/profileSave · /site/heroSave · /site/upload · /site/navOrder · /site/navSave · /department/list · /department/sort · /message/listAll · /message/board · /reply/list · /reply/adminAdd · /captcha · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/updateUser · /admin/resetPassword · /admin/deleteUser · /admin/deleteUsers · /admin/permissions · /admin/roles · /admin/roles/save · /admin/roles/delete · /admin/stats · /about/info · /about/changelog</span></li>
+                <li><b>数据表</b><span>hosi.class_list（自定义栏目）· hosi.site_page（固定页面正文）· hosi.department（科室导航）· hosi.site_config（站点名称 / Logo / 轮播图 / 导航顺序）· hosi.message（留言）· hosi.message_reply（回复）· hosi.admin_user（后台账号）· hosi.admin_role（角色与权限）</span></li>
+                <li><b>登录入口</b><span>/admin/login.html（演示账号 admin / doctor2 / doctor1，密码均为 123456）</span></li>
                 <li><b>后台入口</b><span>/admin</span></li>
             </ul>
         </div>
@@ -2371,7 +2618,7 @@
                 <li><b>数据库</b><span>MySQL 8.4（Docker 容器部署，库名 hosi，utf8mb4）</span></li>
                 <li><b>前端</b><span>LayUI 2.9.21 · 原生 HTML/CSS/JavaScript · 桌面端布局（侧栏可折叠）</span></li>
                 <li><b>构建</b><span>JDK 21 · Maven 3.9 · spring-boot-maven-plugin（build-info）</span></li>
-                <li><b>会话</b><span>HttpSession（ADMIN_USER），登录守卫 + 角色区分 ADMIN / STAFF</span></li>
+                <li><b>会话</b><span>HttpSession（ADMIN_USER），登录守卫 + 角色权限（超级管理员 / 普通管理员 / 其他用户及自定义角色）</span></li>
             </ul>
         </div>
 
@@ -2535,22 +2782,37 @@
 </script>
 
 <script type="text/html" id="barUserTpl">
-    {{# if (d.role !== 'ADMIN') { }}
-    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="perm"><i class="layui-icon layui-icon-set"></i> 权限</a>
-    {{# } }}
+    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="perm"><i class="layui-icon layui-icon-set"></i> 角色权限</a>
     <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="reset"><i class="layui-icon layui-icon-auz"></i> 重置密码</a>
-    {{# if (!d.current && d.role !== 'ADMIN') { }}
+    {{# if (!d.current && !d.isSuper) { }}
     <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
     {{# } }}
 </script>
 
 <script type="text/html" id="dlgPermTpl">
     <div class="perm-box">
-        <p class="perm-tip">勾选该账号可以进入并修改的内容管理模块；未勾选的模块在左侧菜单里不会显示，接口也会拒绝写入。</p>
+        <p class="perm-tip">这里调整的是该账号所属角色的内容模块权限；同一角色下的账号会一起生效，未勾选的模块在左侧菜单里不会显示，接口也会拒绝写入。</p>
         <div class="perm-list" id="permList"></div>
         <div class="dlg-footer">
             <button type="button" class="layui-btn layui-btn-sm btn-save" id="btnSavePerm">保存权限</button>
             <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel" id="btnCancelPerm">取消</button>
+        </div>
+    </div>
+</script>
+
+<script type="text/html" id="dlgRoleTpl">
+    <div class="perm-box" style="padding:18px 22px 0;">
+        <div class="layui-form-item">
+            <label class="layui-form-label">角色名称</label>
+            <div class="layui-input-block">
+                <input type="text" id="roleName" class="layui-input" maxlength="30" placeholder="例如：医生留言管理员">
+            </div>
+        </div>
+        <p class="perm-tip">勾选该角色可以进入并修改的内容模块。</p>
+        <div class="perm-list" id="rolePermList"></div>
+        <div class="dlg-footer">
+            <button type="button" class="layui-btn layui-btn-sm btn-save" id="btnSaveRole">保存角色</button>
+            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel" id="btnCancelRole">取消</button>
         </div>
     </div>
 </script>
@@ -2576,10 +2838,10 @@
             </div>
         </div>
         <div class="layui-form-item">
-            <label class="layui-form-label">角色权限</label>
+            <label class="layui-form-label">账号角色</label>
             <div class="layui-input-block">
-                <input type="radio" name="role" value="STAFF" title="普通管理员" checked>
-                <input type="radio" name="role" value="ADMIN" title="超级管理员">
+                <select name="roleId" class="layui-input user-role-sel"></select>
+                <div class="muted-note" style="margin-top:6px;">角色决定这个账号能看到的内容模块，可到「角色管理」里维护。</div>
             </div>
         </div>
         <div class="dlg-footer">
@@ -2707,8 +2969,9 @@
             $('#page-' + name).addClass('active');
             syncSide(name);
             if (name === 'users') loadUsers();
+            if (name === 'roles') loadRoles();
             if (name === 'message') loadMessages();
-            if (name === 'fixedPage') loadFixedPage();
+            if (name === 'fixedPage') loadSiteInfo();
             if (name === 'dept') loadDept();
 
             if (name === 'navOrder') loadNavOrder();
@@ -2816,6 +3079,7 @@
         var isPhone = $(window).width() < 768;
 
         var userRows = [];
+        var roleRows = [];
         var currentUser = '';
 
         var SELECT_CFG = {
@@ -2945,11 +3209,11 @@
                     var tag = d.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
                     return '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.username) + tag;
                 }},
-                {field: 'role', title: '角色权限', width: isPhone ? 108 : 140, align: 'center', templet: function (d) {
-                    if (d.role === 'ADMIN') {
-                        return '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>超级管理员</span>';
+                {field: 'roleName', title: '所属角色', width: isPhone ? 120 : 160, align: 'center', templet: function (d) {
+                    if (d.isSuper) {
+                        return '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(d.roleName || '超级管理员') + '</span>';
                     }
-                    return '<span class="role-tag role-staff">普通管理员</span>';
+                    return '<span class="role-tag role-staff">' + esc(d.roleName || '未分配角色') + '</span>';
                 }},
                 {title: '操作', width: isPhone ? 150 : 286, align: 'center', toolbar: '#barUserTpl', fixed: isPhone ? undefined : 'right'}
             ]],
@@ -2974,6 +3238,7 @@
                 .then(function (body) {
                     if (!body || body.success !== true) throw new Error((body && body.msg) || '加载失败');
                     userRows = body.data || [];
+                    roleRows = body.roles || [];
                     reloadTable('userTable', 'userTable', userTableData());
                     renderUserList();
                 })
@@ -3078,7 +3343,7 @@
         }
 
         function loadUserStats() {
-            if (currentRole !== 'ADMIN') {
+            if (!myCanManage) {
                 $('#statUserCard').hide();
                 return;
             }
@@ -4002,6 +4267,270 @@
                 });
         });
 
+        /* ===== 站点信息：名称 / Logo / 首页轮播 ===== */
+        var DEFAULT_LOGO = 'images/logo.png';
+        var siteLogo = DEFAULT_LOGO;
+        var heroItems = [];
+        var heroDragUrl = null;
+
+        function assetUrl(u) {
+            if (!u) return '';
+            if (/^(https?:)?\/\//.test(u) || u.charAt(0) === '/') return u;
+            return '../' + u.replace(/^\.\//, '');
+        }
+
+        function renderLogo(url) {
+            siteLogo = url || DEFAULT_LOGO;
+            $('#siteLogoImg').attr('src', assetUrl(siteLogo));
+        }
+
+        function loadSiteInfo() {
+            loadFixedPage();
+            fetch('/site/profile', {cache: 'no-store'})
+                .then(function (res) { return res.json(); })
+                .then(function (body) {
+                    if (!body || body.success !== true) throw new Error((body && body.msg) || '加载失败');
+                    var d = body.data || {};
+                    $('#siteName').val(d.name || '');
+                    $('#siteNameEn').val(d.nameEn || '');
+                    renderLogo(d.logo);
+                    heroItems = (body.heroes || []).slice();
+                    renderHeroList();
+                })
+                .catch(function (err) {
+                    layer.msg('站点信息加载失败：' + err.message, {icon: 2});
+                });
+        }
+
+        function saveSiteProfile() {
+            var name = $.trim($('#siteName').val());
+            var nameEn = $.trim($('#siteNameEn').val());
+            var btn = $('#btnSaveSite').prop('disabled', true).text('保存中…');
+            return post('/site/profileSave', {name: name, nameEn: nameEn, logo: siteLogo})
+                .then(function (body) {
+                    btn.prop('disabled', false).text('保存站点信息');
+                    if (body.success === false) {
+                        layer.msg(body.msg || '保存失败', {icon: 2});
+                        return;
+                    }
+                    var d = body.data || {};
+                    $('#siteName').val(d.name || '');
+                    $('#siteNameEn').val(d.nameEn || '');
+                    renderLogo(d.logo);
+                    layer.msg(body.msg || '站点信息已保存', {icon: 1});
+                })
+                .catch(function (err) {
+                    btn.prop('disabled', false).text('保存站点信息');
+                    layer.msg('保存失败：' + err.message, {icon: 2});
+                });
+        }
+
+        function uploadImage(file) {
+            var fd = new FormData();
+            fd.append('file', file);
+            return fetch('/site/upload', {method: 'POST', body: fd})
+                .then(function (res) { return res.json(); })
+                .then(function (body) {
+                    if (!body || body.success !== true) throw new Error((body && body.msg) || '上传失败');
+                    return body.url;
+                });
+        }
+
+        function renderHeroList() {
+            var html = '';
+            heroItems.forEach(function (url, i) {
+                html += '<li class="hero-item" draggable="true" data-url="' + esc(url) + '">' +
+                    '<img class="hero-thumb" src="' + esc(assetUrl(url)) + '" alt="轮播图 ' + (i + 1) + '">' +
+                    '<div class="hero-bar"><span class="sort-handle" title="拖动调整顺序">≡</span>' +
+                    '<span class="hero-index">第 ' + (i + 1) + ' 张</span>' +
+                    '<span class="hero-ops-cell">' +
+                    '<a data-hact="replace">替换</a>' +
+                    (heroItems.length > 1 ? '<a data-hact="del" class="danger">删除</a>' : '') +
+                    '</span></div></li>';
+            });
+            $('#heroList').html(html || '<li class="hero-tip">还没有轮播图，点「上传新图」添加。</li>');
+            $('#heroTip').text('共 ' + heroItems.length + ' 张 · 前台按顺序轮播');
+        }
+
+        $('#btnSaveSite').on('click', saveSiteProfile);
+        $('#btnReloadSite').on('click', loadSiteInfo);
+
+        $('#btnUploadLogo').on('click', function () {
+            $('#fileLogo').val('').trigger('click');
+        });
+
+        $('#fileLogo').on('change', function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            uploadImage(file).then(function (url) {
+                renderLogo(url);
+                return saveSiteProfile();
+            }).catch(function (err) {
+                layer.msg('上传失败：' + err.message, {icon: 2});
+            });
+        });
+
+        $('#btnResetLogo').on('click', function () {
+            renderLogo(DEFAULT_LOGO);
+            saveSiteProfile();
+        });
+
+        $('#btnAddHero').on('click', function () {
+            if (heroItems.length >= 6) {
+                layer.msg('最多 6 张轮播图', {icon: 0});
+                return;
+            }
+            $('#fileHero').val('').trigger('click');
+        });
+
+        $('#fileHero').on('change', function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            var btn = $('#btnAddHero').prop('disabled', true).text('上传中…');
+            uploadImage(file).then(function (url) {
+                heroItems.push(url);
+                renderHeroList();
+                return post('/site/heroSave', {images: heroItems});
+            }).then(function (body) {
+                btn.prop('disabled', false).text('上传新图');
+                if (body && body.success === false) {
+                    layer.msg(body.msg || '保存失败', {icon: 2});
+                    return;
+                }
+                heroItems = (body.heroes || heroItems).slice();
+                renderHeroList();
+                layer.msg('已添加并保存，前台刷新即可看到', {icon: 1});
+            }).catch(function (err) {
+                btn.prop('disabled', false).text('上传新图');
+                layer.msg('上传失败：' + err.message, {icon: 2});
+            });
+        });
+
+        $('#heroList').on('click', '[data-hact]', function () {
+            var $item = $(this).closest('.hero-item');
+            var url = String($item.data('url'));
+            var act = String($(this).data('hact'));
+            if (act === 'del') {
+                if (heroItems.length <= 1) {
+                    layer.msg('至少要保留一张轮播图', {icon: 0});
+                    return;
+                }
+                heroItems = heroItems.filter(function (x) { return x !== url; });
+                renderHeroList();
+                layer.msg('已移除，点「保存轮播」后生效', {icon: 1});
+            }
+            if (act === 'replace') {
+                var input = $('<input type="file" accept="image/*">');
+                input.on('change', function () {
+                    var file = this.files && this.files[0];
+                    if (!file) return;
+                    uploadImage(file).then(function (newUrl) {
+                        heroItems = heroItems.map(function (x) { return x === url ? newUrl : x; });
+                        renderHeroList();
+                        return post('/site/heroSave', {images: heroItems});
+                    }).then(function (body) {
+                        if (body && body.success === false) {
+                            layer.msg(body.msg || '保存失败', {icon: 2});
+                            return;
+                        }
+                        heroItems = (body.heroes || heroItems).slice();
+                        renderHeroList();
+                        layer.msg('已替换并保存', {icon: 1});
+                    }).catch(function (err) {
+                        layer.msg('替换失败：' + err.message, {icon: 2});
+                    });
+                });
+                input.trigger('click');
+            }
+        });
+
+        $('#heroList').on('dragstart', '.hero-item', function (e) {
+            heroDragUrl = String($(this).data('url'));
+            $(this).addClass('dragging');
+            if (e.originalEvent && e.originalEvent.dataTransfer) {
+                e.originalEvent.dataTransfer.effectAllowed = 'move';
+                try {
+                    e.originalEvent.dataTransfer.setData('text/plain', heroDragUrl);
+                } catch (err) {
+                }
+            }
+        });
+
+        $('#heroList').on('dragend', '.hero-item', function () {
+            heroDragUrl = null;
+            $('#heroList .hero-item').removeClass('dragging');
+        });
+
+        $('#heroList').on('dragover', '.hero-item', function (e) {
+            e.preventDefault();
+            var self = this;
+            var dragging = $('#heroList .hero-item.dragging')[0];
+            if (!dragging || dragging === self) return;
+            var rect = self.getBoundingClientRect();
+            var after = (e.originalEvent.clientX - rect.left) > rect.width / 2;
+            if (after) {
+                $(self).after(dragging);
+            } else {
+                $(self).before(dragging);
+            }
+        });
+
+        $('#heroList').on('drop', function (e) {
+            e.preventDefault();
+            var order = [];
+            $('#heroList .hero-item').each(function () {
+                order.push(String($(this).data('url')));
+            });
+            heroItems = order;
+            renderHeroList();
+        });
+
+        $('#btnSaveHero').on('click', function () {
+            if (!heroItems.length) {
+                layer.msg('至少要保留一张轮播图', {icon: 0});
+                return;
+            }
+            var btn = $(this).prop('disabled', true).text('保存中…');
+            post('/site/heroSave', {images: heroItems})
+                .then(function (body) {
+                    btn.prop('disabled', false).text('保存轮播');
+                    if (body.success === false) {
+                        layer.msg(body.msg || '保存失败', {icon: 2});
+                        return;
+                    }
+                    heroItems = (body.heroes || heroItems).slice();
+                    renderHeroList();
+                    layer.msg(body.msg || '轮播图已保存', {icon: 1});
+                })
+                .catch(function (err) {
+                    btn.prop('disabled', false).text('保存轮播');
+                    layer.msg('保存失败：' + err.message, {icon: 2});
+                });
+        });
+
+        $('#btnResetHero').on('click', function () {
+            layer.confirm('恢复为默认的三张轮播图吗？自定义上传的图片不会删除，只是不再使用。', {
+                title: '恢复默认',
+                icon: 3,
+                btn: ['恢复', '取消']
+            }, function (idx) {
+                layer.close(idx);
+                post('/site/heroSave', {reset: true})
+                    .then(function (body) {
+                        if (body.success === false) {
+                            layer.msg(body.msg || '恢复失败', {icon: 2});
+                            return;
+                        }
+                        heroItems = (body.heroes || []).slice();
+                        renderHeroList();
+                        layer.msg('已恢复默认轮播图', {icon: 1});
+                    })
+                    .catch(function (err) {
+                        layer.msg('恢复失败：' + err.message, {icon: 2});
+                    });
+            });
+        });
+
         /* ===== 科室导航 ===== */
         var deptRows = [];
 
@@ -4562,15 +5091,27 @@
             if (act === 'logout') logout();
         });
 
+        function roleOptionsHtml(selectedId) {
+            var html = '';
+            roleRows.forEach(function (r) {
+                var sel = String(r.id) === String(selectedId) ? ' selected' : '';
+                var tag = r.isSuper ? '（全部功能）' : (r.canManage ? '（可管理账号与角色）' : '');
+                html += '<option value="' + esc(r.id) + '"' + sel + '>' + esc(r.name + tag) + '</option>';
+            });
+            return html;
+        }
+
         function openUserForm() {
             layer.open({
                 type: 1,
                 title: '新增后台账号',
-                area: dlgArea('520px', '480px'),
+                area: dlgArea('520px', '500px'),
                 shadeClose: false,
                 content: $('#dlgUserTpl').html(),
                 success: function (layero, index) {
                     form.render(null, 'userForm');
+                    var $roleSel = layero.find('.user-role-sel');
+                    $roleSel.html(roleOptionsHtml(''));
                     layero.find('.btn-cancel').on('click', function () {
                         layer.close(index);
                     });
@@ -4578,7 +5119,7 @@
                         var username = $.trim(layero.find('input[name=username]').val());
                         var pwd = $.trim(layero.find('input[name=password]').val());
                         var pwd2 = $.trim(layero.find('input[name=password2]').val());
-                        var role = layero.find('input[name=role]:checked').val() || 'STAFF';
+                        var roleId = $roleSel.val();
                         if (!username) {
                             layer.msg('请填写登录账号', {icon: 0});
                             return;
@@ -4591,9 +5132,18 @@
                             layer.msg('两次输入的密码不一致', {icon: 2});
                             return;
                         }
+                        if (!roleId) {
+                            layer.msg('请选择账号角色', {icon: 0});
+                            return;
+                        }
                         var btn = $(this).prop('disabled', true).text('保存中…');
-                        post('/admin/addUser', {username: username, password: pwd, role: role})
+                        post('/admin/addUser', {username: username, password: pwd, roleId: roleId})
                             .then(function (body) {
+                                if (body.success === false) {
+                                    btn.prop('disabled', false).text('保存');
+                                    layer.msg(body.msg || '新增失败', {icon: 2});
+                                    return;
+                                }
                                 layer.close(index);
                                 layer.msg(body.msg || '账号已新增', {icon: 1});
                                 loadUsers();
@@ -4613,9 +5163,9 @@
                 '<div class="layui-input-block"><input type="text" id="euName" class="layui-input" maxlength="50"></div></div>' +
                 '<div class="layui-form-item"><label class="layui-form-label">新密码</label>' +
                 '<div class="layui-input-block"><input type="password" id="euPwd" class="layui-input" maxlength="50" placeholder="留空则保持原密码"></div></div>' +
-                '<div class="layui-form-item"><label class="layui-form-label">角色权限</label>' +
-                '<div class="layui-input-block"><input type="text" class="layui-input" readonly value="' +
-                (row.role === 'ADMIN' ? '超级管理员' : '普通管理员') + '"></div></div>' +
+                '<div class="layui-form-item"><label class="layui-form-label">账号角色</label>' +
+                '<div class="layui-input-block"><select id="euRole" class="layui-input">' +
+                roleOptionsHtml(row.roleId) + '</select></div></div>' +
                 '</div><div class="dlg-footer"><button type="button" class="layui-btn layui-btn-primary btn-cancel">取消</button>' +
                 '<button type="button" class="layui-btn btn-save">保存</button></div>';
             layer.open({
@@ -4632,13 +5182,19 @@
                     layero.find('.btn-save').on('click', function () {
                         var username = $.trim(layero.find('#euName').val());
                         var pwd = $.trim(layero.find('#euPwd').val());
+                        var roleId = layero.find('#euRole').val();
                         if (!username) {
                             layer.msg('登录账号不能为空', {icon: 0});
                             return;
                         }
                         var btn = $(this).prop('disabled', true).text('保存中…');
-                        post('/admin/updateUser', {id: row.id, username: username, password: pwd})
+                        post('/admin/updateUser', {id: row.id, username: username, password: pwd, roleId: roleId})
                             .then(function (body) {
+                                if (body.success === false) {
+                                    btn.prop('disabled', false).text('保存');
+                                    layer.msg(body.msg || '更新失败', {icon: 2});
+                                    return;
+                                }
                                 layer.close(index);
                                 layer.msg(body.msg || '账号已更新', {icon: 1});
                                 loadUsers();
@@ -4658,7 +5214,7 @@
         /* ===== 权限分配（仅超级管理员） ===== */
         function permOptionList() {
             return permOptions.length ? permOptions : [
-                {key: 'fixedPage', label: '介绍与联系'},
+                {key: 'fixedPage', label: '站点信息'},
                 {key: 'dept', label: '科室导航'},
                 {key: 'classList', label: '自定义栏目'},
                 {key: 'navOrder', label: '导航排序'},
@@ -4669,52 +5225,70 @@
         }
 
         function openPermForm(row) {
-            if (row.role === 'ADMIN') {
+            if (row.isSuper) {
                 layer.msg('超级管理员默认拥有全部权限，无需分配', {icon: 0});
                 return;
             }
-            var chosen = Array.isArray(row.perms) ? row.perms.slice() : [];
-            layer.open({
-                type: 1,
-                title: '分配权限 · ' + esc(row.username),
-                area: dlgArea('560px', '480px'),
-                shadeClose: false,
-                content: $('#dlgPermTpl').html(),
-                success: function (layero, index) {
-                    var $list = layero.find('#permList');
-                    var html = '';
-                    permOptionList().forEach(function (opt) {
-                        var on = chosen.indexOf(opt.key) >= 0;
-                        html += '<label class="perm-item' + (on ? ' checked' : '') + '">' +
-                            '<input type="checkbox" value="' + esc(opt.key) + '"' + (on ? ' checked' : '') + '>' +
-                            '<span>' + esc(opt.label) + '</span></label>';
-                    });
-                    $list.html(html);
-                    $list.on('change', 'input[type=checkbox]', function () {
-                        $(this).closest('.perm-item').toggleClass('checked', this.checked);
-                    });
-                    layero.find('#btnCancelPerm').on('click', function () {
-                        layer.close(index);
-                    });
-                    layero.find('#btnSavePerm').on('click', function () {
-                        var keys = [];
-                        $list.find('input[type=checkbox]:checked').each(function () {
-                            keys.push(this.value);
-                        });
-                        var btn = $(this).prop('disabled', true).text('保存中…');
-                        post('/admin/permissions', {userId: row.id, keys: keys})
-                            .then(function (body) {
-                                layer.close(index);
-                                layer.msg(body.msg || '权限已保存', {icon: 1});
-                                loadUsers();
-                            })
-                            .catch(function (err) {
-                                btn.prop('disabled', false).text('保存权限');
-                                layer.msg(err.message, {icon: 2});
+            fetch('/admin/permissions?userId=' + encodeURIComponent(row.id), {cache: 'no-store'})
+                .then(function (res) { return res.json(); })
+                .then(function (body) {
+                    if (!body || body.success !== true) {
+                        layer.msg((body && body.msg) || '权限读取失败', {icon: 2});
+                        return;
+                    }
+                    var chosen = Array.isArray(body.data) ? body.data.slice() : [];
+                    var options = Array.isArray(body.options) && body.options.length ? body.options : permOptionList();
+                    layer.open({
+                        type: 1,
+                        title: '角色权限 · ' + esc(body.roleName || row.roleName || ''),
+                        area: dlgArea('560px', '480px'),
+                        shadeClose: false,
+                        content: $('#dlgPermTpl').html(),
+                        success: function (layero, index) {
+                            var $list = layero.find('#permList');
+                            var html = '';
+                            options.forEach(function (opt) {
+                                var on = chosen.indexOf(opt.key) >= 0;
+                                html += '<label class="perm-item' + (on ? ' checked' : '') + '">' +
+                                    '<input type="checkbox" value="' + esc(opt.key) + '"' + (on ? ' checked' : '') + '>' +
+                                    '<span>' + esc(opt.label) + '</span></label>';
                             });
+                            $list.html(html);
+                            $list.on('change', 'input[type=checkbox]', function () {
+                                $(this).closest('.perm-item').toggleClass('checked', this.checked);
+                            });
+                            layero.find('#btnCancelPerm').on('click', function () {
+                                layer.close(index);
+                            });
+                            layero.find('#btnSavePerm').on('click', function () {
+                                var keys = [];
+                                $list.find('input[type=checkbox]:checked').each(function () {
+                                    keys.push(this.value);
+                                });
+                                var btn = $(this).prop('disabled', true).text('保存中…');
+                                post('/admin/permissions', {userId: row.id, keys: keys})
+                                    .then(function (res2) {
+                                        if (res2.success === false) {
+                                            btn.prop('disabled', false).text('保存权限');
+                                            layer.msg(res2.msg || '保存失败', {icon: 2});
+                                            return;
+                                        }
+                                        layer.close(index);
+                                        layer.msg(res2.msg || '权限已保存', {icon: 1});
+                                        loadUsers();
+                                        loadRoles();
+                                    })
+                                    .catch(function (err) {
+                                        btn.prop('disabled', false).text('保存权限');
+                                        layer.msg(err.message, {icon: 2});
+                                    });
+                            });
+                        }
                     });
-                }
-            });
+                })
+                .catch(function (err) {
+                    layer.msg('权限读取失败：' + err.message, {icon: 2});
+                });
         }
 
         table.on('tool(userTable)', function (obj) {
@@ -4772,35 +5346,169 @@
         function renderUserList() {
             var html = '';
             userRows.forEach(function (u) {
-                var roleTag = u.role === 'ADMIN'
-                    ? '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>超级管理员</span>'
-                    : '<span class="role-tag role-staff">普通管理员</span>';
+                var roleTag = u.isSuper
+                    ? '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(u.roleName || '超级管理员') + '</span>'
+                    : '<span class="role-tag role-staff">' + esc(u.roleName || '未分配角色') + '</span>';
                 var cur = u.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
                 html += '<div class="m-card">' +
                     '<div class="m-title"><i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i>' +
                     esc(u.username) + cur + '</div>' +
                     '<div class="m-body">' + roleTag + ' <span class="m-id">ID ' + esc(u.id) + '</span></div>' +
                     '<div class="m-actions">' +
-                    (u.role === 'ADMIN' ? '' :
-                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-uact="perm" data-uid="' + esc(u.id) + '">权限</a>') +
+                    (u.isSuper ? '' :
+                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-uact="perm" data-uid="' + esc(u.id) + '">角色权限</a>') +
                     '<a class="layui-btn layui-btn-xs layui-btn-normal" data-uact="reset" data-uid="' + esc(u.id) + '">重置密码</a>' +
-                    (u.current || u.role === 'ADMIN' ? '' :
+                    (u.current || u.isSuper ? '' :
                         '<a class="layui-btn layui-btn-xs layui-btn-danger" data-uact="del" data-uid="' + esc(u.id) + '">删除</a>') +
                     '</div></div>';
             });
             $('#userList').html(html || '<div class="m-empty">暂无后台账号，点击「新增后台账号」创建</div>');
         }
 
+        /* ===== 角色管理 ===== */
+        var roleCards = [];
+
+        function loadRoles() {
+            fetch('/admin/roles', {cache: 'no-store'})
+                .then(function (res) { return res.json(); })
+                .then(function (body) {
+                    if (!body || body.success !== true) throw new Error((body && body.msg) || '加载失败');
+                    roleCards = body.data || [];
+                    if (Array.isArray(body.permOptions) && body.permOptions.length) permOptions = body.permOptions;
+                    renderRoleCards();
+                })
+                .catch(function (err) {
+                    $('#roleList').html('<div class="m-empty">角色加载失败：' + esc(err.message) + '</div>');
+                });
+        }
+
+        function renderRoleCards() {
+            var html = '';
+            roleCards.forEach(function (r) {
+                var tags = r.builtin ? '<span class="sort-tag">内置</span>' : '<span class="sort-tag">自定义</span>';
+                if (r.canManage) tags += ' <span class="sort-tag">可管理账号</span>';
+                html += '<div class="role-card">' +
+                    '<div style="flex:1 1 320px;min-width:240px;">' +
+                    '<div class="role-name">' + esc(r.name) + ' ' + tags + '</div>' +
+                    '<div class="role-meta">权限：' + esc(r.permsLabel) + '<br>账号：' + esc(r.userCount) + ' 个</div>' +
+                    '</div>' +
+                    '<div class="role-actions">' +
+                    (r.isSuper ? '<span class="muted-note">固定角色，不可修改</span>' :
+                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-ract="edit" data-rid="' + esc(r.id) + '">编辑名称与权限</a>') +
+                    (!r.builtin && !r.isSuper ?
+                        '<a class="layui-btn layui-btn-xs layui-btn-danger" data-ract="del" data-rid="' + esc(r.id) + '">删除</a>' : '') +
+                    '</div></div>';
+            });
+            $('#roleList').html(html || '<div class="m-empty">暂无角色</div>');
+        }
+
+        function openRoleForm(row) {
+            if (row && row.isSuper) {
+                layer.msg('超级管理员角色固定拥有全部权限，不可修改', {icon: 0});
+                return;
+            }
+            var options = permOptionList();
+            var chosen = row && Array.isArray(row.perms) ? row.perms.slice() : [];
+            var lockedEditor = !!(row && row.code === 'EDITOR');
+            layer.open({
+                type: 1,
+                title: row ? '编辑角色 · ' + esc(row.name) : '新增角色',
+                area: dlgArea('560px', '520px'),
+                shadeClose: false,
+                content: $('#dlgRoleTpl').html(),
+                success: function (layero, index) {
+                    layero.find('#roleName').val(row ? row.name : '');
+                    var html = '';
+                    options.forEach(function (opt) {
+                        var on = lockedEditor || chosen.indexOf(opt.key) >= 0;
+                        html += '<label class="perm-item' + (on ? ' checked' : '') + '">' +
+                            '<input type="checkbox" value="' + esc(opt.key) + '"' + (on ? ' checked' : '') +
+                            (lockedEditor ? ' disabled' : '') + '>' +
+                            '<span>' + esc(opt.label) + '</span></label>';
+                    });
+                    layero.find('#rolePermList').html(html);
+                    if (lockedEditor) {
+                        layero.find('#rolePermList').before('<p class="muted-note" style="margin:0 0 8px;">普通管理员角色默认拥有全部内容模块，只可修改名称。</p>');
+                    }
+                    layero.find('#rolePermList').on('change', 'input[type=checkbox]', function () {
+                        $(this).closest('.perm-item').toggleClass('checked', this.checked);
+                    });
+                    layero.find('#btnCancelRole').on('click', function () {
+                        layer.close(index);
+                    });
+                    layero.find('#btnSaveRole').on('click', function () {
+                        var name = $.trim(layero.find('#roleName').val());
+                        if (!name) {
+                            layer.msg('请填写角色名称', {icon: 0});
+                            return;
+                        }
+                        var perms = [];
+                        layero.find('#rolePermList input[type=checkbox]:checked').each(function () {
+                            perms.push(this.value);
+                        });
+                        var btn = $(this).prop('disabled', true).text('保存中…');
+                        post('/admin/roles/save', {id: row ? row.id : '', name: name, perms: perms})
+                            .then(function (body) {
+                                if (body.success === false) {
+                                    btn.prop('disabled', false).text('保存角色');
+                                    layer.msg(body.msg || '保存失败', {icon: 2});
+                                    return;
+                                }
+                                layer.close(index);
+                                layer.msg(body.msg || '角色已保存', {icon: 1});
+                                loadRoles();
+                                loadUsers();
+                            })
+                            .catch(function (err) {
+                                btn.prop('disabled', false).text('保存角色');
+                                layer.msg('保存失败：' + err.message, {icon: 2});
+                            });
+                    });
+                }
+            });
+        }
+
+        $('#btnAddRole').on('click', function () {
+            openRoleForm(null);
+        });
+
+        $('#btnReloadRole').on('click', loadRoles);
+
+        $('#roleList').on('click', '[data-ract]', function () {
+            var id = String($(this).data('rid'));
+            var row = roleCards.filter(function (r) { return String(r.id) === id; })[0];
+            if (!row) return;
+            if ($(this).data('ract') === 'edit') openRoleForm(row);
+            if ($(this).data('ract') === 'del') {
+                layer.confirm('确定删除角色「' + esc(row.name) + '」吗？角色下的账号需要先调整到别的角色。', {
+                    title: '删除确认',
+                    icon: 3,
+                    btn: ['确定删除', '取消']
+                }, function (idx) {
+                    layer.close(idx);
+                    post('/admin/roles/delete', {id: row.id}).then(function (body) {
+                        layer.msg(body.msg || (body.success ? '角色已删除' : '删除失败'), {icon: body.success ? 1 : 2});
+                        if (body.success) loadRoles();
+                    }).catch(function (err) {
+                        layer.msg(err.message, {icon: 2});
+                    });
+                });
+            }
+        });
+
         var currentRole = '';
+        var currentRoleName = '';
         var myPerms = [];
         var myIsSuper = false;
+        var myCanManage = false;
         var permOptions = [];
         var PERM_KEYS = ['fixedPage', 'dept', 'classList', 'navOrder', 'health', 'notice', 'message'];
 
         /* 按权限显示内容管理菜单，没权限的模块直接不出现 */
-        function applyPerms(perms, isSuper, options) {
+        function applyPerms(perms, isSuper, options, canManage) {
             if (Array.isArray(perms)) myPerms = perms;
             if (typeof isSuper === 'boolean') myIsSuper = isSuper;
+            if (typeof canManage === 'boolean') myCanManage = canManage;
             if (Array.isArray(options) && options.length) permOptions = options;
             var anyContent = false;
             PERM_KEYS.forEach(function (key) {
@@ -4814,31 +5522,35 @@
 
         function canUse(name) {
             if (name === 'about' || name === 'account' || name === 'dashboard') return true;
-            if (name === 'users') return currentRole === 'ADMIN';
+            if (name === 'users' || name === 'roles') return myCanManage;
             if (PERM_KEYS.indexOf(name) < 0) return true;
             return myIsSuper || myPerms.indexOf(name) >= 0;
         }
 
-        function setUser(name, role) {
-            if (role !== undefined) currentRole = role;
+        function setUser(name, role, roleName, canManage) {
+            if (role !== undefined && role !== null) currentRole = role;
+            if (roleName !== undefined && roleName !== null) currentRoleName = roleName;
+            if (typeof canManage === 'boolean') myCanManage = canManage;
             currentUser = name;
             $('#adminName').text(name);
             $('#welcomeName').text(name);
             $('#accCurrent').val(name);
             $('#accUsername').val(name);
-            $('#accRole').val(currentRole === 'ADMIN' ? '超级管理员（拥有全部权限）' : '普通管理员');
+            $('#accRole').val(currentRoleName + (myIsSuper ? '（全部功能）' : (myCanManage ? '（可管理账号与角色）' : '')));
             applyRole();
         }
 
         function applyRole() {
-            var admin = currentRole === 'ADMIN';
-            $('#menuUsers').toggle(admin);
-            $('#btnAddUser').toggle(admin);
-            $('#statUserCard').toggle(admin);
-            if (!admin && $('#page-users').hasClass('active')) {
+            var manage = myCanManage;
+            $('#menuUsers').toggle(manage);
+            $('#menuRoles').toggle(manage);
+            $('#btnAddUser').toggle(manage);
+            $('#btnAddRole').toggle(manage);
+            $('#statUserCard').toggle(manage);
+            if (!manage && ($('#page-users').hasClass('active') || $('#page-roles').hasClass('active'))) {
                 goPage('dashboard');
             }
-            if (admin) loadUserStats();
+            if (manage) loadUserStats();
         }
 
         $('#btnSaveAccount').on('click', function () {
@@ -5189,8 +5901,8 @@
                     location.replace('login.html');
                     return;
                 }
-                setUser(data.username || 'admin', data.role || '');
-                applyPerms(data.perms, data.isSuper === true, data.permOptions);
+                applyPerms(data.perms, data.isSuper === true, data.permOptions, data.canManage === true);
+                setUser(data.username || 'admin', data.role || '', data.roleName || '', data.canManage === true);
                 loadData();
                 loadMessages();
                 loadContentStats();
@@ -5208,7 +5920,7 @@
         setInterval(function () {
             if (!$('#page-dashboard').hasClass('active')) return;
             refreshDashOnly();
-            if (currentRole === 'ADMIN') loadUserStats();
+            if (myCanManage) loadUserStats();
         }, 10000);
     });
 </script>

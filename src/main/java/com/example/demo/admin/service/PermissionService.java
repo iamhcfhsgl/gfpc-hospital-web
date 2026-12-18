@@ -2,9 +2,11 @@ package com.example.demo.admin.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.demo.admin.entity.AdminPermission;
+import com.example.demo.admin.entity.AdminRole;
 import com.example.demo.admin.entity.AdminUser;
 import com.example.demo.admin.mapper.AdminPermissionMapper;
 import com.example.demo.admin.mapper.AdminUserMapper;
+import com.example.demo.admin.support.AdminPerms;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpSession;
@@ -13,14 +15,14 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * 后台权限读写：超级管理员默认拥有全部权限，普通管理员按 admin_permission 表分配。
+ * 后台权限判定：权限挂在角色上，超级管理员与普通管理员都具备管理能力，
+ * 其他用户只拥有角色勾选的内容模块。
  *
  * @author anxy
  * @since 2026-12-17
@@ -31,17 +33,7 @@ public class PermissionService {
     public static final String SESSION_KEY = "ADMIN_USER";
 
     /** 可分配的内容管理权限，key 与后台菜单 data-page 一致 */
-    public static final Map<String, String> OPTIONS = new LinkedHashMap<>();
-
-    static {
-        OPTIONS.put("fixedPage", "介绍与联系");
-        OPTIONS.put("dept", "科室导航");
-        OPTIONS.put("classList", "自定义栏目");
-        OPTIONS.put("navOrder", "导航排序");
-        OPTIONS.put("health", "健康资讯");
-        OPTIONS.put("notice", "公告管理");
-        OPTIONS.put("message", "留言管理");
-    }
+    public static final Map<String, String> OPTIONS = AdminPerms.OPTIONS;
 
     @Resource
     private AdminUserMapper adminUserMapper;
@@ -49,15 +41,11 @@ public class PermissionService {
     @Resource
     private AdminPermissionMapper adminPermissionMapper;
 
+    @Resource
+    private RoleService roleService;
+
     public List<Map<String, String>> options() {
-        List<Map<String, String>> list = new ArrayList<>();
-        OPTIONS.forEach((key, label) -> {
-            Map<String, String> item = new LinkedHashMap<>();
-            item.put("key", key);
-            item.put("label", label);
-            list.add(item);
-        });
-        return list;
+        return AdminPerms.optionList();
     }
 
     public AdminUser current(HttpSession session) {
@@ -69,10 +57,22 @@ public class PermissionService {
                 .eq(AdminUser::getUsername, String.valueOf(name).trim()));
     }
 
-    public boolean isSuper(AdminUser user) {
-        return user != null && "ADMIN".equals(user.getRole());
+    public AdminRole roleOf(AdminUser user) {
+        return roleService.roleOf(user);
     }
 
+    public boolean isSuper(AdminUser user) {
+        return roleService.isSuper(roleService.roleOf(user));
+    }
+
+    /** 是否具备账号与角色管理能力（超级管理员与普通管理员） */
+    public boolean isManager(AdminUser user) {
+        return user != null && roleService.canManage(roleService.roleOf(user));
+    }
+
+    /**
+     * 历史遗留的按人分配的权限（admin_permission），仅用于迁移期兜底
+     */
     public Set<String> keysOf(Long userId) {
         Set<String> keys = new LinkedHashSet<>();
         if (userId == null) {
@@ -89,41 +89,47 @@ public class PermissionService {
     }
 
     /**
-     * 实际生效的权限：超级管理员返回全部
+     * 实际生效的内容模块权限
      */
     public Set<String> effective(AdminUser user) {
-        if (isSuper(user)) {
-            return new LinkedHashSet<>(OPTIONS.keySet());
+        if (user == null) {
+            return new LinkedHashSet<>();
         }
-        return keysOf(user == null ? null : user.getId());
+        AdminRole role = roleService.roleOf(user);
+        Set<String> keys = roleService.permsOf(role);
+        if (keys.isEmpty()) {
+            keys = keysOf(user.getId());
+        }
+        return keys;
     }
 
     public boolean can(AdminUser user, String key) {
         if (user == null) {
             return false;
         }
-        return isSuper(user) || keysOf(user.getId()).contains(key);
+        if (AdminPerms.USER.equals(key) || AdminPerms.ROLE.equals(key)) {
+            return isManager(user);
+        }
+        if (isSuper(user)) {
+            return true;
+        }
+        return effective(user).contains(key);
     }
 
     /**
-     * 覆盖式保存某个普通管理员的权限
+     * 覆盖式保存某个普通管理员的权限（兼容旧接口，写入其角色）
      */
     public void save(Long userId, Collection<String> keys) {
-        adminPermissionMapper.delete(new LambdaQueryWrapper<AdminPermission>()
-                .eq(AdminPermission::getUserId, userId));
-        if (keys == null) {
+        if (userId == null) {
             return;
         }
-        Set<String> unique = new LinkedHashSet<>(keys);
-        for (String key : unique) {
-            if (!OPTIONS.containsKey(key)) {
-                continue;
-            }
-            AdminPermission row = new AdminPermission();
-            row.setUserId(userId);
-            row.setPermKey(key);
-            adminPermissionMapper.insert(row);
+        AdminUser user = adminUserMapper.selectById(userId);
+        AdminRole role = roleService.roleOf(user);
+        if (role == null || roleService.isSuper(role)) {
+            return;
         }
+        role.setPerms(AdminPerms.join(keys));
+        roleService.save(role);
     }
 
     public void removeByUser(Long userId) {

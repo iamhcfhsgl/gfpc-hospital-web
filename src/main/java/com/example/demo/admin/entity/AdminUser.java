@@ -34,8 +34,13 @@ public class AdminUser implements Serializable {
     private String password;
 
     /**
-     * 账号角色：ADMIN 超级管理员，STAFF 普通管理员
+     * 账号角色（兼容字段）：ADMIN 超级管理员，STAFF 其他用户。
+     * 真正的角色信息看 roleId。
      */
     @TableField("role")
     private String role;
+
+    /** 角色 ID，对应 admin_role 表 */
+    @TableField("role_id")
+    private Long roleId;
 }

@@ -1,9 +1,12 @@
 package com.example.demo.admin.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.example.demo.admin.entity.AdminRole;
 import com.example.demo.admin.entity.AdminUser;
 import com.example.demo.admin.service.IAdminUserService;
 import com.example.demo.admin.service.PermissionService;
+import com.example.demo.admin.service.RoleService;
+import com.example.demo.admin.support.AdminPerms;
 import com.example.demo.admin.support.PasswordUtil;
 import com.example.demo.captcha.CaptchaUtil;
 
@@ -19,9 +22,19 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+/**
+ * 后台账号与权限接口：超级管理员与普通管理员可以管理账号，
+ * 其他用户只能维护自己的账号信息。
+ *
+ * @author anxy
+ * @since 2026-12-16
+ */
 @RestController
 @RequestMapping("/admin")
 public class AdminController {
@@ -33,6 +46,9 @@ public class AdminController {
 
     @Resource
     private PermissionService permissionService;
+
+    @Resource
+    private RoleService roleService;
 
     /**
      * 登录（需图形验证码）
@@ -84,18 +100,22 @@ public class AdminController {
     public Map<String, Object> current(HttpSession session) {
         Object username = session.getAttribute(SESSION_KEY);
         AdminUser user = username == null ? null : findByUsername(String.valueOf(username));
+        AdminRole role = roleService.roleOf(user);
         Map<String, Object> result = new HashMap<>();
-        result.put("success", username != null);
+        result.put("success", username != null && user != null);
         result.put("username", username == null ? "" : username);
         result.put("role", user == null ? "" : user.getRole());
+        result.put("roleId", role == null ? null : role.getId());
+        result.put("roleName", role == null ? "" : role.getRoleName());
         result.put("isSuper", permissionService.isSuper(user));
+        result.put("canManage", permissionService.isManager(user));
         result.put("perms", new ArrayList<>(permissionService.effective(user)));
         result.put("permOptions", permissionService.options());
         return result;
     }
 
     /**
-     * 读取某个普通管理员的权限（仅超级管理员）
+     * 读取某个账号所属角色的权限
      */
     @GetMapping("/permissions")
     public Map<String, Object> permissions(Long userId, HttpSession session) {
@@ -104,24 +124,30 @@ public class AdminController {
         if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
-        if (!permissionService.isSuper(me)) {
-            return fail(result, "仅超级管理员可分配权限");
+        if (!permissionService.isManager(me)) {
+            return fail(result, "没有分配权限的资格");
         }
         AdminUser target = userId == null ? null : adminUserService.getById(userId);
         if (target == null) {
             return fail(result, "账号不存在");
         }
+        if (!canTouch(me, target)) {
+            return fail(result, "不能查看超级管理员账号");
+        }
+        AdminRole role = roleService.roleOf(target);
         result.put("success", true);
         result.put("userId", target.getId());
         result.put("username", target.getUsername());
+        result.put("roleId", role == null ? null : role.getId());
+        result.put("roleName", role == null ? "" : role.getRoleName());
         result.put("isSuper", permissionService.isSuper(target));
-        result.put("data", new ArrayList<>(permissionService.keysOf(target.getId())));
+        result.put("data", new ArrayList<>(roleService.permsOf(role)));
         result.put("options", permissionService.options());
         return result;
     }
 
     /**
-     * 保存某个普通管理员的权限（仅超级管理员）
+     * 保存某个账号所属角色的权限
      */
     @PostMapping("/permissions")
     @SuppressWarnings("unchecked")
@@ -131,15 +157,22 @@ public class AdminController {
         if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
-        if (!permissionService.isSuper(me)) {
-            return fail(result, "仅超级管理员可分配权限");
+        if (!permissionService.isManager(me)) {
+            return fail(result, "没有分配权限的资格");
         }
         Long userId = parseLong(body.get("userId") == null ? null : String.valueOf(body.get("userId")));
         AdminUser target = userId == null ? null : adminUserService.getById(userId);
         if (target == null) {
             return fail(result, "账号不存在");
         }
-        if (permissionService.isSuper(target)) {
+        if (!canTouch(me, target)) {
+            return fail(result, "不能修改超级管理员账号");
+        }
+        AdminRole role = roleService.roleOf(target);
+        if (role == null) {
+            return fail(result, "账号还没有绑定角色");
+        }
+        if (roleService.isSuper(role)) {
             return fail(result, "超级管理员默认拥有全部权限，无需分配");
         }
         List<String> keys = new ArrayList<>();
@@ -151,9 +184,10 @@ public class AdminController {
                 }
             }
         }
-        permissionService.save(target.getId(), keys);
+        role.setPerms(AdminPerms.join(keys));
+        roleService.save(role);
         result.put("success", true);
-        result.put("msg", "权限已保存");
+        result.put("msg", "权限已保存，角色下的账号下次刷新即可生效");
         return result;
     }
 
@@ -211,46 +245,56 @@ public class AdminController {
     }
 
     /**
-     * 后台账号列表（仅超级管理员）
+     * 后台账号列表（具备管理能力的角色可见，其他用户看不到超级管理员之外无权限的账号）
      */
     @GetMapping("/users")
     public Map<String, Object> users(HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        String role = loginRole(session);
-        if (role == null) {
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
-        if (!"ADMIN".equals(role)) {
-            return fail(result, "仅超级管理员可查看账号列表");
+        if (!permissionService.isManager(me)) {
+            return fail(result, "没有查看账号列表的权限");
         }
-        String loginName = String.valueOf(session.getAttribute(SESSION_KEY));
+        boolean superMe = permissionService.isSuper(me);
         List<Map<String, Object>> list = new ArrayList<>();
         for (AdminUser user : adminUserService.list(new LambdaQueryWrapper<AdminUser>().orderByAsc(AdminUser::getId))) {
+            AdminRole role = roleService.roleOf(user);
+            boolean isSuperUser = roleService.isSuper(role);
+            if (isSuperUser && !superMe) {
+                continue;
+            }
             Map<String, Object> item = new HashMap<>();
             item.put("id", user.getId());
             item.put("username", user.getUsername());
             item.put("role", user.getRole());
-            item.put("current", loginName.equals(user.getUsername()));
-            item.put("perms", new ArrayList<>(permissionService.keysOf(user.getId())));
+            item.put("roleId", role == null ? null : role.getId());
+            item.put("roleName", role == null ? "未分配角色" : role.getRoleName());
+            item.put("isSuper", isSuperUser);
+            item.put("canManage", roleService.canManage(role));
+            item.put("current", me.getUsername().equals(user.getUsername()));
+            item.put("perms", new ArrayList<>(roleService.permsOf(role)));
             list.add(item);
         }
         result.put("success", true);
         result.put("data", list);
+        result.put("roles", roleOptions(superMe));
         return result;
     }
 
     /**
-     * 新增后台账号（仅超级管理员）
+     * 新增后台账号
      */
     @PostMapping("/addUser")
     public Map<String, Object> addUser(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        String role = loginRole(session);
-        if (role == null) {
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
-        if (!"ADMIN".equals(role)) {
-            return fail(result, "仅超级管理员可新增账号");
+        if (!permissionService.isManager(me)) {
+            return fail(result, "没有新增账号的权限");
         }
         String username = trim(body.get("username"));
         String password = trim(body.get("password"));
@@ -260,10 +304,19 @@ public class AdminController {
         if (findByUsername(username) != null) {
             return fail(result, "该账号已存在");
         }
+        AdminRole role = pickRole(body.get("roleId"), me);
+        if (role == null) {
+            AdminRole raw = roleService.get(parseLong(body.get("roleId")));
+            if (raw != null && roleService.isSuper(raw)) {
+                return fail(result, "只有超级管理员可以创建超级管理员账号");
+            }
+            return fail(result, "请选择账号角色");
+        }
         AdminUser user = new AdminUser();
         user.setUsername(username);
         user.setPassword(PasswordUtil.hash(password));
-        user.setRole("ADMIN".equals(trim(body.get("role"))) ? "ADMIN" : "STAFF");
+        user.setRole(roleService.isSuper(role) ? "ADMIN" : "STAFF");
+        user.setRoleId(role.getId());
         boolean ok;
         try {
             ok = adminUserService.save(user);
@@ -277,17 +330,17 @@ public class AdminController {
     }
 
     /**
-     * 重置指定账号的密码（仅超级管理员）
+     * 重置指定账号的密码
      */
     @PostMapping("/resetPassword")
     public Map<String, Object> resetPassword(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        String role = loginRole(session);
-        if (role == null) {
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
-        if (!"ADMIN".equals(role)) {
-            return fail(result, "仅超级管理员可重置他人密码");
+        if (!permissionService.isManager(me)) {
+            return fail(result, "没有重置密码的权限");
         }
         Long id = parseLong(body.get("id"));
         String password = trim(body.get("password"));
@@ -301,6 +354,9 @@ public class AdminController {
         if (user == null) {
             return fail(result, "账号不存在");
         }
+        if (!canTouch(me, user)) {
+            return fail(result, "不能修改超级管理员账号");
+        }
         if (PasswordUtil.matches(password, user.getPassword())) {
             return fail(result, "新密码不能与原密码相同");
         }
@@ -312,17 +368,17 @@ public class AdminController {
     }
 
     /**
-     * 删除后台账号（仅超级管理员）
+     * 删除后台账号
      */
     @PostMapping("/deleteUser")
     public Map<String, Object> deleteUser(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        String role = loginRole(session);
-        if (role == null) {
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
-        if (!"ADMIN".equals(role)) {
-            return fail(result, "仅超级管理员可删除账号");
+        if (!permissionService.isManager(me)) {
+            return fail(result, "没有删除账号的权限");
         }
         Long id = parseLong(body.get("id"));
         if (id == null) {
@@ -332,10 +388,10 @@ public class AdminController {
         if (user == null) {
             return fail(result, "账号不存在");
         }
-        if (user.getUsername().equals(String.valueOf(session.getAttribute(SESSION_KEY)))) {
+        if (user.getUsername().equals(me.getUsername())) {
             return fail(result, "不能删除当前登录的账号");
         }
-        if ("ADMIN".equals(user.getRole())) {
+        if (!canTouch(me, user) || "ADMIN".equals(user.getRole())) {
             return fail(result, "超级管理员账号不可删除");
         }
         if (adminUserService.count() <= 1) {
@@ -351,17 +407,17 @@ public class AdminController {
     }
 
     /**
-     * 修改指定账号的登录名与密码（仅超级管理员）
+     * 修改指定账号的登录名、密码与角色
      */
     @PostMapping("/updateUser")
     public Map<String, Object> updateUser(@RequestBody Map<String, String> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        String role = loginRole(session);
-        if (role == null) {
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
-        if (!"ADMIN".equals(role)) {
-            return fail(result, "仅超级管理员可修改他人账号");
+        if (!permissionService.isManager(me)) {
+            return fail(result, "没有修改账号的权限");
         }
         Long id = parseLong(body.get("id"));
         if (id == null) {
@@ -370,6 +426,9 @@ public class AdminController {
         AdminUser user = adminUserService.getById(id);
         if (user == null) {
             return fail(result, "账号不存在");
+        }
+        if (!canTouch(me, user)) {
+            return fail(result, "不能修改超级管理员账号");
         }
         String username = trim(body.get("username"));
         String password = trim(body.get("password"));
@@ -382,6 +441,18 @@ public class AdminController {
         if (!password.isEmpty() && PasswordUtil.matches(password, user.getPassword())) {
             return fail(result, "新密码不能与原密码相同");
         }
+        if (body.get("roleId") != null && !trim(body.get("roleId")).isEmpty()) {
+            AdminRole role = pickRole(body.get("roleId"), me);
+            if (role == null) {
+                AdminRole raw = roleService.get(parseLong(body.get("roleId")));
+                if (raw != null && roleService.isSuper(raw)) {
+                    return fail(result, "只有超级管理员可以分配超级管理员角色");
+                }
+                return fail(result, "账号角色不正确");
+            }
+            user.setRoleId(role.getId());
+            user.setRole(roleService.isSuper(role) ? "ADMIN" : "STAFF");
+        }
         user.setUsername(username);
         if (!password.isEmpty()) {
             user.setPassword(PasswordUtil.hash(password));
@@ -392,7 +463,7 @@ public class AdminController {
         } catch (DuplicateKeyException e) {
             return fail(result, "该账号已被使用，请换一个用户名");
         }
-        if (ok && username.equals(String.valueOf(session.getAttribute(SESSION_KEY)))) {
+        if (ok && username.equals(me.getUsername())) {
             session.setAttribute(SESSION_KEY, username);
         }
         result.put("success", ok);
@@ -402,28 +473,28 @@ public class AdminController {
     }
 
     /**
-     * 批量删除后台账号（仅超级管理员，超级管理员账号与当前登录账号受保护）
+     * 批量删除后台账号（超级管理员账号与当前登录账号受保护）
      */
     @PostMapping("/deleteUsers")
     public Map<String, Object> deleteUsers(@RequestBody Map<String, Object> body, HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        String role = loginRole(session);
-        if (role == null) {
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
-        if (!"ADMIN".equals(role)) {
-            return fail(result, "仅超级管理员可删除账号");
+        if (!permissionService.isManager(me)) {
+            return fail(result, "没有删除账号的权限");
         }
         List<Long> ids = parseIds(body.get("ids"));
         if (ids.isEmpty()) {
             return fail(result, "请先选择要删除的账号");
         }
-        String loginName = String.valueOf(session.getAttribute(SESSION_KEY));
         int deleted = 0;
         int skipped = 0;
         for (Long id : ids) {
             AdminUser user = adminUserService.getById(id);
-            if (user == null || "ADMIN".equals(user.getRole()) || user.getUsername().equals(loginName)) {
+            if (user == null || "ADMIN".equals(user.getRole())
+                    || user.getUsername().equals(me.getUsername()) || !canTouch(me, user)) {
                 skipped++;
                 continue;
             }
@@ -442,30 +513,67 @@ public class AdminController {
     }
 
     /**
-     * 后台统计数据（用户数仅超级管理员可见）
+     * 后台统计数据（账号数仅具备管理能力的角色可见）
      */
     @GetMapping("/stats")
     public Map<String, Object> stats(HttpSession session) {
         Map<String, Object> result = new HashMap<>();
-        String role = loginRole(session);
-        if (role == null) {
+        AdminUser me = permissionService.current(session);
+        if (me == null) {
             return fail(result, "登录已失效，请重新登录");
         }
         result.put("success", true);
-        result.put("role", role);
-        if ("ADMIN".equals(role)) {
+        result.put("role", me.getRole());
+        if (permissionService.isManager(me)) {
             result.put("users", adminUserService.count());
         }
         return result;
     }
 
-    private String loginRole(HttpSession session) {
-        Object name = session.getAttribute(SESSION_KEY);
-        if (name == null) {
+    /** 可分配的角色列表：非超级管理员看不到超级管理员角色 */
+    private List<Map<String, Object>> roleOptions(boolean includeSuper) {
+        List<Map<String, Object>> list = new ArrayList<>();
+        for (AdminRole role : roleService.listAll()) {
+            boolean isSuperRole = roleService.isSuper(role);
+            if (isSuperRole && !includeSuper) {
+                continue;
+            }
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", role.getId());
+            item.put("name", role.getRoleName());
+            item.put("code", role.getRoleCode());
+            item.put("isSuper", isSuperRole);
+            item.put("canManage", roleService.canManage(role));
+            item.put("builtin", role.getBuiltin());
+            list.add(item);
+        }
+        return list;
+    }
+
+    private AdminRole pickRole(String rawRoleId, AdminUser me) {
+        Long roleId = parseLong(rawRoleId);
+        if (roleId == null) {
             return null;
         }
-        AdminUser user = findByUsername(String.valueOf(name));
-        return user == null ? null : user.getRole();
+        AdminRole role = roleService.get(roleId);
+        if (role == null) {
+            return null;
+        }
+        if (roleService.isSuper(role) && !permissionService.isSuper(me)) {
+            return null;
+        }
+        return role;
+    }
+
+    /** 非超级管理员不能触碰超级管理员账号 */
+    private boolean canTouch(AdminUser me, AdminUser target) {
+        if (target == null) {
+            return false;
+        }
+        if (permissionService.isSuper(me)) {
+            return true;
+        }
+        return !"ADMIN".equals(target.getRole()) && !roleService.isSuper(roleService.roleOf(target));
     }
 
     private List<Long> parseIds(Object raw) {

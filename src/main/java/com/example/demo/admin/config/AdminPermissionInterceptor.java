@@ -59,6 +59,9 @@ public class AdminPermissionInterceptor implements HandlerInterceptor {
         RULES.put("/reply/deleteBatch", "message");
 
         RULES.put("/site/pageSave", "fixedPage");
+        RULES.put("/site/profileSave", "fixedPage");
+        RULES.put("/site/heroSave", "fixedPage");
+        RULES.put("/site/upload", "fixedPage");
         RULES.put("/site/navSave", "navOrder");
     }
 

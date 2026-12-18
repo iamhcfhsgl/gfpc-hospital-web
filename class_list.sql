@@ -56,7 +56,7 @@ INSERT INTO DEPARTMENT (NAME, DESCRIPTION, TAGS, SORT_ORDER) VALUES
 ('中医科', '中药调理、针灸推拿与慢病体质干预，兼顾中药学专业实训带教。', '中药调理,针灸,推拿', 70),
 ('皮肤科', '常见皮肤病、过敏性皮炎与医学护肤指导，配备冷喷与光疗设备。', '过敏门诊,光疗,医学护肤', 80);
 
--- ========== 4. 站点配置表（前台导航顺序） ==========
+-- ========== 4. 站点配置表（导航顺序 / 站点名称与 Logo / 首页轮播） ==========
 DROP TABLE IF EXISTS SITE_CONFIG;
 
 CREATE TABLE SITE_CONFIG (
@@ -67,8 +67,14 @@ CREATE TABLE SITE_CONFIG (
   UNIQUE KEY UK_CONFIG_KEY (CONFIG_KEY)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='站点配置表';
 
+-- nav_order：前台左侧导航顺序；site_name / site_name_en / site_logo：站点标识
+-- hero_images：首页轮播图，按顺序用 | 分隔，页面里最多展示 6 张
 INSERT INTO SITE_CONFIG (CONFIG_KEY, CONFIG_VALUE) VALUES
-('nav_order', 'intro,dept,contact,class:1,class:2,health,board');
+('nav_order', 'intro,dept,contact,class:1,class:2,health,board'),
+('site_name', '广药职附属医院'),
+('site_name_en', 'GYZY AFFILIATED HOSPITAL'),
+('site_logo', 'images/logo.png'),
+('hero_images', 'images/hero.jpg|images/hero2.jpg|images/hero3.jpg');
 
 
 -- ========== 5. 留言表 ==========
@@ -97,23 +103,46 @@ CREATE TABLE MESSAGE_REPLY (
   KEY IDX_REPLY_MSG (MESSAGE_ID)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='留言回复表';
 
--- ========== 7. 后台账号表 ==========
+-- ========== 7. 后台角色表（0.12.0 新增） ==========
+DROP TABLE IF EXISTS ADMIN_ROLE;
+
+CREATE TABLE ADMIN_ROLE (
+  ID INT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  ROLE_NAME VARCHAR(30) NOT NULL COMMENT '角色名称（可自定义）',
+  ROLE_CODE VARCHAR(20) NOT NULL COMMENT '角色代码：ADMIN / EDITOR / STAFF 为内置',
+  PERMS VARCHAR(500) NOT NULL DEFAULT '' COMMENT '内容模块权限，逗号分隔：fixedPage/dept/classList/navOrder/health/notice/message/user/role',
+  CAN_MANAGE TINYINT NOT NULL DEFAULT 0 COMMENT '是否可管理账号与角色：1 是',
+  BUILTIN TINYINT NOT NULL DEFAULT 0 COMMENT '是否内置角色：1 是（不可删除）',
+  SORT_NO INT NOT NULL DEFAULT 0 COMMENT '排序',
+  PRIMARY KEY (ID),
+  UNIQUE KEY UK_ROLE_CODE (ROLE_CODE)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='后台角色与内容权限表';
+
+INSERT INTO ADMIN_ROLE (ROLE_NAME, ROLE_CODE, PERMS, CAN_MANAGE, BUILTIN, SORT_NO) VALUES
+('超级管理员', 'ADMIN', 'fixedPage,dept,classList,navOrder,health,notice,message,user,role', 1, 1, 1),
+('普通管理员', 'EDITOR', 'fixedPage,dept,classList,navOrder,health,notice,message,user,role', 1, 1, 2),
+('其他用户', 'STAFF', 'health,notice,message', 0, 1, 3);
+
+-- ========== 8. 后台账号表 ==========
 DROP TABLE IF EXISTS ADMIN_USER;
 
 CREATE TABLE ADMIN_USER (
   ID INT NOT NULL AUTO_INCREMENT COMMENT '主键',
   USERNAME VARCHAR(50) NOT NULL COMMENT '登录账号',
-  PASSWORD VARCHAR(100) NOT NULL COMMENT '登录密码',
-  ROLE VARCHAR(20) NOT NULL DEFAULT 'STAFF' COMMENT '角色：ADMIN 超级管理员 / STAFF 普通管理员',
+  PASSWORD VARCHAR(100) NOT NULL COMMENT '登录密码（PBKDF2 摘要，格式 pbkdf2$迭代$盐$摘要）',
+  ROLE VARCHAR(20) NOT NULL DEFAULT 'STAFF' COMMENT '历史角色字段：ADMIN 超级管理员 / STAFF 其他账号',
+  ROLE_ID INT NULL DEFAULT NULL COMMENT '所属角色 ID（ADMIN_ROLE.ID）',
   PRIMARY KEY (ID),
   UNIQUE KEY UK_ADMIN_NAME (USERNAME)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='后台账号表';
 
-INSERT INTO ADMIN_USER (USERNAME, PASSWORD, ROLE) VALUES
-('admin', '123456', 'ADMIN'),
-('doctor1', '123456', 'STAFF');
+-- 演示账号密码均为 123456（PBKDF2WithHmacSHA256，120000 次迭代，各自随机盐）
+INSERT INTO ADMIN_USER (USERNAME, PASSWORD, ROLE, ROLE_ID) VALUES
+('admin',   'pbkdf2$120000$TkjpL32avaTLIK+05guFPw==$oqKDoWgIhv4ZlBH4+jOvJZqwqCXy7tDx93WRBXbqN/o=', 'ADMIN', 1),
+('doctor2', 'pbkdf2$120000$uJxWH5gZrKR2JR5K1bnxJw==$Wrs/cG6qlzd4bEjjIApDZpU3dlYq2E114dGifyOkmC8=', 'STAFF', 2),
+('doctor1', 'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', 'STAFF', 3);
 
--- ========== 8. 健康资讯表（0.8.1 新增） ==========
+-- ========== 9. 健康资讯表（0.8.1 新增） ==========
 DROP TABLE IF EXISTS HEALTH_ARTICLE;
 
 CREATE TABLE HEALTH_ARTICLE (
@@ -136,7 +165,7 @@ INSERT INTO HEALTH_ARTICLE (TITLE, CATEGORY, SUMMARY, CONTENT, PUBLISH_DATE) VAL
 ('慢病管理小课堂：血压怎么量才准', '慢病管理', '测量前静坐 5 分钟、袖带与心脏同高、连续测两次取平均值——三个细节决定血压数值是否可信。',
  '很多居民在家测出的血压与诊室差别很大，往往不是血压计的问题，而是测量方法不规范。\n\n测量前 30 分钟避免吸烟、饮咖啡与剧烈运动，排空膀胱后静坐 5 分钟。\n坐位测量，背部有支撑，双脚平放，上臂裸露，袖带下缘距肘窝 2—3 厘米，松紧以能插入一指为宜，袖带中心与心脏保持同一高度。\n每次测量间隔 1 分钟测 2 次，取平均值记录；建议早晚各测一次，固定时间、固定手臂，便于医生判断趋势。\n若连续多日家庭自测血压 ≥135/85 mmHg，请携带记录到高血压门诊就诊，不要自行增减药量。', '2026-11-28');
 
--- ========== 9. 公告表（0.8.1 新增） ==========
+-- ========== 10. 公告表（0.8.1 新增） ==========
 DROP TABLE IF EXISTS NOTICE;
 
 CREATE TABLE NOTICE (

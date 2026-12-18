@@ -35,7 +35,9 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 ### Public site (`/index.html`)
 
 - Sticky top bar: plain white with no divider while at the top, then a translucent frosted-glass bar with a soft shadow once the page scrolls, restoring on the way back up
-- Brand bar, time-aware greeting, and an entry point for the message board; there is no back-office link on the site, visit `/admin` manually
+- Site identity from the database: brand name, English name, browser title, footer copyright, support avatar and favicon all come from the back-office "Site info" page, falling back to the default name and logo when unset
+- Hero carousel: three matching campus photos by default (6-second autoplay, clickable dots, pause on hover); images can be replaced, added, removed and reordered in the back office
+- Brand bar, clinic-hours status hint (open now / opening hours and emergency line), and an entry point for the message board; there is no back-office link on the site, visit `/admin` manually
 - Service navigation: fixed entries (Introduction / Departments / Contact / Health News / Feedback) are hard-coded, while custom sections are rendered from `/classList/listAll`; the whole order is configured in the back office and stored in the database
 - Fixed pages: the Introduction and Contact body text come from `/site/page`; administrators can edit the text but cannot add or remove these pages
 - Departments: `/department/list` renders two-column cards (name, summary, tags); the back office supports create, update, delete and reordering
@@ -50,17 +52,18 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 
 ### Back office (`/admin`)
 
-- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha. The eye button reveals the password, and the page marks the two demo accounts (`admin` / `doctor1`, password `123456`)
+- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha. The eye button reveals the password, and the page marks three demo accounts (`admin` super admin / `doctor2` admin / `doctor1` staff, password `123456`)
 - Account dropdown in the top-right: account settings / sign out
 - Collapsible sidebar that keeps its state
-- Dashboard: section count, message count, account count (visible to `ADMIN` only), API status, refresh time, port and access scheme; the cards jump to the matching pages, and the section preview can be expanded item by item and is refreshed every 10 seconds without collapsing what is open
-- Content management: intro & contact (text only for the two fixed pages), departments, custom sections (CRUD, search, batch delete), health news, announcements
+- Dashboard: section count, message count, account count (for accounts with management rights), API status, refresh time, port and access scheme; the cards jump to the matching pages, and the section preview can be expanded item by item and is refreshed every 10 seconds without collapsing what is open
+- Content management: site info (site name, English name, logo upload and reset, hero carousel management, intro and contact text), departments, custom sections (CRUD, search, batch delete), health news, announcements
 - Departments: CRUD and batch delete; hold the "≡" handle at the far right of the action column and drag up or down to reorder the public list, released order is saved automatically
 - Navigation order: drag the "≡" handle to reorder the left navigation; fixed and custom entries can be mixed freely; the order is persisted in `site_config`
 - Message management: message list on the left, detail panel on the right (original text, visitor replies, reply as "管理员", delete a single reply); falls back to a dialog on narrow screens
-- Account management: paginated account list (only `ADMIN`; can edit other accounts and batch delete; the current account cannot be selected for deletion), create account, reset password (rejects reusing the old password)
-- Role separation: `ADMIN` has full access; `STAFF` sees no account list and can only edit its own account, while content management follows the granted permissions
-- Permission assignment: a super administrator opens "account list → permissions" and ticks content modules one by one (intro & contact, departments, custom sections, navigation order, health news, announcements, messages); a staff account only sees and may only modify the ticked modules, enforced both in the menu and on the server
+- Account management: paginated account list (super admins and admins; can edit other accounts and batch delete; the current account cannot be selected for deletion; admins never see the super-admin account), create account with a role, reset password (rejects reusing the old password)
+- Role management: create, rename and delete custom roles, tick the content modules each role may see, and read the permission summary and account count on every card; the three built-in roles cannot be deleted
+- Three-tier roles: the super admin has everything and manages all accounts and roles; admins manage every account and role except the super admin and grant content permissions; staff and custom roles only get the content modules granted to their role and never see the whole user-management group
+- Permission assignment: open "role management" and tick content modules one by one (site info, departments, custom sections, navigation order, health news, announcements, messages); accounts of that role only see and may only modify the ticked modules, enforced both in the menu and on the server. The super admin is unrestricted, and admins may grant content permissions to other roles
 - Password security: passwords are stored as salted PBKDF2WithHmacSHA256 digests (`pbkdf2$iterations$salt$digest`); login, password change and reset all verify against the digest, and an old plain-text password is upgraded automatically on the first successful login
 - Batch operations: row checkboxes, a select-all toggle, and a confirmation before deletion
 - About page: build information (build time, start time, runtime, site version, site address and portal home address), author information, changelog (collapsed by default, latest 5 versions with expand), runtime environment, tech stack, open-source credits and runtime logs (exportable)
@@ -97,7 +100,7 @@ Author attribution (`anxy · 软件技术1班 · 125616112113`) and the original
 | Database | MySQL 8.4 (`utf8mb4`) |
 | Frontend | LayUI 2.9.21, plain HTML / CSS / JavaScript |
 | Build | Maven 3.9, `spring-boot-maven-plugin` (with `build-info`) |
-| Session | HttpSession (`ADMIN_USER`) with `ADMIN` / `STAFF` roles |
+| Session | HttpSession (`ADMIN_USER`) with roles resolved from `admin_role` |
 
 ## Project layout
 
@@ -200,7 +203,7 @@ Seed accounts: `admin / 123456` (`ADMIN`, full access) and `doctor1 / 123456` (`
 
    ```bash
    mvn -DskipTests clean package
-   java -jar target/demo-0.9.1.jar
+   java -jar target/demo-0.12.0.jar
    ```
 
 4. URLs:

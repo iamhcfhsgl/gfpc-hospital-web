@@ -98,15 +98,32 @@
   }
   .hero-box{
     position:relative;height:300px;border-radius:20px;overflow:hidden;
-    background:#0d2137 url("images/hero.jpg") center 62%/cover no-repeat;
+    background:#0d2137;
   }
+  .hero-slides{position:absolute;inset:0;z-index:0;}
+  .hero-slide{
+    position:absolute;inset:0;
+    background-size:cover;background-position:center 62%;background-repeat:no-repeat;
+    opacity:0;transition:opacity 1s ease;
+  }
+  .hero-slide.on{opacity:1;}
+  .hero-dots{
+    position:absolute;left:42px;bottom:16px;z-index:3;
+    display:flex;align-items:center;gap:7px;
+  }
+  .hero-dot{
+    width:8px;height:8px;padding:0;border:0;border-radius:50%;
+    background:rgba(255,255,255,.5);cursor:pointer;transition:.22s;
+  }
+  .hero-dot:hover{background:rgba(255,255,255,.8);}
+  .hero-dot.on{width:22px;border-radius:999px;background:#fff;}
   .hero-box::after{
-    content:"";position:absolute;inset:0;
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
     background:linear-gradient(90deg,rgba(6,28,46,.94) 0%,rgba(8,36,58,.86) 42%,rgba(8,36,58,.25) 72%,rgba(8,36,58,.35) 100%);
   }
   .hero-inner{
     position:relative;z-index:2;height:100%;
-    padding:34px 42px;display:flex;flex-direction:column;justify-content:center;
+    padding:30px 42px 46px;display:flex;flex-direction:column;justify-content:center;
     color:#fff;max-width:660px;
   }
   .hero-badge{
@@ -310,6 +327,8 @@
     .top-action{padding:6px 12px;font-size:12.5px;}
     .hero{margin-top:14px;padding:0 14px;}
     .hero-box{height:auto;border-radius:16px;}
+    /* 窄屏文字铺满整块，横向渐变会把图压成一片纯色，改成上深下浅的竖向渐变，底部仍能看到院区照片 */
+    .hero-box::after{background:linear-gradient(180deg,rgba(6,28,46,.95) 0%,rgba(8,36,58,.8) 52%,rgba(8,36,58,.46) 100%);}
     .hero-inner{padding:26px 20px;max-width:none;}
     .hero h1{font-size:24px;letter-spacing:2px;margin:10px 0;}
     .hero p{font-size:12.5px;line-height:1.8;}
@@ -462,10 +481,10 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="javascript:;" id="brandHome">
-      <div class="brand-mark"><img src="images/logo.png" alt="广药职附属医院"></div>
+      <div class="brand-mark"><img id="brandLogo" src="images/logo.png" alt="广药职附属医院"></div>
       <div>
-        <span class="brand-name">广药职附属医院</span>
-        <span class="brand-en">GYZY Affiliated Hospital</span>
+        <span class="brand-name" id="brandName">广药职附属医院</span>
+        <span class="brand-en" id="brandEn">GYZY Affiliated Hospital</span>
       </div>
     </a>
     <div class="top-right">
@@ -489,7 +508,8 @@
 
 <!-- ===== 大图 ===== -->
 <section class="hero">
-  <div class="hero-box">
+  <div class="hero-box" id="heroBox">
+    <div class="hero-slides" id="heroSlides"></div>
     <div class="hero-inner">
       <div class="hero-chips">
         <div class="hero-badge">三级甲等综合医院</div>
@@ -503,6 +523,7 @@
       <ul class="hn-list" id="hnList"></ul>
       <div class="hn-foot" id="hnFoot">查看全部公告 →</div>
     </div>
+    <div class="hero-dots" id="heroDots"></div>
   </div>
 </section>
 
@@ -526,7 +547,7 @@
 
 <footer>
   <div class="footer-inner">
-    <span>© 2026 <a class="beian" href="https://www.gdyzy.edu.cn/index.do" target="_blank" rel="noopener" title="访问广东食品药品职业学院官网">广药职附属医院</a> 版权所有 ·
+    <span>© 2026 <a class="beian" id="footerName" href="https://www.gdyzy.edu.cn/index.do" target="_blank" rel="noopener" title="访问广东食品药品职业学院官网">广药职附属医院</a> 版权所有 ·
       <a class="beian" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备 00000000 号</a> ·
       <a class="beian" href="https://beian.mps.gov.cn/" target="_blank" rel="noopener">粤公网安备 00000000000000 号</a>
     </span>
@@ -543,7 +564,7 @@
 <div class="cs-widget" id="csWidget">
   <div class="cs-panel" id="csPanel" role="dialog" aria-label="人工客服">
     <div class="cs-head">
-      <div class="cs-avatar"><img src="images/logo.png" alt="广药职附属医院"></div>
+      <div class="cs-avatar"><img id="csLogo" src="images/logo.png" alt="广药职附属医院"></div>
       <div class="cs-head-txt">
         <b>广药职附属医院 · 人工客服</b>
         <span id="csHours">在线时间 08:00 - 22:00 · 当前在线</span>
@@ -617,6 +638,115 @@ function greetText(){
   if (!el) { return; }
   el.textContent = greetText();
   setInterval(function () { el.textContent = greetText(); }, 600000);
+})();
+</script>
+
+<script>
+/* ===== 站点标识（名称 / Logo）与首页轮播：后台「站点信息」可改，缺省回落默认 ===== */
+(function () {
+  var DEFAULT_NAME = '广药职附属医院';
+  var DEFAULT_NAME_EN = 'GYZY Affiliated Hospital';
+  var DEFAULT_LOGO = 'images/logo.png';
+
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el && text) { el.textContent = text; }
+  }
+
+  function applyLogo(url) {
+    var logo = url || DEFAULT_LOGO;
+    ['brandLogo', 'csLogo'].forEach(function (id) {
+      var img = document.getElementById(id);
+      if (img) { img.src = logo; }
+    });
+    var icon = document.querySelector('link[rel="icon"]');
+    if (icon && /\.(png|jpg|jpeg|webp|gif|svg|ico)$/i.test(logo)) { icon.href = logo; }
+  }
+
+  function applyProfile(d) {
+    if (!d) { return; }
+    var name = d.name || DEFAULT_NAME;
+    var nameEn = d.nameEn || DEFAULT_NAME_EN;
+    setText('brandName', name);
+    setText('brandEn', nameEn);
+    setText('footerName', name);
+    var brandImg = document.getElementById('brandLogo');
+    if (brandImg) { brandImg.alt = name; }
+    document.title = name + ' · 官方网站';
+    applyLogo(d.logo);
+  }
+
+  /* ---- 轮播 ---- */
+  var slides = [];
+  var dots = [];
+  var cur = 0;
+  var timer = null;
+  var GAP = 6000;
+
+  function show(i) {
+    if (!slides.length) { return; }
+    cur = (i + slides.length) % slides.length;
+    slides.forEach(function (el, k) { el.classList.toggle('on', k === cur); });
+    dots.forEach(function (el, k) { el.classList.toggle('on', k === cur); });
+  }
+
+  function play() {
+    stop();
+    if (slides.length > 1) {
+      timer = setInterval(function () { show(cur + 1); }, GAP);
+    }
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  function buildHero(images) {
+    var box = document.getElementById('heroSlides');
+    var dotBox = document.getElementById('heroDots');
+    if (!box || !Array.isArray(images) || !images.length) { return; }
+    box.innerHTML = '';
+    if (dotBox) { dotBox.innerHTML = ''; }
+    slides = [];
+    dots = [];
+    images.forEach(function (url, i) {
+      var div = document.createElement('div');
+      div.className = 'hero-slide' + (i === 0 ? ' on' : '');
+      div.style.backgroundImage = 'url("' + String(url).replace(/"/g, '%22') + '")';
+      box.appendChild(div);
+      slides.push(div);
+      if (dotBox && images.length > 1) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'hero-dot' + (i === 0 ? ' on' : '');
+        dot.title = '第 ' + (i + 1) + ' 张';
+        dot.setAttribute('aria-label', '切换到第 ' + (i + 1) + ' 张');
+        dot.addEventListener('click', (function (idx) {
+          return function () { show(idx); play(); };
+        })(i));
+        dotBox.appendChild(dot);
+        dots.push(dot);
+      }
+    });
+    cur = 0;
+    var boxEl = document.getElementById('heroBox');
+    if (boxEl) {
+      boxEl.addEventListener('mouseenter', stop);
+      boxEl.addEventListener('mouseleave', play);
+    }
+    play();
+  }
+
+  fetch('/site/profile', { cache: 'no-store' })
+    .then(function (res) { return res.json(); })
+    .then(function (body) {
+      if (!body || body.success !== true) { return; }
+      applyProfile(body.data);
+      buildHero(body.heroes);
+    })
+    .catch(function (err) {
+      console.error('站点信息加载失败：', err);
+    });
 })();
 </script>
 
