@@ -211,7 +211,7 @@ demo
 
    ```bash
    mvn -DskipTests clean package
-   java -jar target/demo-0.12.5.jar
+   java -jar target/demo-0.12.6.jar
    ```
 
 4. 访问地址：

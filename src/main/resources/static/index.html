@@ -635,14 +635,44 @@ function greetText(){
     if (el && text) { el.textContent = text; }
   }
 
+  /* 标签页图标单独处理：站徽是白底方图，直接当 favicon 会带白边，先按圆形裁一遍 */
+  function applyFavicon(url) {
+    var icon = document.querySelector('link[rel="icon"]');
+    if (!icon) { return; }
+    if (!url || !/\.(png|jpg|jpeg|webp|gif|svg|ico)$/i.test(url)) {
+      icon.href = 'images/favicon.png';
+      return;
+    }
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var size = 128;
+        var cv = document.createElement('canvas');
+        cv.width = size; cv.height = size;
+        var ctx = cv.getContext('2d');
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(img, 0, 0, size, size);
+        ctx.restore();
+        icon.href = cv.toDataURL('image/png');
+      } catch (e) {
+        icon.href = 'images/favicon.png';
+      }
+    };
+    img.onerror = function () { icon.href = 'images/favicon.png'; };
+    img.src = url;
+  }
+
   function applyLogo(url) {
     var logo = url || DEFAULT_LOGO;
     ['brandLogo', 'csLogo'].forEach(function (id) {
       var img = document.getElementById(id);
       if (img) { img.src = logo; }
     });
-    var icon = document.querySelector('link[rel="icon"]');
-    if (icon && /\.(png|jpg|jpeg|webp|gif|svg|ico)$/i.test(logo)) { icon.href = logo; }
+    applyFavicon(url || DEFAULT_LOGO);
   }
 
   function applyProfile(d) {
