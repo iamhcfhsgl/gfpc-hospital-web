@@ -59,7 +59,7 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Content management: site info (site name, English name, logo upload and reset, hero carousel management, intro and contact text), departments, custom sections (CRUD, search, batch delete), health news, announcements
 - Departments: CRUD and batch delete; hold the "≡" handle at the far right of the action column and drag up or down to reorder the public list, released order is saved automatically
 - Navigation order: drag the "≡" handle to reorder the left navigation; fixed and custom entries can be mixed freely; the order is persisted in `site_config`
-- Message management: message list on the left, detail panel on the right (original text, visitor replies, reply as "管理员", delete a single reply); falls back to a dialog on narrow screens
+- Message management: a full-width message list with a reply count; click any row to open a dialog with the original text, visitor replies, reply as "管理员" and per-reply deletion — messages that need no reply can simply be ignored
 - Account management: paginated account list (root and admins with the management switch on; can edit other accounts and batch delete; the current account cannot be selected for deletion; a non-root admin never sees `root` or other `admin` accounts), create account with a role, reset password (rejects reusing the old password)
 - Role management: create, rename and delete custom roles, tick the content modules each role may see, and read the permission summary and account count on every card; the built-in `root` / `admin` / `user` roles cannot be deleted, and `admin`-type roles are maintained by root only
 - Three-tier roles: `root` has everything and manages all accounts and roles; `admin` maintains normal users and custom roles and grants content permissions; `user` and custom roles only get the content modules granted to their role and never see the whole user-management group
@@ -148,11 +148,11 @@ Database name `hosi`. Schema and sample data live in `class_list.sql`; `migratio
 | `site_config` | Key-value site settings (currently the navigation order `nav_order`) |
 | `message` | Public messages (nickname, content, time) |
 | `message_reply` | Replies (message id, nickname, content, `is_admin`, time) |
-| `admin_user` | Admin accounts (username, password digest, `role_id`, `manage_override` per-account switch) |
+| `admin_user` | Admin accounts (username, nickname, password digest, `role_id`, `manage_override` per-account switch) |
 | `health_article` | Health news (title, category, summary, body, publish date) |
 | `notice` | Announcements (title, body, publish date) |
 
-Seed accounts: `root / 123456` (super admin, full access), `admin / 123456` and `admin02 / 123456` (admins with the management switch on), `admin01 / 123456` (admin with the switch off, account list read-only), `user / user01~user03 / 123456` (normal users, health news / announcements / messages only).
+Seed accounts (nickname in brackets): `root / 123456` (艾诺希雅, super admin, full access), `admin / 123456` (陈志远) and `admin02 / 123456` (黄俊豪) as admins with the management switch on, `admin01 / 123456` (林晓雯, admin with the switch off, account list read-only), `user / user01~user03 / 123456` (苏敏 / 郑凯 / 何静怡 / 梁俊, normal users with health news, announcements and messages only).
 
 ## API overview
 
@@ -204,7 +204,7 @@ Seed accounts: `root / 123456` (super admin, full access), `admin / 123456` and 
 
    ```bash
    mvn -DskipTests clean package
-   java -jar target/demo-0.12.1.jar
+   java -jar target/demo-0.12.2.jar
    ```
 
 4. URLs:

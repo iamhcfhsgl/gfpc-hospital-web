@@ -78,6 +78,7 @@ public class AdminController {
         result.put("success", true);
         result.put("msg", "登录成功");
         result.put("username", user.getUsername());
+        result.put("nickname", displayName(user));
         return result;
     }
 
@@ -104,6 +105,7 @@ public class AdminController {
         Map<String, Object> result = new HashMap<>();
         result.put("success", username != null && user != null);
         result.put("username", username == null ? "" : username);
+        result.put("nickname", user == null ? "" : displayName(user));
         result.put("role", user == null ? "" : user.getRole());
         result.put("roleId", role == null ? null : role.getId());
         result.put("roleName", role == null ? "" : role.getRoleName());
@@ -217,9 +219,9 @@ public class AdminController {
             result.put("msg", "原密码不正确");
             return result;
         }
-        if (newUsername.isEmpty() || newPassword.isEmpty()) {
+        if (newUsername.isEmpty()) {
             result.put("success", false);
-            result.put("msg", "账号和密码不能为空");
+            result.put("msg", "登录账号不能为空");
             return result;
         }
         if (!newUsername.equals(user.getUsername()) && findByUsername(newUsername) != null) {
@@ -227,20 +229,35 @@ public class AdminController {
             result.put("msg", "该账号已被使用");
             return result;
         }
-        if (PasswordUtil.matches(newPassword, user.getPassword())) {
+        // 新密码留空表示只改昵称 / 账号，不动密码
+        if (!newPassword.isEmpty() && PasswordUtil.matches(newPassword, user.getPassword())) {
             result.put("success", false);
             result.put("msg", "新密码不能与原密码相同");
             return result;
         }
+        String beforeName = user.getUsername();
+        String beforeNick = trim(user.getNickname());
+        String beforePwd = user.getPassword();
         user.setUsername(newUsername);
-        user.setPassword(PasswordUtil.hash(newPassword));
-        boolean ok = adminUserService.updateById(user);
+        String nickname = nicknameOf(body.get("nickname"));
+        if (body.containsKey("nickname")) {
+            user.setNickname(nickname.isEmpty() ? null : nickname);
+        }
+        if (!newPassword.isEmpty()) {
+            user.setPassword(PasswordUtil.hash(newPassword));
+        }
+        boolean changed = !newUsername.equals(beforeName)
+                || !trim(user.getNickname()).equals(beforeNick)
+                || !user.getPassword().equals(beforePwd);
+        // 没有实际改动时 updateById 会返回 0 行，这种情况按成功处理
+        boolean ok = !changed || adminUserService.updateById(user);
         if (ok) {
             session.setAttribute(SESSION_KEY, newUsername);
         }
         result.put("success", ok);
-        result.put("msg", ok ? "账号密码已更新" : "更新失败");
+        result.put("msg", ok ? "账号信息已更新" : "更新失败");
         result.put("username", newUsername);
+        result.put("nickname", displayName(user));
         return result;
     }
 
@@ -270,6 +287,8 @@ public class AdminController {
             Map<String, Object> item = new HashMap<>();
             item.put("id", user.getId());
             item.put("username", user.getUsername());
+            item.put("nickname", trim(user.getNickname()));
+            item.put("displayName", displayName(user));
             item.put("role", user.getRole());
             item.put("roleId", role == null ? null : role.getId());
             item.put("roleName", role == null ? "未分配角色" : role.getRoleName());
@@ -320,6 +339,8 @@ public class AdminController {
         }
         AdminUser user = new AdminUser();
         user.setUsername(username);
+        String nickname = nicknameOf(body.get("nickname"));
+        user.setNickname(nickname.isEmpty() ? null : nickname);
         user.setPassword(PasswordUtil.hash(password));
         user.setRole(roleService.isSuper(role) ? "ADMIN" : "STAFF");
         user.setRoleId(role.getId());
@@ -440,6 +461,11 @@ public class AdminController {
         if (!canTouch(me, user)) {
             return fail(result, "不能修改超级管理员账号");
         }
+        String beforeName = user.getUsername();
+        String beforeNick = trim(user.getNickname());
+        String beforePwd = user.getPassword();
+        Long beforeRole = user.getRoleId();
+        Integer beforeManage = user.getManageOverride();
         String username = trim(body.get("username"));
         String password = trim(body.get("password"));
         if (username.isEmpty()) {
@@ -471,12 +497,22 @@ public class AdminController {
             user.setManageOverride(parseSwitch(body.get("manage")));
         }
         user.setUsername(username);
+        if (body.containsKey("nickname")) {
+            String nickname = nicknameOf(body.get("nickname"));
+            user.setNickname(nickname.isEmpty() ? null : nickname);
+        }
         if (!password.isEmpty()) {
             user.setPassword(PasswordUtil.hash(password));
         }
+        boolean changed = !username.equals(beforeName)
+                || !trim(user.getNickname()).equals(beforeNick)
+                || !user.getPassword().equals(beforePwd)
+                || !java.util.Objects.equals(user.getRoleId(), beforeRole)
+                || !java.util.Objects.equals(user.getManageOverride(), beforeManage);
         boolean ok;
         try {
-            ok = adminUserService.updateById(user);
+            // 没有实际改动时 updateById 会返回 0 行，这种情况按成功处理
+            ok = !changed || adminUserService.updateById(user);
         } catch (DuplicateKeyException e) {
             return fail(result, "该账号已被使用，请换一个用户名");
         }
@@ -621,6 +657,21 @@ public class AdminController {
 
     private String trim(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    /** 昵称裁剪：去掉首尾空格并限制在 30 字以内（与数据库列宽一致） */
+    private String nicknameOf(String raw) {
+        String name = trim(raw);
+        return name.length() > 30 ? name.substring(0, 30) : name;
+    }
+
+    /** 昵称为空时回落到登录账号，保证界面永远有可读的称呼 */
+    private String displayName(AdminUser user) {
+        if (user == null) {
+            return "";
+        }
+        String nickname = trim(user.getNickname());
+        return nickname.isEmpty() ? trim(user.getUsername()) : nickname;
     }
 
     private Long parseLong(String value) {

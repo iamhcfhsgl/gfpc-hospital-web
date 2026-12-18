@@ -2196,22 +2196,22 @@
             <li class="layui-nav-item" id="menuContent">
                 <a href="javascript:;"><i class="layui-icon layui-icon-file"></i>内容管理</a>
                 <dl class="layui-nav-child">
-                    <dd><a href="javascript:;" data-page="fixedPage"><i class="layui-icon layui-icon-website"></i>站点信息</a></dd>
-                    <dd><a href="javascript:;" data-page="dept"><i class="layui-icon layui-icon-app"></i>科室导航</a></dd>
-                    <dd><a href="javascript:;" data-page="classList"><i class="layui-icon layui-icon-list"></i>自定义栏目</a></dd>
-                    <dd><a href="javascript:;" data-page="navOrder"><i class="layui-icon layui-icon-sort"></i>导航排序</a></dd>
-                    <dd><a href="javascript:;" data-page="health"><i class="layui-icon layui-icon-read"></i>健康资讯</a></dd>
-                    <dd><a href="javascript:;" data-page="notice"><i class="layui-icon layui-icon-notice"></i>公告管理</a></dd>
-                    <dd><a href="javascript:;" data-page="message"><i class="layui-icon layui-icon-dialogue"></i>留言管理</a></dd>
+                    <dd><a href="javascript:;" data-page="fixedPage">站点信息</a></dd>
+                    <dd><a href="javascript:;" data-page="dept">科室导航</a></dd>
+                    <dd><a href="javascript:;" data-page="classList">自定义栏目</a></dd>
+                    <dd><a href="javascript:;" data-page="navOrder">导航排序</a></dd>
+                    <dd><a href="javascript:;" data-page="health">健康资讯</a></dd>
+                    <dd><a href="javascript:;" data-page="notice">公告管理</a></dd>
+                    <dd><a href="javascript:;" data-page="message">留言管理</a></dd>
     
                 </dl>
             </li>
             <li class="layui-nav-item">
                 <a href="javascript:;"><i class="layui-icon layui-icon-user"></i>用户管理</a>
                 <dl class="layui-nav-child">
-                    <dd id="menuUsers"><a href="javascript:;" data-page="users"><i class="layui-icon layui-icon-username"></i>账号列表</a></dd>
-                    <dd id="menuRoles"><a href="javascript:;" data-page="roles"><i class="layui-icon layui-icon-group"></i>角色管理</a></dd>
-                    <dd><a href="javascript:;" data-page="account"><i class="layui-icon layui-icon-set"></i>账号设置</a></dd>
+                    <dd id="menuUsers"><a href="javascript:;" data-page="users">账号列表</a></dd>
+                    <dd id="menuRoles"><a href="javascript:;" data-page="roles">角色管理</a></dd>
+                    <dd><a href="javascript:;" data-page="account">账号设置</a></dd>
                 </dl>
             </li>
             <li class="layui-nav-item" id="menuAbout">
@@ -2495,16 +2495,12 @@
             </div>
         </div>
         <div class="msg-wrap">
-            <div class="msg-left">
-                <div class="card" style="padding:10px 14px;">
-                    <div class="table-only">
-                        <table id="msgTable" lay-filter="msgTable"></table>
-                    </div>
-                    <div class="m-list" id="msgListM"></div>
+            <div class="card" style="padding:10px 14px;">
+                <div class="table-only">
+                    <table id="msgTable" lay-filter="msgTable"></table>
                 </div>
-            </div>
-            <div class="msg-detail" id="msgDetail">
-                <div class="md-empty">点击左侧任意一条留言，在这里查看原文、游客回复，并以「管理员」身份直接回复。</div>
+                <div class="m-list" id="msgListM"></div>
+                <p class="muted-note" style="margin:10px 2px 2px;">点任意一行查看原文与回复；不是每条留言都必须回复。</p>
             </div>
         </div>
     </div>
@@ -2517,6 +2513,12 @@
                     <label class="layui-form-label">当前账号</label>
                     <div class="layui-input-block">
                         <input type="text" id="accCurrent" class="layui-input" readonly>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">昵称</label>
+                    <div class="layui-input-block">
+                        <input type="text" id="accNickname" class="layui-input" maxlength="30" placeholder="留空则显示登录账号">
                     </div>
                 </div>
                 <div class="layui-form-item">
@@ -2830,6 +2832,12 @@
             </div>
         </div>
         <div class="layui-form-item">
+            <label class="layui-form-label">昵称</label>
+            <div class="layui-input-block">
+                <input type="text" name="nickname" class="layui-input" maxlength="30" placeholder="例如：艾诺希雅（留空显示登录账号）">
+            </div>
+        </div>
+        <div class="layui-form-item">
             <label class="layui-form-label">登录密码</label>
             <div class="layui-input-block">
                 <input type="password" name="password" class="layui-input" maxlength="50" placeholder="请输入登录密码">
@@ -3096,6 +3104,7 @@
         var userRows = [];
         var roleRows = [];
         var currentUser = '';
+        var currentNickname = '';
 
         var SELECT_CFG = {
             classTable: {url: '/classList/deleteBatch', label: '栏目', count: '#cntClass', del: '#btnDelClass', all: '#btnAllClass', data: function () { return rows; }, reload: function () { loadData(true); }},
@@ -3223,6 +3232,9 @@
                 {field: 'username', title: '登录账号', minWidth: isPhone ? 150 : 200, templet: function (d) {
                     var tag = d.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
                     return '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.username) + tag;
+                }},
+                {field: 'displayName', title: '昵称', width: isPhone ? 120 : 170, templet: function (d) {
+                    return esc(d.displayName || d.username || '') + (d.nickname ? '' : ' <span class="muted-note">未设置</span>');
                 }},
                 {field: 'roleName', title: '所属角色', width: isPhone ? 110 : 140, align: 'center', templet: function (d) {
                     if (d.isSuper) {
@@ -3896,18 +3908,6 @@
                     reloadTable('msgTable', 'msgTable', msgRows);
                     renderMsgListM();
                     $('#statMsgCount').text(msgRows.length);
-                    if (wideDetail()) {
-                        var keep = null;
-                        if (curMsg) {
-                            keep = msgRows.filter(function (r) {
-                                return String(r.id) === String(curMsg.id);
-                            })[0] || null;
-                        }
-                        curMsg = keep || msgRows[0] || null;
-                        renderDetail(curMsg);
-                    } else {
-                        renderDetail(null);
-                    }
                 })
                 .catch(function (err) {
                     layer.msg('留言加载失败：' + err.message, {icon: 2, time: 3000});
@@ -4028,114 +4028,16 @@
         });
 
         /* ===== 留言详情（回复合并进留言管理） ===== */
-        var curMsg = null;
-
-        function wideDetail() {
-            return $(window).width() > 1200;
-        }
-
-        function replyListHtml(replies) {
-            if (!replies || !replies.length) {
-                return '<div class="md-empty" style="padding:12px 2px;text-align:left;">还没有回复，可在下方输入框直接回复</div>';
-            }
-            var html = '';
-            replies.forEach(function (r) {
-                var admin = Number(r.isAdmin) === 1;
-                html += '<div class="md-reply' + (admin ? ' admin' : '') + '">' +
-                    '<div class="md-nick">' + (admin ? '管理员' : esc(r.nickname)) +
-                    '<span>' + esc(r.createTime) + '</span>' +
-                    '<a class="md-del" data-rid="' + esc(r.id) + '">删除</a></div>' +
-                    '<div class="md-text">' + esc(r.content).replace(/\r?\n/g, '<br>') + '</div></div>';
-            });
-            return html;
-        }
-
-        function loadDetailReplies(mid) {
-            var box = $('#mdReplies');
-            if (!box.length) return;
-            fetch('/reply/list?messageId=' + encodeURIComponent(mid), {cache: 'no-store'})
-                .then(function (res) { return res.json(); })
-                .then(function (replies) {
-                    box.html(replyListHtml(Array.isArray(replies) ? replies : []));
-                })
-                .catch(function () {
-                    box.html('<div class="md-empty" style="padding:10px 2px;text-align:left;">回复加载失败</div>');
-                });
-        }
-
-        function renderDetail(msg) {
-            var box = $('#msgDetail');
-            if (!msg) {
-                box.html('<div class="md-empty">点击左侧任意一条留言，在这里查看原文、游客回复，并以「管理员」身份直接回复。</div>');
-                return;
-            }
-            box.html('<div class="md-head"><b>留言 #' + esc(msg.id) + '</b><em>' + esc(msg.create_time) + '</em></div>' +
-                '<div class="md-origin"><div class="md-nick">' + esc(msg.nickname) + '</div>' +
-                '<div class="md-text">' + esc(msg.content).replace(/\r?\n/g, '<br>') + '</div></div>' +
-                '<div class="md-sub">回复</div>' +
-                '<div class="md-replies" id="mdReplies">加载中…</div>' +
-                '<textarea id="mdText" maxlength="1000" placeholder="以「管理员」身份回复，违规词会被拦截"></textarea>' +
-                '<div class="md-foot"><button type="button" class="layui-btn layui-btn-sm" id="mdSend">发布回复</button>' +
-                '<span>回复人固定显示为「管理员」，游客无法使用该昵称</span></div>');
-            loadDetailReplies(msg.id);
-        }
-
         function selectMsg(row) {
-            curMsg = row;
-            if (wideDetail()) {
-                renderDetail(row);
-            } else {
-                openMsgReply(row);
-            }
+            openMsgReply(row);
         }
 
         table.on('row(msgTable)', function (obj) {
             selectMsg(obj.data);
         });
 
-        $('#msgDetail').on('click', '.md-del', function () {
-            var rid = $(this).data('rid');
-            layer.confirm('确定删除这条回复吗？删除后不可恢复。', {title: '删除确认', icon: 3, btn: ['确定删除', '取消']}, function (i2) {
-                layer.close(i2);
-                post('/reply/delete', {id: rid}).then(function (body) {
-                    layer.msg(body.msg || '已删除', {icon: 1});
-                    if (curMsg) loadDetailReplies(curMsg.id);
-                    loadMessages();
-                }).catch(function (err) {
-                    layer.msg('删除失败：' + err.message, {icon: 2});
-                });
-            });
-        });
-
-        $('#msgDetail').on('click', '#mdSend', function () {
-            if (!curMsg) return;
-            var text = $('#mdText');
-            var content = $.trim(text.val());
-            if (!content) {
-                layer.msg('请先填写回复内容', {icon: 0});
-                return;
-            }
-            var btn = $(this).prop('disabled', true).text('发布中…');
-            post('/reply/adminAdd', {messageId: curMsg.id, content: content})
-                .then(function (body) {
-                    btn.prop('disabled', false).text('发布回复');
-                    if (body.success === false) {
-                        layer.msg(body.msg || '发布失败', {icon: 2});
-                        return;
-                    }
-                    text.val('');
-                    layer.msg(body.msg || '回复已发布', {icon: 1});
-                    loadDetailReplies(curMsg.id);
-                    loadMessages();
-                })
-                .catch(function (err) {
-                    btn.prop('disabled', false).text('发布回复');
-                    layer.msg('发布失败：' + err.message, {icon: 2});
-                });
-        });
-
         /**
-         * 窄屏用弹窗看留言对话（桌面端走右侧详情面板）
+         * 留言详情与回复统一走弹窗，不再占用右侧常驻面板
          */
         function openMsgReply(row) {
             layer.open({
@@ -5126,7 +5028,7 @@
             layer.open({
                 type: 1,
                 title: '新增后台账号',
-                area: dlgArea('520px', '610px'),
+                area: dlgArea('520px', '660px'),
                 shadeClose: false,
                 content: $('#dlgUserTpl').html(),
                 success: function (layero, index) {
@@ -5139,6 +5041,7 @@
                     });
                     layero.find('.btn-save').on('click', function () {
                         var username = $.trim(layero.find('input[name=username]').val());
+                        var nickname = $.trim(layero.find('input[name=nickname]').val());
                         var pwd = $.trim(layero.find('input[name=password]').val());
                         var pwd2 = $.trim(layero.find('input[name=password2]').val());
                         var roleId = $roleSel.val();
@@ -5161,6 +5064,7 @@
                         var btn = $(this).prop('disabled', true).text('保存中…');
                         post('/admin/addUser', {
                             username: username,
+                            nickname: nickname,
                             password: pwd,
                             roleId: roleId,
                             manage: myIsSuper ? layero.find('.user-manage-sel').val() : ''
@@ -5198,6 +5102,8 @@
             var html = '<div class="dlg-form" style="padding:20px 24px 0;">' +
                 '<div class="layui-form-item"><label class="layui-form-label">登录账号</label>' +
                 '<div class="layui-input-block"><input type="text" id="euName" class="layui-input" maxlength="50"></div></div>' +
+                '<div class="layui-form-item"><label class="layui-form-label">昵称</label>' +
+                '<div class="layui-input-block"><input type="text" id="euNick" class="layui-input" maxlength="30" placeholder="留空则显示登录账号"></div></div>' +
                 '<div class="layui-form-item"><label class="layui-form-label">新密码</label>' +
                 '<div class="layui-input-block"><input type="password" id="euPwd" class="layui-input" maxlength="50" placeholder="留空则保持原密码"></div></div>' +
                 '<div class="layui-form-item"><label class="layui-form-label">账号角色</label>' +
@@ -5208,23 +5114,25 @@
             layer.open({
                 type: 1,
                 title: '修改账号「' + esc(row.username) + '」',
-                area: dlgArea('560px', myIsSuper ? '580px' : '470px'),
+                area: dlgArea('560px', myIsSuper ? '650px' : '560px'),
                 shadeClose: false,
                 content: html,
                 success: function (layero, index) {
                     layero.find('#euName').val(row.username);
+                    layero.find('#euNick').val(row.nickname || '');
                     layero.find('.btn-cancel').on('click', function () {
                         layer.close(index);
                     });
                     layero.find('.btn-save').on('click', function () {
                         var username = $.trim(layero.find('#euName').val());
+                        var nickname = $.trim(layero.find('#euNick').val());
                         var pwd = $.trim(layero.find('#euPwd').val());
                         var roleId = layero.find('#euRole').val();
                         if (!username) {
                             layer.msg('登录账号不能为空', {icon: 0});
                             return;
                         }
-                        var payload = {id: row.id, username: username, password: pwd, roleId: roleId};
+                        var payload = {id: row.id, username: username, nickname: nickname, password: pwd, roleId: roleId};
                         if (myIsSuper && layero.find('#euManage').length) {
                             payload.manage = layero.find('#euManage').val();
                         }
@@ -5331,11 +5239,12 @@
                 var cur = u.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
                 html += '<div class="m-card">' +
                     '<div class="m-title"><i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i>' +
-                    esc(u.username) + cur + '</div>' +
-                    '<div class="m-body">' + roleTag + ' <span class="m-id">ID ' + esc(u.id) + '</span></div>' +
+                    esc(u.displayName || u.username) + cur + '</div>' +
+                    '<div class="m-body">账号 ' + esc(u.username) + ' · ' + roleTag +
+                    ' <span class="m-id">ID ' + esc(u.id) + '</span></div>' +
                     '<div class="m-actions">' +
                     (u.isSuper ? '' :
-                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-uact="perm" data-uid="' + esc(u.id) + '">角色权限</a>') +
+                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-uact="edit" data-uid="' + esc(u.id) + '">编辑</a>') +
                     '<a class="layui-btn layui-btn-xs layui-btn-normal" data-uact="reset" data-uid="' + esc(u.id) + '">重置密码</a>' +
                     (u.current || u.isSuper ? '' :
                         '<a class="layui-btn layui-btn-xs layui-btn-danger" data-uact="del" data-uid="' + esc(u.id) + '">删除</a>') +
@@ -5507,15 +5416,17 @@
             return myIsSuper || myPerms.indexOf(name) >= 0;
         }
 
-        function setUser(name, role, roleName, canManage) {
+        function setUser(name, role, roleName, canManage, nickname) {
             if (role !== undefined && role !== null) currentRole = role;
             if (roleName !== undefined && roleName !== null) currentRoleName = roleName;
             if (typeof canManage === 'boolean') myCanManage = canManage;
             currentUser = name;
-            $('#adminName').text(name);
-            $('#welcomeName').text(name);
+            currentNickname = nickname || name;
+            $('#adminName').text(currentNickname).attr('title', name);
+            $('#welcomeName').text(currentNickname);
             $('#accCurrent').val(name);
             $('#accUsername').val(name);
+            $('#accNickname').val(nickname || '');
             $('#accRole').val(currentRoleName + (myIsSuper ? '（全部功能）' : (myCanManage ? '（可管理账号与角色）' : '')));
             applyRole();
         }
@@ -5551,15 +5462,17 @@
                 return;
             }
             var btn = $(this).prop('disabled', true).addClass('layui-btn-disabled').text('保存中…');
+            var nickname = $.trim($('#accNickname').val());
             post('/admin/updateAccount', {
                 username: username,
+                nickname: nickname,
                 oldPassword: oldPwd,
-                newPassword: newPwd || oldPwd
+                newPassword: newPwd
             }).then(function (body) {
                 btn.prop('disabled', false).removeClass('layui-btn-disabled').text('保存修改');
                 layer.msg(body.msg || '账号密码已更新', {icon: 1});
                 $('#accOldPwd, #accNewPwd, #accNewPwd2').val('');
-                setUser(body.username || username, currentRole);
+                setUser(body.username || username, currentRole, currentRoleName, myCanManage, body.nickname || nickname);
             }).catch(function (err) {
                 btn.prop('disabled', false).removeClass('layui-btn-disabled').text('保存修改');
                 layer.msg(err.message, {icon: 2});
@@ -5882,7 +5795,7 @@
                     return;
                 }
                 applyPerms(data.perms, data.isSuper === true, data.permOptions, data.canManage === true);
-                setUser(data.username || 'admin', data.role || '', data.roleName || '', data.canManage === true);
+                setUser(data.username || 'admin', data.role || '', data.roleName || '', data.canManage === true, data.nickname || '');
                 loadData();
                 loadMessages();
                 loadContentStats();

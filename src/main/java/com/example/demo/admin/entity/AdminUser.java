@@ -33,6 +33,10 @@ public class AdminUser implements Serializable {
     @TableField("password")
     private String password;
 
+    /** 昵称（后台显示名，可为空，空时回落到登录账号） */
+    @TableField("nickname")
+    private String nickname;
+
     /**
      * 账号角色（兼容字段）：ADMIN 超级管理员，STAFF 其他用户。
      * 真正的角色信息看 roleId。
