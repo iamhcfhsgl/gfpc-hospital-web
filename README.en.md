@@ -204,7 +204,7 @@ Seed accounts (nickname in brackets): `root / 123456` (艾诺希雅, super admin
 
    ```bash
    mvn -DskipTests clean package
-   java -jar target/demo-0.12.3.jar
+   java -jar target/demo-0.12.4.jar
    ```
 
 4. URLs:

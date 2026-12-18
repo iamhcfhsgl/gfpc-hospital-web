@@ -2799,10 +2799,12 @@
 </script>
 
 <script type="text/html" id="barUserTpl">
+    {{# if (d.editable) { }}
     <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
     <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="reset"><i class="layui-icon layui-icon-auz"></i> 重置密码</a>
-    {{# if (!d.current && !d.isSuper) { }}
     <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
+    {{# } else { }}
+    <span class="muted-note">{{ d.current ? '当前登录账号，可在「账号设置」修改' : '超级管理员账号 · 只读' }}</span>
     {{# } }}
 </script>
 
@@ -2853,18 +2855,7 @@
             <label class="layui-form-label">账号角色</label>
             <div class="layui-input-block">
                 <select name="roleId" class="layui-input user-role-sel"></select>
-                <div class="muted-note" style="margin-top:6px;">角色决定这个账号能看到的内容模块，可到「角色管理」里维护。</div>
-            </div>
-        </div>
-        <div class="layui-form-item user-manage-item" style="display:none;">
-            <label class="layui-form-label">管理能力</label>
-            <div class="layui-input-block">
-                <select name="manage" class="layui-input user-manage-sel">
-                    <option value="">跟随角色</option>
-                    <option value="1">允许管理账号与角色</option>
-                    <option value="0">不允许管理账号与角色</option>
-                </select>
-                <div class="muted-note" style="margin-top:6px;">只有 root 能设置：关闭后这个账号即使属于 admin 角色，也只能维护内容，看不到账号与角色管理。</div>
+                <div class="muted-note" style="margin-top:6px;">角色决定这个账号能看到哪些菜单，权限在「角色管理」里按角色勾选。</div>
             </div>
         </div>
         <div class="dlg-footer">
@@ -3236,17 +3227,14 @@
                 {field: 'displayName', title: '昵称', width: isPhone ? 120 : 170, templet: function (d) {
                     return esc(d.displayName || d.username || '') + (d.nickname ? '' : ' <span class="muted-note">未设置</span>');
                 }},
-                {field: 'roleName', title: '所属角色', width: isPhone ? 110 : 140, align: 'center', templet: function (d) {
-                    if (d.isSuper) {
-                        return '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(d.roleName || 'root') + '</span>';
+                {field: 'roleName', title: '所属角色', width: isPhone ? 150 : 190, align: 'center', templet: function (d) {
+                    var tag = d.isSuper
+                        ? '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(d.roleName || 'root') + '</span>'
+                        : '<span class="role-tag ' + (d.canManage ? 'role-admin' : 'role-staff') + '">' + esc(d.roleName || '未分配角色') + '</span>';
+                    if (!d.editable && !d.current) {
+                        tag += ' <span class="muted-note">只读</span>';
                     }
-                    return '<span class="role-tag role-staff">' + esc(d.roleName || '未分配角色') + '</span>';
-                }},
-                {field: 'canManage', title: '管理能力', width: isPhone ? 90 : 110, align: 'center', templet: function (d) {
-                    if (d.isSuper) return '<span class="role-tag role-admin">全部</span>';
-                    return d.canManage
-                        ? '<span class="role-tag role-admin">开</span>'
-                        : '<span class="role-tag role-staff">关</span>';
+                    return tag;
                 }},
                 {title: '操作', width: isPhone ? 220 : 300, align: 'center', toolbar: '#barUserTpl', fixed: isPhone ? undefined : 'right'}
             ]],
@@ -3255,8 +3243,12 @@
 
         bindSelect('userTable');
         bindRowClick('userTable', function (row) {
-            if (row.username === currentUser) {
+            if (row.current) {
                 goPage('account');
+                return;
+            }
+            if (!row.editable) {
+                layer.msg('超级管理员账号只读，不能在这里修改', {icon: 0});
                 return;
             }
             openUserEdit(row);
@@ -5017,8 +5009,10 @@
         function roleOptionsHtml(selectedId) {
             var html = '';
             roleRows.forEach(function (r) {
+                // 超级管理员账号唯一，不再分配给其他账号
+                if (r.isSuper) return;
                 var sel = String(r.id) === String(selectedId) ? ' selected' : '';
-                var tag = r.isSuper ? '（全部功能）' : (r.canManage ? '（可管理账号与角色）' : '');
+                var tag = r.canManage ? '（可管理账号与角色）' : '';
                 html += '<option value="' + esc(r.id) + '"' + sel + '>' + esc(r.name + tag) + '</option>';
             });
             return html;
@@ -5035,7 +5029,6 @@
                     form.render(null, 'userForm');
                     var $roleSel = layero.find('.user-role-sel');
                     $roleSel.html(roleOptionsHtml(''));
-                    if (myIsSuper) layero.find('.user-manage-item').show();
                     layero.find('.btn-cancel').on('click', function () {
                         layer.close(index);
                     });
@@ -5066,8 +5059,7 @@
                             username: username,
                             nickname: nickname,
                             password: pwd,
-                            roleId: roleId,
-                            manage: myIsSuper ? layero.find('.user-manage-sel').val() : ''
+                            roleId: roleId
                         })
                             .then(function (body) {
                                 if (body.success === false) {
@@ -5089,17 +5081,7 @@
         }
 
         function openUserEdit(row) {
-            var manageHtml = '';
-            if (myIsSuper) {
-                var mv = row.manageOverride === 1 ? '1' : (row.manageOverride === 0 ? '0' : '');
-                manageHtml = '<div class="layui-form-item"><label class="layui-form-label">管理能力</label>' +
-                    '<div class="layui-input-block"><select id="euManage" class="layui-input">' +
-                    '<option value=""' + (mv === '' ? ' selected' : '') + '>跟随角色</option>' +
-                    '<option value="1"' + (mv === '1' ? ' selected' : '') + '>允许管理账号与角色</option>' +
-                    '<option value="0"' + (mv === '0' ? ' selected' : '') + '>不允许管理账号与角色</option>' +
-                    '</select><div class="muted-note" style="margin-top:6px;">关闭后该账号只能维护内容；把角色改成 user 即撤销管理员身份。</div></div></div>';
-            }
-            var html = '<div class="dlg-form" style="padding:20px 24px 0;">' +
+            var html = '<div class="layui-form dlg-form" lay-filter="userEditForm" style="padding:20px 24px 0;">' +
                 '<div class="layui-form-item"><label class="layui-form-label">登录账号</label>' +
                 '<div class="layui-input-block"><input type="text" id="euName" class="layui-input" maxlength="50"></div></div>' +
                 '<div class="layui-form-item"><label class="layui-form-label">昵称</label>' +
@@ -5108,16 +5090,18 @@
                 '<div class="layui-input-block"><input type="password" id="euPwd" class="layui-input" maxlength="50" placeholder="留空则保持原密码"></div></div>' +
                 '<div class="layui-form-item"><label class="layui-form-label">账号角色</label>' +
                 '<div class="layui-input-block"><select id="euRole" class="layui-input">' +
-                roleOptionsHtml(row.roleId) + '</select></div></div>' + manageHtml +
+                roleOptionsHtml(row.roleId) + '</select>' +
+                '<div class="muted-note" style="margin-top:6px;">改角色即等于改权限；角色的菜单权限在「角色管理」里维护。</div></div></div>' +
                 '</div><div class="dlg-footer"><button type="button" class="layui-btn layui-btn-primary btn-cancel">取消</button>' +
                 '<button type="button" class="layui-btn btn-save">保存</button></div>';
             layer.open({
                 type: 1,
                 title: '修改账号「' + esc(row.username) + '」',
-                area: dlgArea('560px', myIsSuper ? '650px' : '560px'),
+                area: dlgArea('560px', '400px'),
                 shadeClose: false,
                 content: html,
                 success: function (layero, index) {
+                    form.render(null, 'userEditForm');
                     layero.find('#euName').val(row.username);
                     layero.find('#euNick').val(row.nickname || '');
                     layero.find('.btn-cancel').on('click', function () {
@@ -5133,9 +5117,6 @@
                             return;
                         }
                         var payload = {id: row.id, username: username, nickname: nickname, password: pwd, roleId: roleId};
-                        if (myIsSuper && layero.find('#euManage').length) {
-                            payload.manage = layero.find('#euManage').val();
-                        }
                         var btn = $(this).prop('disabled', true).text('保存中…');
                         post('/admin/updateUser', payload)
                             .then(function (body) {
@@ -5174,6 +5155,10 @@
         }
 
         table.on('tool(userTable)', function (obj) {
+            if (!obj.data.editable) {
+                layer.msg('该账号为只读，不能编辑', {icon: 0});
+                return;
+            }
             if (obj.event === 'edit') openUserEdit(obj.data);
             if (obj.event === 'reset') resetPwd(obj.data);
             if (obj.event === 'del') delUser(obj.data);
@@ -5230,11 +5215,9 @@
             userRows.forEach(function (u) {
                 var roleTag = u.isSuper
                     ? '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(u.roleName || 'root') + '</span>'
-                    : '<span class="role-tag role-staff">' + esc(u.roleName || '未分配角色') + '</span>';
-                if (!u.isSuper) {
-                    roleTag += u.canManage
-                        ? ' <span class="role-tag role-admin">管理开</span>'
-                        : ' <span class="role-tag role-staff">管理关</span>';
+                    : '<span class="role-tag ' + (u.canManage ? 'role-admin' : 'role-staff') + '">' + esc(u.roleName || '未分配角色') + '</span>';
+                if (!u.editable && !u.current) {
+                    roleTag += ' <span class="muted-note">只读</span>';
                 }
                 var cur = u.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
                 html += '<div class="m-card">' +
@@ -5243,11 +5226,11 @@
                     '<div class="m-body">账号 ' + esc(u.username) + ' · ' + roleTag +
                     ' <span class="m-id">ID ' + esc(u.id) + '</span></div>' +
                     '<div class="m-actions">' +
-                    (u.isSuper ? '' :
-                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-uact="edit" data-uid="' + esc(u.id) + '">编辑</a>') +
-                    '<a class="layui-btn layui-btn-xs layui-btn-normal" data-uact="reset" data-uid="' + esc(u.id) + '">重置密码</a>' +
-                    (u.current || u.isSuper ? '' :
-                        '<a class="layui-btn layui-btn-xs layui-btn-danger" data-uact="del" data-uid="' + esc(u.id) + '">删除</a>') +
+                    (u.editable
+                        ? '<a class="layui-btn layui-btn-xs layui-btn-primary" data-uact="edit" data-uid="' + esc(u.id) + '">编辑</a>' +
+                          '<a class="layui-btn layui-btn-xs layui-btn-normal" data-uact="reset" data-uid="' + esc(u.id) + '">重置密码</a>' +
+                          '<a class="layui-btn layui-btn-xs layui-btn-danger" data-uact="del" data-uid="' + esc(u.id) + '">删除</a>'
+                        : '<span class="muted-note">' + (u.current ? '当前登录账号，可在「账号设置」修改' : '超级管理员账号 · 只读') + '</span>') +
                     '</div></div>';
             });
             $('#userList').html(html || '<div class="m-empty">暂无后台账号，点击「新增后台账号」创建</div>');

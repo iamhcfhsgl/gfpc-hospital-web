@@ -118,10 +118,14 @@ CREATE TABLE ADMIN_ROLE (
   UNIQUE KEY UK_ROLE_CODE (ROLE_CODE)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='后台角色与内容权限表';
 
-INSERT INTO ADMIN_ROLE (ROLE_NAME, ROLE_CODE, PERMS, CAN_MANAGE, BUILTIN, SORT_NO) VALUES
-('root', 'ADMIN', 'fixedPage,dept,classList,navOrder,health,notice,message,user,role', 1, 1, 1),
-('admin', 'EDITOR', 'fixedPage,dept,classList,navOrder,health,notice,message,user,role', 1, 1, 2),
-('user', 'STAFF', 'health,notice,message', 0, 1, 3);
+INSERT INTO ADMIN_ROLE (ID, ROLE_NAME, ROLE_CODE, PERMS, CAN_MANAGE, BUILTIN, SORT_NO) VALUES
+(1, 'root', 'ADMIN', 'fixedPage,dept,classList,navOrder,health,notice,message,user,role', 1, 1, 1),
+(2, 'admin', 'EDITOR', 'fixedPage,dept,classList,navOrder,health,notice,message,user,role', 1, 1, 2),
+(3, 'user', 'STAFF', 'health,notice,message', 0, 1, 3),
+(4, '健康编辑', 'HEALTH', 'health', 0, 0, 4),
+(5, '公告发布', 'NOTICE', 'notice', 0, 0, 5),
+(6, '留言客服', 'MESSAGE', 'message', 0, 0, 6),
+(7, '科室维护', 'DEPT', 'dept,classList', 0, 0, 7);
 
 -- ========== 8. 后台账号表 ==========
 DROP TABLE IF EXISTS ADMIN_USER;
@@ -139,16 +143,16 @@ CREATE TABLE ADMIN_USER (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='后台账号表';
 
 -- 演示账号密码均为 123456（PBKDF2WithHmacSHA256，120000 次迭代）
--- root 超级管理员；admin / admin01 / admin02 普通管理员（admin01 被关闭管理能力）；user / user01~03 普通用户
+-- root 超级管理员；admin / admin01 / admin02 普通管理员；user 普通用户；user01~03 分别挂健康编辑 / 公告发布 / 留言客服
 INSERT INTO ADMIN_USER (USERNAME, PASSWORD, NICKNAME, ROLE, ROLE_ID, MANAGE_OVERRIDE) VALUES
 ('root',    'pbkdf2$120000$TkjpL32avaTLIK+05guFPw==$oqKDoWgIhv4ZlBH4+jOvJZqwqCXy7tDx93WRBXbqN/o=', '艾诺希雅', 'ADMIN', 1, NULL),
 ('admin',   'pbkdf2$120000$uJxWH5gZrKR2JR5K1bnxJw==$Wrs/cG6qlzd4bEjjIApDZpU3dlYq2E114dGifyOkmC8=', '陈志远', 'STAFF', 2, NULL),
-('admin01', 'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '林晓雯', 'STAFF', 2, 0),
-('admin02', 'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '黄俊豪', 'STAFF', 2, 1),
+('admin01', 'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '林晓雯', 'STAFF', 2, NULL),
+('admin02', 'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '黄俊豪', 'STAFF', 2, NULL),
 ('user',    'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '苏敏', 'STAFF', 3, NULL),
-('user01',  'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '郑凯', 'STAFF', 3, NULL),
-('user02',  'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '何静怡', 'STAFF', 3, NULL),
-('user03',  'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '梁俊', 'STAFF', 3, NULL);
+('user01',  'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '郑凯', 'STAFF', 4, NULL),
+('user02',  'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '何静怡', 'STAFF', 5, NULL),
+('user03',  'pbkdf2$120000$WUFItcY05e6QMiKAFiLp3g==$pLr9A0d9Sf1WcupAJnT5jX/0gwKQ4HifCXZuPIG0e8w=', '梁俊', 'STAFF', 6, NULL);
 
 -- ========== 9. 健康资讯表（0.8.1 新增） ==========
 DROP TABLE IF EXISTS HEALTH_ARTICLE;

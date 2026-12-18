@@ -262,7 +262,8 @@ public class AdminController {
     }
 
     /**
-     * 后台账号列表（具备管理能力的角色可见，其他用户看不到超级管理员之外无权限的账号）
+     * 后台账号列表：管理角色可见全部账号，超级管理员可编辑全部，
+     * 普通管理员只能编辑自己管辖的账号，其余账号按只读展示
      */
     @GetMapping("/users")
     public Map<String, Object> users(HttpSession session) {
@@ -279,11 +280,7 @@ public class AdminController {
         for (AdminUser user : adminUserService.list(new LambdaQueryWrapper<AdminUser>().orderByAsc(AdminUser::getId))) {
             AdminRole role = roleService.roleOf(user);
             boolean isSuperUser = roleService.isSuper(role);
-            boolean isManagerUser = roleService.canManage(role);
-            // 非超级管理员只看得到自己可以管理的普通用户账号
-            if ((isSuperUser || isManagerUser) && !superMe) {
-                continue;
-            }
+            boolean isSelf = me.getUsername().equals(user.getUsername());
             Map<String, Object> item = new HashMap<>();
             item.put("id", user.getId());
             item.put("username", user.getUsername());
@@ -291,11 +288,13 @@ public class AdminController {
             item.put("displayName", displayName(user));
             item.put("role", user.getRole());
             item.put("roleId", role == null ? null : role.getId());
+            item.put("roleCode", role == null ? "" : role.getRoleCode());
             item.put("roleName", role == null ? "未分配角色" : role.getRoleName());
             item.put("isSuper", isSuperUser);
-            item.put("canManage", permissionService.isManager(user));
-            item.put("manageOverride", user.getManageOverride());
-            item.put("current", me.getUsername().equals(user.getUsername()));
+            item.put("canManage", roleService.canManage(role));
+            item.put("current", isSelf);
+            // 只读账号：当前登录账号本身、以及非超级管理员管辖范围之外的账号
+            item.put("editable", !isSelf && canTouch(me, user));
             item.put("perms", new ArrayList<>(roleService.permsOf(role)));
             list.add(item);
         }
@@ -344,10 +343,6 @@ public class AdminController {
         user.setPassword(PasswordUtil.hash(password));
         user.setRole(roleService.isSuper(role) ? "ADMIN" : "STAFF");
         user.setRoleId(role.getId());
-        Integer manage = parseSwitch(body.get("manage"));
-        if (permissionService.isSuper(me) && manage != null) {
-            user.setManageOverride(manage);
-        }
         boolean ok;
         try {
             ok = adminUserService.save(user);
@@ -492,10 +487,7 @@ public class AdminController {
             user.setRoleId(role.getId());
             user.setRole(roleService.isSuper(role) ? "ADMIN" : "STAFF");
         }
-        // 逐账号的管理能力开关只由超级管理员设置
-        if (body.containsKey("manage") && permissionService.isSuper(me)) {
-            user.setManageOverride(parseSwitch(body.get("manage")));
-        }
+        // 管理能力由角色决定，不再按账号单独开关
         user.setUsername(username);
         if (body.containsKey("nickname")) {
             String nickname = nicknameOf(body.get("nickname"));
