@@ -52,7 +52,7 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 
 ### Back office (`/admin`)
 
-- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha. The eye button reveals the password, and the page marks three demo accounts (`admin` super admin / `doctor2` admin / `doctor1` staff, password `123456`)
+- Login guard: unauthenticated visits redirect to `login.html`; login requires username, password and captcha. The eye button reveals the password, and the page marks four demo accounts (`root` super admin / `admin` admin / `admin01` restricted admin / `user` normal user, password `123456`)
 - Account dropdown in the top-right: account settings / sign out
 - Collapsible sidebar that keeps its state
 - Dashboard: section count, message count, account count (for accounts with management rights), API status, refresh time, port and access scheme; the cards jump to the matching pages, and the section preview can be expanded item by item and is refreshed every 10 seconds without collapsing what is open
@@ -60,10 +60,11 @@ Custom sections: row checkboxes support batch deletion, and the selected count i
 - Departments: CRUD and batch delete; hold the "≡" handle at the far right of the action column and drag up or down to reorder the public list, released order is saved automatically
 - Navigation order: drag the "≡" handle to reorder the left navigation; fixed and custom entries can be mixed freely; the order is persisted in `site_config`
 - Message management: message list on the left, detail panel on the right (original text, visitor replies, reply as "管理员", delete a single reply); falls back to a dialog on narrow screens
-- Account management: paginated account list (super admins and admins; can edit other accounts and batch delete; the current account cannot be selected for deletion; admins never see the super-admin account), create account with a role, reset password (rejects reusing the old password)
-- Role management: create, rename and delete custom roles, tick the content modules each role may see, and read the permission summary and account count on every card; the three built-in roles cannot be deleted
-- Three-tier roles: the super admin has everything and manages all accounts and roles; admins manage every account and role except the super admin and grant content permissions; staff and custom roles only get the content modules granted to their role and never see the whole user-management group
-- Permission assignment: open "role management" and tick content modules one by one (site info, departments, custom sections, navigation order, health news, announcements, messages); accounts of that role only see and may only modify the ticked modules, enforced both in the menu and on the server. The super admin is unrestricted, and admins may grant content permissions to other roles
+- Account management: paginated account list (root and admins with the management switch on; can edit other accounts and batch delete; the current account cannot be selected for deletion; a non-root admin never sees `root` or other `admin` accounts), create account with a role, reset password (rejects reusing the old password)
+- Role management: create, rename and delete custom roles, tick the content modules each role may see, and read the permission summary and account count on every card; the built-in `root` / `admin` / `user` roles cannot be deleted, and `admin`-type roles are maintained by root only
+- Three-tier roles: `root` has everything and manages all accounts and roles; `admin` maintains normal users and custom roles and grants content permissions; `user` and custom roles only get the content modules granted to their role and never see the whole user-management group
+- Per-account management switch: root can flip "may manage accounts and roles" on or off for any `admin` account; `admin01` is the demo account with it off — it keeps its content permissions but the account list is read-only
+- Permission assignment: open "role management" and tick content modules one by one (site info, departments, custom sections, navigation order, health news, announcements, messages); accounts of that role only see and may only modify the ticked modules, enforced both in the menu and on the server. `root` is unrestricted, and `admin` may grant content permissions to other roles
 - Password security: passwords are stored as salted PBKDF2WithHmacSHA256 digests (`pbkdf2$iterations$salt$digest`); login, password change and reset all verify against the digest, and an old plain-text password is upgraded automatically on the first successful login
 - Batch operations: row checkboxes, a select-all toggle, and a confirmation before deletion
 - About page: build information (build time, start time, runtime, site version, site address and portal home address), author information, changelog (collapsed by default, latest 5 versions with expand), runtime environment, tech stack, open-source credits and runtime logs (exportable)
@@ -147,11 +148,11 @@ Database name `hosi`. Schema and sample data live in `class_list.sql`; `migratio
 | `site_config` | Key-value site settings (currently the navigation order `nav_order`) |
 | `message` | Public messages (nickname, content, time) |
 | `message_reply` | Replies (message id, nickname, content, `is_admin`, time) |
-| `admin_user` | Admin accounts (username, password, role) |
+| `admin_user` | Admin accounts (username, password digest, `role_id`, `manage_override` per-account switch) |
 | `health_article` | Health news (title, category, summary, body, publish date) |
 | `notice` | Announcements (title, body, publish date) |
 
-Seed accounts: `admin / 123456` (`ADMIN`, full access) and `doctor1 / 123456` (`STAFF`, no account list).
+Seed accounts: `root / 123456` (super admin, full access), `admin / 123456` and `admin02 / 123456` (admins with the management switch on), `admin01 / 123456` (admin with the switch off, account list read-only), `user / user01~user03 / 123456` (normal users, health news / announcements / messages only).
 
 ## API overview
 
@@ -182,9 +183,9 @@ Seed accounts: `admin / 123456` (`ADMIN`, full access) and `doctor1 / 123456` (`
 | Accounts | `POST /admin/login·logout` | Login (captcha required) / sign out |
 | Accounts | `GET /admin/current` | Current session info |
 | Accounts | `POST /admin/updateAccount` | Update own username and password |
-| Accounts | `GET /admin/users` | Account list (only `ADMIN`, paginated) |
-| Accounts | `POST /admin/addUser·resetPassword·deleteUser` | Create / reset password / delete (only `ADMIN`) |
-| Accounts | `POST /admin/updateUser·deleteUsers` | Update / batch delete (only `ADMIN`) |
+| Accounts | `GET /admin/users` | Account list (management permission required, paginated) |
+| Accounts | `POST /admin/addUser·resetPassword·deleteUser` | Create / reset password / delete (management permission required) |
+| Accounts | `POST /admin/updateUser·deleteUsers` | Update / batch delete (management permission required) |
 | Accounts | `GET /admin/stats` | Dashboard statistics |
 | About | `GET /about/info` | Build time, start time, JDK and OS, site version |
 | About | `GET /about/changelog` | Version list and changelog text |
@@ -203,7 +204,7 @@ Seed accounts: `admin / 123456` (`ADMIN`, full access) and `doctor1 / 123456` (`
 
    ```bash
    mvn -DskipTests clean package
-   java -jar target/demo-0.12.0.jar
+   java -jar target/demo-0.12.1.jar
    ```
 
 4. URLs:

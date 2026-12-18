@@ -65,9 +65,20 @@ public class PermissionService {
         return roleService.isSuper(roleService.roleOf(user));
     }
 
-    /** 是否具备账号与角色管理能力（超级管理员与普通管理员） */
+    /** 是否具备账号与角色管理能力：超级管理员恒为真，其他账号看逐账号开关，未设置时跟随角色 */
     public boolean isManager(AdminUser user) {
-        return user != null && roleService.canManage(roleService.roleOf(user));
+        if (user == null) {
+            return false;
+        }
+        AdminRole role = roleService.roleOf(user);
+        if (roleService.isSuper(role)) {
+            return true;
+        }
+        Integer override = user.getManageOverride();
+        if (override != null) {
+            return override == 1;
+        }
+        return roleService.canManage(role);
     }
 
     /**

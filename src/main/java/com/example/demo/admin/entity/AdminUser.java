@@ -43,4 +43,11 @@ public class AdminUser implements Serializable {
     /** 角色 ID，对应 admin_role 表 */
     @TableField("role_id")
     private Long roleId;
+
+    /**
+     * 管理能力开关（由超级管理员逐账号设置）：
+     * null 跟随角色，1 允许管理账号与角色，0 不允许。
+     */
+    @TableField("manage_override")
+    private Integer manageOverride;
 }

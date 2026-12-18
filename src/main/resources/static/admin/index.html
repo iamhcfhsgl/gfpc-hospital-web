@@ -69,6 +69,7 @@
         /* ===== 主题色：LayUI 默认青绿换成本站品牌蓝 ===== */
         .layui-btn {
             background-color: var(--brand);
+            border-radius: 9px;
         }
 
         .layui-btn:hover {
@@ -1918,6 +1919,20 @@
             margin: 3px 8px 3px 12px;
         }
 
+        /* 菜单图标：与文字同色，留出固定间距，折叠后只留图标 */
+        .side-nav .layui-nav-item > a .layui-icon,
+        .side-nav .layui-nav-child dd a .layui-icon {
+            margin-right: 8px;
+            font-size: 15px;
+            vertical-align: -1px;
+            opacity: .92;
+        }
+
+        .side-nav .layui-nav-child dd a .layui-icon {
+            font-size: 13px;
+            margin-right: 7px;
+        }
+
         .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-item.layui-this > a,
         .layui-layout-admin .layui-nav-tree.side-nav .layui-nav-child dd.layui-this a {
             background: linear-gradient(100deg, #3b8ff5, #1a63d6) !important;
@@ -2176,31 +2191,31 @@
     <div class="layui-side-scroll">
         <ul class="layui-nav layui-nav-tree side-nav" lay-filter="sideNav">
             <li class="layui-nav-item layui-this">
-                <a href="javascript:;" data-page="dashboard">数据概览</a>
+                <a href="javascript:;" data-page="dashboard"><i class="layui-icon layui-icon-console"></i>数据概览</a>
             </li>
             <li class="layui-nav-item" id="menuContent">
-                <a href="javascript:;">内容管理</a>
+                <a href="javascript:;"><i class="layui-icon layui-icon-file"></i>内容管理</a>
                 <dl class="layui-nav-child">
-                    <dd><a href="javascript:;" data-page="fixedPage">站点信息</a></dd>
-                    <dd><a href="javascript:;" data-page="dept">科室导航</a></dd>
-                    <dd><a href="javascript:;" data-page="classList">自定义栏目</a></dd>
-                    <dd><a href="javascript:;" data-page="navOrder">导航排序</a></dd>
-                    <dd><a href="javascript:;" data-page="health">健康资讯</a></dd>
-                    <dd><a href="javascript:;" data-page="notice">公告管理</a></dd>
-                    <dd><a href="javascript:;" data-page="message">留言管理</a></dd>
+                    <dd><a href="javascript:;" data-page="fixedPage"><i class="layui-icon layui-icon-website"></i>站点信息</a></dd>
+                    <dd><a href="javascript:;" data-page="dept"><i class="layui-icon layui-icon-app"></i>科室导航</a></dd>
+                    <dd><a href="javascript:;" data-page="classList"><i class="layui-icon layui-icon-list"></i>自定义栏目</a></dd>
+                    <dd><a href="javascript:;" data-page="navOrder"><i class="layui-icon layui-icon-sort"></i>导航排序</a></dd>
+                    <dd><a href="javascript:;" data-page="health"><i class="layui-icon layui-icon-read"></i>健康资讯</a></dd>
+                    <dd><a href="javascript:;" data-page="notice"><i class="layui-icon layui-icon-notice"></i>公告管理</a></dd>
+                    <dd><a href="javascript:;" data-page="message"><i class="layui-icon layui-icon-dialogue"></i>留言管理</a></dd>
     
                 </dl>
             </li>
             <li class="layui-nav-item">
-                <a href="javascript:;">用户管理</a>
+                <a href="javascript:;"><i class="layui-icon layui-icon-user"></i>用户管理</a>
                 <dl class="layui-nav-child">
-                    <dd id="menuUsers"><a href="javascript:;" data-page="users">账号列表</a></dd>
-                    <dd id="menuRoles"><a href="javascript:;" data-page="roles">角色管理</a></dd>
-                    <dd><a href="javascript:;" data-page="account">账号设置</a></dd>
+                    <dd id="menuUsers"><a href="javascript:;" data-page="users"><i class="layui-icon layui-icon-username"></i>账号列表</a></dd>
+                    <dd id="menuRoles"><a href="javascript:;" data-page="roles"><i class="layui-icon layui-icon-group"></i>角色管理</a></dd>
+                    <dd><a href="javascript:;" data-page="account"><i class="layui-icon layui-icon-set"></i>账号设置</a></dd>
                 </dl>
             </li>
             <li class="layui-nav-item" id="menuAbout">
-                <a href="javascript:;" data-page="about">关于系统</a>
+                <a href="javascript:;" data-page="about"><i class="layui-icon layui-icon-about"></i>关于系统</a>
                 <dl class="layui-nav-child">
                     <dd><a href="javascript:;" data-about="about-build">构建信息</a></dd>
                     <dd><a href="javascript:;" data-about="about-author">作者信息</a></dd>
@@ -2353,7 +2368,7 @@
                 <button class="layui-btn layui-btn-sm" id="btnAddRole"><i class="layui-icon layui-icon-add-1"></i> 新增角色</button>
                 <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnReloadRole"><i class="layui-icon layui-icon-refresh"></i> 刷新</button>
             </div>
-            <div class="muted-note" style="flex:1 1 auto;">角色决定账号能看到哪些内容模块；普通管理员拥有分配权限与新建账号的能力，可按需下放。</div>
+            <div class="muted-note" style="flex:1 1 auto;">角色决定账号能看到哪些内容模块；admin 角色默认拥有分配权限与新建账号的能力，可由 root 逐账号开启或关闭。</div>
         </div>
         <div class="card">
             <div class="role-list" id="roleList"><div class="m-empty">加载中…</div></div>
@@ -2605,7 +2620,7 @@
                 <li><b>访问地址</b><span id="aboutHost">--</span></li>
                 <li><b>数据接口</b><span>/classList/listAll · /site/page · /site/pageList · /site/pageSave · /site/profile · /site/profileSave · /site/heroSave · /site/upload · /site/navOrder · /site/navSave · /department/list · /department/sort · /message/listAll · /message/board · /reply/list · /reply/adminAdd · /captcha · /admin/login · /admin/logout · /admin/current · /admin/updateAccount · /admin/users · /admin/addUser · /admin/updateUser · /admin/resetPassword · /admin/deleteUser · /admin/deleteUsers · /admin/permissions · /admin/roles · /admin/roles/save · /admin/roles/delete · /admin/stats · /about/info · /about/changelog</span></li>
                 <li><b>数据表</b><span>hosi.class_list（自定义栏目）· hosi.site_page（固定页面正文）· hosi.department（科室导航）· hosi.site_config（站点名称 / Logo / 轮播图 / 导航顺序）· hosi.message（留言）· hosi.message_reply（回复）· hosi.admin_user（后台账号）· hosi.admin_role（角色与权限）</span></li>
-                <li><b>登录入口</b><span>/admin/login.html（演示账号 admin / doctor2 / doctor1，密码均为 123456）</span></li>
+                <li><b>登录入口</b><span>/admin/login.html（演示账号 root / admin / user，密码均为 123456）</span></li>
                 <li><b>后台入口</b><span>/admin</span></li>
             </ul>
         </div>
@@ -2618,7 +2633,7 @@
                 <li><b>数据库</b><span>MySQL 8.4（Docker 容器部署，库名 hosi，utf8mb4）</span></li>
                 <li><b>前端</b><span>LayUI 2.9.21 · 原生 HTML/CSS/JavaScript · 桌面端布局（侧栏可折叠）</span></li>
                 <li><b>构建</b><span>JDK 21 · Maven 3.9 · spring-boot-maven-plugin（build-info）</span></li>
-                <li><b>会话</b><span>HttpSession（ADMIN_USER），登录守卫 + 角色权限（超级管理员 / 普通管理员 / 其他用户及自定义角色）</span></li>
+                <li><b>会话</b><span>HttpSession（ADMIN_USER），登录守卫 + 角色权限（root / admin / user 及自定义角色，管理能力可逐账号开关）</span></li>
             </ul>
         </div>
 
@@ -2782,22 +2797,11 @@
 </script>
 
 <script type="text/html" id="barUserTpl">
-    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="perm"><i class="layui-icon layui-icon-set"></i> 角色权限</a>
+    <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="edit"><i class="layui-icon layui-icon-edit"></i> 编辑</a>
     <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="reset"><i class="layui-icon layui-icon-auz"></i> 重置密码</a>
     {{# if (!d.current && !d.isSuper) { }}
     <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del"><i class="layui-icon layui-icon-delete"></i> 删除</a>
     {{# } }}
-</script>
-
-<script type="text/html" id="dlgPermTpl">
-    <div class="perm-box">
-        <p class="perm-tip">这里调整的是该账号所属角色的内容模块权限；同一角色下的账号会一起生效，未勾选的模块在左侧菜单里不会显示，接口也会拒绝写入。</p>
-        <div class="perm-list" id="permList"></div>
-        <div class="dlg-footer">
-            <button type="button" class="layui-btn layui-btn-sm btn-save" id="btnSavePerm">保存权限</button>
-            <button type="button" class="layui-btn layui-btn-sm layui-btn-primary btn-cancel" id="btnCancelPerm">取消</button>
-        </div>
-    </div>
 </script>
 
 <script type="text/html" id="dlgRoleTpl">
@@ -2805,7 +2809,7 @@
         <div class="layui-form-item">
             <label class="layui-form-label">角色名称</label>
             <div class="layui-input-block">
-                <input type="text" id="roleName" class="layui-input" maxlength="30" placeholder="例如：医生留言管理员">
+                <input type="text" id="roleName" class="layui-input" maxlength="30" placeholder="例如：editor">
             </div>
         </div>
         <p class="perm-tip">勾选该角色可以进入并修改的内容模块。</p>
@@ -2822,7 +2826,7 @@
         <div class="layui-form-item">
             <label class="layui-form-label">登录账号</label>
             <div class="layui-input-block">
-                <input type="text" name="username" class="layui-input" maxlength="50" placeholder="例如：doctor01">
+                <input type="text" name="username" class="layui-input" maxlength="50" placeholder="例如：admin03">
             </div>
         </div>
         <div class="layui-form-item">
@@ -2842,6 +2846,17 @@
             <div class="layui-input-block">
                 <select name="roleId" class="layui-input user-role-sel"></select>
                 <div class="muted-note" style="margin-top:6px;">角色决定这个账号能看到的内容模块，可到「角色管理」里维护。</div>
+            </div>
+        </div>
+        <div class="layui-form-item user-manage-item" style="display:none;">
+            <label class="layui-form-label">管理能力</label>
+            <div class="layui-input-block">
+                <select name="manage" class="layui-input user-manage-sel">
+                    <option value="">跟随角色</option>
+                    <option value="1">允许管理账号与角色</option>
+                    <option value="0">不允许管理账号与角色</option>
+                </select>
+                <div class="muted-note" style="margin-top:6px;">只有 root 能设置：关闭后这个账号即使属于 admin 角色，也只能维护内容，看不到账号与角色管理。</div>
             </div>
         </div>
         <div class="dlg-footer">
@@ -2962,7 +2977,7 @@
 
         function goPage(name) {
             if (typeof canUse === 'function' && !canUse(name)) {
-                layer.msg('没有该模块的访问权限，请联系超级管理员分配', {icon: 0});
+                layer.msg('没有该模块的访问权限，请联系 root 分配', {icon: 0});
                 return;
             }
             $('.page').removeClass('active');
@@ -3209,13 +3224,19 @@
                     var tag = d.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
                     return '<i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i> ' + esc(d.username) + tag;
                 }},
-                {field: 'roleName', title: '所属角色', width: isPhone ? 120 : 160, align: 'center', templet: function (d) {
+                {field: 'roleName', title: '所属角色', width: isPhone ? 110 : 140, align: 'center', templet: function (d) {
                     if (d.isSuper) {
-                        return '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(d.roleName || '超级管理员') + '</span>';
+                        return '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(d.roleName || 'root') + '</span>';
                     }
                     return '<span class="role-tag role-staff">' + esc(d.roleName || '未分配角色') + '</span>';
                 }},
-                {title: '操作', width: isPhone ? 150 : 286, align: 'center', toolbar: '#barUserTpl', fixed: isPhone ? undefined : 'right'}
+                {field: 'canManage', title: '管理能力', width: isPhone ? 90 : 110, align: 'center', templet: function (d) {
+                    if (d.isSuper) return '<span class="role-tag role-admin">全部</span>';
+                    return d.canManage
+                        ? '<span class="role-tag role-admin">开</span>'
+                        : '<span class="role-tag role-staff">关</span>';
+                }},
+                {title: '操作', width: isPhone ? 220 : 300, align: 'center', toolbar: '#barUserTpl', fixed: isPhone ? undefined : 'right'}
             ]],
             text: {none: '暂无后台账号，点击「新增后台账号」创建'}
         });
@@ -5105,13 +5126,14 @@
             layer.open({
                 type: 1,
                 title: '新增后台账号',
-                area: dlgArea('520px', '500px'),
+                area: dlgArea('520px', '610px'),
                 shadeClose: false,
                 content: $('#dlgUserTpl').html(),
                 success: function (layero, index) {
                     form.render(null, 'userForm');
                     var $roleSel = layero.find('.user-role-sel');
                     $roleSel.html(roleOptionsHtml(''));
+                    if (myIsSuper) layero.find('.user-manage-item').show();
                     layero.find('.btn-cancel').on('click', function () {
                         layer.close(index);
                     });
@@ -5137,7 +5159,12 @@
                             return;
                         }
                         var btn = $(this).prop('disabled', true).text('保存中…');
-                        post('/admin/addUser', {username: username, password: pwd, roleId: roleId})
+                        post('/admin/addUser', {
+                            username: username,
+                            password: pwd,
+                            roleId: roleId,
+                            manage: myIsSuper ? layero.find('.user-manage-sel').val() : ''
+                        })
                             .then(function (body) {
                                 if (body.success === false) {
                                     btn.prop('disabled', false).text('保存');
@@ -5158,6 +5185,16 @@
         }
 
         function openUserEdit(row) {
+            var manageHtml = '';
+            if (myIsSuper) {
+                var mv = row.manageOverride === 1 ? '1' : (row.manageOverride === 0 ? '0' : '');
+                manageHtml = '<div class="layui-form-item"><label class="layui-form-label">管理能力</label>' +
+                    '<div class="layui-input-block"><select id="euManage" class="layui-input">' +
+                    '<option value=""' + (mv === '' ? ' selected' : '') + '>跟随角色</option>' +
+                    '<option value="1"' + (mv === '1' ? ' selected' : '') + '>允许管理账号与角色</option>' +
+                    '<option value="0"' + (mv === '0' ? ' selected' : '') + '>不允许管理账号与角色</option>' +
+                    '</select><div class="muted-note" style="margin-top:6px;">关闭后该账号只能维护内容；把角色改成 user 即撤销管理员身份。</div></div></div>';
+            }
             var html = '<div class="dlg-form" style="padding:20px 24px 0;">' +
                 '<div class="layui-form-item"><label class="layui-form-label">登录账号</label>' +
                 '<div class="layui-input-block"><input type="text" id="euName" class="layui-input" maxlength="50"></div></div>' +
@@ -5165,13 +5202,13 @@
                 '<div class="layui-input-block"><input type="password" id="euPwd" class="layui-input" maxlength="50" placeholder="留空则保持原密码"></div></div>' +
                 '<div class="layui-form-item"><label class="layui-form-label">账号角色</label>' +
                 '<div class="layui-input-block"><select id="euRole" class="layui-input">' +
-                roleOptionsHtml(row.roleId) + '</select></div></div>' +
+                roleOptionsHtml(row.roleId) + '</select></div></div>' + manageHtml +
                 '</div><div class="dlg-footer"><button type="button" class="layui-btn layui-btn-primary btn-cancel">取消</button>' +
                 '<button type="button" class="layui-btn btn-save">保存</button></div>';
             layer.open({
                 type: 1,
                 title: '修改账号「' + esc(row.username) + '」',
-                area: dlgArea('560px', '470px'),
+                area: dlgArea('560px', myIsSuper ? '580px' : '470px'),
                 shadeClose: false,
                 content: html,
                 success: function (layero, index) {
@@ -5187,8 +5224,12 @@
                             layer.msg('登录账号不能为空', {icon: 0});
                             return;
                         }
+                        var payload = {id: row.id, username: username, password: pwd, roleId: roleId};
+                        if (myIsSuper && layero.find('#euManage').length) {
+                            payload.manage = layero.find('#euManage').val();
+                        }
                         var btn = $(this).prop('disabled', true).text('保存中…');
-                        post('/admin/updateUser', {id: row.id, username: username, password: pwd, roleId: roleId})
+                        post('/admin/updateUser', payload)
                             .then(function (body) {
                                 if (body.success === false) {
                                     btn.prop('disabled', false).text('保存');
@@ -5211,7 +5252,7 @@
         $('#btnAddUser').on('click', openUserForm);
         $('#btnReloadUser').on('click', loadUsers);
 
-        /* ===== 权限分配（仅超级管理员） ===== */
+        /* ===== 内容模块权限清单 ===== */
         function permOptionList() {
             return permOptions.length ? permOptions : [
                 {key: 'fixedPage', label: '站点信息'},
@@ -5224,75 +5265,8 @@
             ];
         }
 
-        function openPermForm(row) {
-            if (row.isSuper) {
-                layer.msg('超级管理员默认拥有全部权限，无需分配', {icon: 0});
-                return;
-            }
-            fetch('/admin/permissions?userId=' + encodeURIComponent(row.id), {cache: 'no-store'})
-                .then(function (res) { return res.json(); })
-                .then(function (body) {
-                    if (!body || body.success !== true) {
-                        layer.msg((body && body.msg) || '权限读取失败', {icon: 2});
-                        return;
-                    }
-                    var chosen = Array.isArray(body.data) ? body.data.slice() : [];
-                    var options = Array.isArray(body.options) && body.options.length ? body.options : permOptionList();
-                    layer.open({
-                        type: 1,
-                        title: '角色权限 · ' + esc(body.roleName || row.roleName || ''),
-                        area: dlgArea('560px', '480px'),
-                        shadeClose: false,
-                        content: $('#dlgPermTpl').html(),
-                        success: function (layero, index) {
-                            var $list = layero.find('#permList');
-                            var html = '';
-                            options.forEach(function (opt) {
-                                var on = chosen.indexOf(opt.key) >= 0;
-                                html += '<label class="perm-item' + (on ? ' checked' : '') + '">' +
-                                    '<input type="checkbox" value="' + esc(opt.key) + '"' + (on ? ' checked' : '') + '>' +
-                                    '<span>' + esc(opt.label) + '</span></label>';
-                            });
-                            $list.html(html);
-                            $list.on('change', 'input[type=checkbox]', function () {
-                                $(this).closest('.perm-item').toggleClass('checked', this.checked);
-                            });
-                            layero.find('#btnCancelPerm').on('click', function () {
-                                layer.close(index);
-                            });
-                            layero.find('#btnSavePerm').on('click', function () {
-                                var keys = [];
-                                $list.find('input[type=checkbox]:checked').each(function () {
-                                    keys.push(this.value);
-                                });
-                                var btn = $(this).prop('disabled', true).text('保存中…');
-                                post('/admin/permissions', {userId: row.id, keys: keys})
-                                    .then(function (res2) {
-                                        if (res2.success === false) {
-                                            btn.prop('disabled', false).text('保存权限');
-                                            layer.msg(res2.msg || '保存失败', {icon: 2});
-                                            return;
-                                        }
-                                        layer.close(index);
-                                        layer.msg(res2.msg || '权限已保存', {icon: 1});
-                                        loadUsers();
-                                        loadRoles();
-                                    })
-                                    .catch(function (err) {
-                                        btn.prop('disabled', false).text('保存权限');
-                                        layer.msg(err.message, {icon: 2});
-                                    });
-                            });
-                        }
-                    });
-                })
-                .catch(function (err) {
-                    layer.msg('权限读取失败：' + err.message, {icon: 2});
-                });
-        }
-
         table.on('tool(userTable)', function (obj) {
-            if (obj.event === 'perm') openPermForm(obj.data);
+            if (obj.event === 'edit') openUserEdit(obj.data);
             if (obj.event === 'reset') resetPwd(obj.data);
             if (obj.event === 'del') delUser(obj.data);
         });
@@ -5338,7 +5312,7 @@
                 return String(u.id) === id;
             })[0];
             if (!row) return;
-            if ($(this).data('uact') === 'perm') openPermForm(row);
+            if ($(this).data('uact') === 'edit') openUserEdit(row);
             if ($(this).data('uact') === 'reset') resetPwd(row);
             if ($(this).data('uact') === 'del') delUser(row);
         });
@@ -5347,8 +5321,13 @@
             var html = '';
             userRows.forEach(function (u) {
                 var roleTag = u.isSuper
-                    ? '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(u.roleName || '超级管理员') + '</span>'
+                    ? '<span class="role-tag role-admin"><i class="layui-icon layui-icon-diamond"></i>' + esc(u.roleName || 'root') + '</span>'
                     : '<span class="role-tag role-staff">' + esc(u.roleName || '未分配角色') + '</span>';
+                if (!u.isSuper) {
+                    roleTag += u.canManage
+                        ? ' <span class="role-tag role-admin">管理开</span>'
+                        : ' <span class="role-tag role-staff">管理关</span>';
+                }
                 var cur = u.current ? ' <span class="layui-badge layui-bg-blue">当前登录</span>' : '';
                 html += '<div class="m-card">' +
                     '<div class="m-title"><i class="layui-icon layui-icon-username" style="color:#8fa9b9;"></i>' +
@@ -5394,7 +5373,8 @@
                     '</div>' +
                     '<div class="role-actions">' +
                     (r.isSuper ? '<span class="muted-note">固定角色，不可修改</span>' :
-                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-ract="edit" data-rid="' + esc(r.id) + '">编辑名称与权限</a>') +
+                        (r.canManage && !myIsSuper ? '<span class="muted-note">由 root 维护</span>' :
+                        '<a class="layui-btn layui-btn-xs layui-btn-primary" data-ract="edit" data-rid="' + esc(r.id) + '">编辑名称与权限</a>')) +
                     (!r.builtin && !r.isSuper ?
                         '<a class="layui-btn layui-btn-xs layui-btn-danger" data-ract="del" data-rid="' + esc(r.id) + '">删除</a>' : '') +
                     '</div></div>';
@@ -5404,7 +5384,7 @@
 
         function openRoleForm(row) {
             if (row && row.isSuper) {
-                layer.msg('超级管理员角色固定拥有全部权限，不可修改', {icon: 0});
+                layer.msg('root 角色固定拥有全部权限，不可修改', {icon: 0});
                 return;
             }
             var options = permOptionList();
@@ -5428,7 +5408,7 @@
                     });
                     layero.find('#rolePermList').html(html);
                     if (lockedEditor) {
-                        layero.find('#rolePermList').before('<p class="muted-note" style="margin:0 0 8px;">普通管理员角色默认拥有全部内容模块，只可修改名称。</p>');
+                        layero.find('#rolePermList').before('<p class="muted-note" style="margin:0 0 8px;">admin 角色默认拥有全部内容模块与账号管理能力，只可修改显示名称。</p>');
                     }
                     layero.find('#rolePermList').on('change', 'input[type=checkbox]', function () {
                         $(this).closest('.perm-item').toggleClass('checked', this.checked);

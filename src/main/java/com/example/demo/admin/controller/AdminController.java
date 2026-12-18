@@ -262,7 +262,9 @@ public class AdminController {
         for (AdminUser user : adminUserService.list(new LambdaQueryWrapper<AdminUser>().orderByAsc(AdminUser::getId))) {
             AdminRole role = roleService.roleOf(user);
             boolean isSuperUser = roleService.isSuper(role);
-            if (isSuperUser && !superMe) {
+            boolean isManagerUser = roleService.canManage(role);
+            // 非超级管理员只看得到自己可以管理的普通用户账号
+            if ((isSuperUser || isManagerUser) && !superMe) {
                 continue;
             }
             Map<String, Object> item = new HashMap<>();
@@ -272,7 +274,8 @@ public class AdminController {
             item.put("roleId", role == null ? null : role.getId());
             item.put("roleName", role == null ? "未分配角色" : role.getRoleName());
             item.put("isSuper", isSuperUser);
-            item.put("canManage", roleService.canManage(role));
+            item.put("canManage", permissionService.isManager(user));
+            item.put("manageOverride", user.getManageOverride());
             item.put("current", me.getUsername().equals(user.getUsername()));
             item.put("perms", new ArrayList<>(roleService.permsOf(role)));
             list.add(item);
@@ -310,6 +313,9 @@ public class AdminController {
             if (raw != null && roleService.isSuper(raw)) {
                 return fail(result, "只有超级管理员可以创建超级管理员账号");
             }
+            if (raw != null && roleService.canManage(raw)) {
+                return fail(result, "只有超级管理员可以分配管理员角色");
+            }
             return fail(result, "请选择账号角色");
         }
         AdminUser user = new AdminUser();
@@ -317,6 +323,10 @@ public class AdminController {
         user.setPassword(PasswordUtil.hash(password));
         user.setRole(roleService.isSuper(role) ? "ADMIN" : "STAFF");
         user.setRoleId(role.getId());
+        Integer manage = parseSwitch(body.get("manage"));
+        if (permissionService.isSuper(me) && manage != null) {
+            user.setManageOverride(manage);
+        }
         boolean ok;
         try {
             ok = adminUserService.save(user);
@@ -448,10 +458,17 @@ public class AdminController {
                 if (raw != null && roleService.isSuper(raw)) {
                     return fail(result, "只有超级管理员可以分配超级管理员角色");
                 }
+                if (raw != null && roleService.canManage(raw)) {
+                    return fail(result, "只有超级管理员可以任命管理员");
+                }
                 return fail(result, "账号角色不正确");
             }
             user.setRoleId(role.getId());
             user.setRole(roleService.isSuper(role) ? "ADMIN" : "STAFF");
+        }
+        // 逐账号的管理能力开关只由超级管理员设置
+        if (body.containsKey("manage") && permissionService.isSuper(me)) {
+            user.setManageOverride(parseSwitch(body.get("manage")));
         }
         user.setUsername(username);
         if (!password.isEmpty()) {
@@ -530,12 +547,13 @@ public class AdminController {
         return result;
     }
 
-    /** 可分配的角色列表：非超级管理员看不到超级管理员角色 */
+    /** 可分配的角色列表：只有超级管理员能看到并分配「管理员」与「超级管理员」角色 */
     private List<Map<String, Object>> roleOptions(boolean includeSuper) {
         List<Map<String, Object>> list = new ArrayList<>();
         for (AdminRole role : roleService.listAll()) {
             boolean isSuperRole = roleService.isSuper(role);
-            if (isSuperRole && !includeSuper) {
+            boolean isManagerRole = roleService.canManage(role);
+            if (!includeSuper && (isSuperRole || isManagerRole)) {
                 continue;
             }
             Map<String, Object> item = new LinkedHashMap<>();
@@ -543,7 +561,7 @@ public class AdminController {
             item.put("name", role.getRoleName());
             item.put("code", role.getRoleCode());
             item.put("isSuper", isSuperRole);
-            item.put("canManage", roleService.canManage(role));
+            item.put("canManage", isManagerRole);
             item.put("builtin", role.getBuiltin());
             list.add(item);
         }
@@ -559,13 +577,14 @@ public class AdminController {
         if (role == null) {
             return null;
         }
-        if (roleService.isSuper(role) && !permissionService.isSuper(me)) {
+        // 任命管理员、分配管理类角色都属于超级管理员的权利
+        if ((roleService.isSuper(role) || roleService.canManage(role)) && !permissionService.isSuper(me)) {
             return null;
         }
         return role;
     }
 
-    /** 非超级管理员不能触碰超级管理员账号 */
+    /** 非超级管理员只能管理「普通用户及自定义角色」的账号 */
     private boolean canTouch(AdminUser me, AdminUser target) {
         if (target == null) {
             return false;
@@ -573,7 +592,10 @@ public class AdminController {
         if (permissionService.isSuper(me)) {
             return true;
         }
-        return !"ADMIN".equals(target.getRole()) && !roleService.isSuper(roleService.roleOf(target));
+        AdminRole role = roleService.roleOf(target);
+        return !"ADMIN".equals(target.getRole())
+                && !roleService.isSuper(role)
+                && !roleService.canManage(role);
     }
 
     private List<Long> parseIds(Object raw) {
@@ -607,6 +629,18 @@ public class AdminController {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /** 三态开关：1 允许 / 0 不允许 / null 跟随角色 */
+    private Integer parseSwitch(Object raw) {
+        String value = trim(raw == null ? null : String.valueOf(raw)).toLowerCase();
+        if (value.isEmpty() || "null".equals(value)) {
+            return null;
+        }
+        if ("1".equals(value) || "on".equals(value) || "true".equals(value) || "yes".equals(value)) {
+            return 1;
+        }
+        return 0;
     }
 
     private Map<String, Object> fail(Map<String, Object> result, String msg) {

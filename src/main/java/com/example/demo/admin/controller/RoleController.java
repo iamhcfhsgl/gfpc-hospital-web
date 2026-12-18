@@ -122,6 +122,10 @@ public class RoleController {
             if (roleService.isSuper(role)) {
                 return fail(result, "超级管理员角色固定拥有全部权限，不可修改");
             }
+            // 管理类角色（管理员）的权限与名称只由超级管理员维护
+            if (roleService.canManage(role) && !permissionService.isSuper(me)) {
+                return fail(result, "管理员角色由超级管理员维护");
+            }
             if (nameExists(name, role.getId())) {
                 return fail(result, "已经有同名角色了");
             }
@@ -158,6 +162,9 @@ public class RoleController {
         }
         if (roleService.isSuper(role) || (role.getBuiltin() != null && role.getBuiltin() == 1)) {
             return fail(result, "内置角色不可删除，可改名或调整权限");
+        }
+        if (roleService.canManage(role) && !permissionService.isSuper(me)) {
+            return fail(result, "管理员角色由超级管理员维护");
         }
         long used = adminUserService.count(new LambdaQueryWrapper<AdminUser>().eq(AdminUser::getRoleId, id));
         if (used > 0) {
