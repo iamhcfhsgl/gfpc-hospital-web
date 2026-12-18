@@ -603,9 +603,13 @@ function crumb(t){
 }
 
 function greetText(){
-  var h = new Date().getHours();
-  var word = h < 5 ? '夜深了' : h < 9 ? '早上好' : h < 12 ? '上午好' : h < 14 ? '中午好' : h < 18 ? '下午好' : '晚上好';
-  return word + '，欢迎访问广药职附属医院';
+  var now = new Date();
+  var mins = now.getHours() * 60 + now.getMinutes();
+  // 门诊时间 08:00-17:30；其余时段提示急诊与门诊时刻，不再用「早上好」这类通用问候
+  if (mins >= 8 * 60 && mins < 17 * 60 + 30) {
+    return '门诊开放中 · 可在「科室导航」查看科室';
+  }
+  return '门诊时间 08:00-17:30 · 急诊 24 小时开放';
 }
 
 (function () {
