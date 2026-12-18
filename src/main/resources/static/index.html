@@ -86,7 +86,7 @@
   .top-action{
     display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub);
     padding:7px 15px;border:1px solid var(--line);border-radius:999px;transition:.2s;
-    cursor:pointer;white-space:nowrap;
+    cursor:pointer;white-space:nowrap;background:transparent;font-family:inherit;
   }
   .top-action:hover{border-color:#bcd8f6;color:var(--brand-dark);box-shadow:0 8px 18px rgba(29,111,224,.1);}
   .top-action.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
@@ -344,34 +344,23 @@
     .footer-inner{padding:16px 14px;font-size:12px;}
   }
 
-  /* ===== 人工客服悬浮窗 ===== */
-  /* 容器只占按钮大小，弹窗用绝对定位悬浮，避免收起时挡住页面点击 */
-  .cs-widget{position:fixed;right:26px;bottom:26px;z-index:80;display:block;pointer-events:none;}
+  /* ===== 人工客服（顶栏入口 + 下拉面板） ===== */
+  /* 容器只占面板大小，收起时不拦截页面点击 */
+  .cs-widget{position:fixed;top:82px;right:26px;z-index:80;display:block;pointer-events:none;}
   .cs-widget > *{pointer-events:auto;}
-  .cs-launch{
-    position:relative;
-    width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;padding:0;
-    display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(100deg,#2a83f0,#1a63d6);color:#fff;
-    box-shadow:0 14px 30px rgba(23,86,178,.34),inset 0 1px 0 rgba(255,255,255,.35);
-    transition:transform .18s ease,box-shadow .18s ease;
-    font-family:inherit;
+  .top-action .cs-ind{
+    width:7px;height:7px;border-radius:50%;background:#2fc47f;flex:0 0 auto;
+    box-shadow:0 0 0 3px rgba(47,196,127,.16);
   }
-  .cs-launch:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 18px 34px rgba(23,86,178,.4),inset 0 1px 0 rgba(255,255,255,.4);}
-  .cs-launch svg{width:26px;height:26px;flex:0 0 auto;}
-  .cs-dot{
-    position:absolute;top:9px;right:11px;
-    width:9px;height:9px;border-radius:50%;background:#5ef2a8;
-    box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(94,242,168,.22);
-  }
+  .top-action.is-open{border-color:#bcd8f6;color:var(--brand-dark);box-shadow:0 8px 18px rgba(29,111,224,.1);}
 
   .cs-panel{
-    position:absolute;right:0;bottom:calc(100% + 12px);
-    width:360px;height:520px;max-height:calc(100vh - 140px);
+    position:absolute;right:0;top:0;
+    width:360px;height:520px;max-height:calc(100vh - 120px);
     display:flex;flex-direction:column;overflow:hidden;
     background:#fff;border-radius:18px;border:1px solid rgba(29,111,224,.12);
     box-shadow:0 26px 60px rgba(9,34,58,.24),inset 0 1px 0 rgba(255,255,255,.6);
-    opacity:0;visibility:hidden;transform:translateY(14px) scale(.98);transform-origin:100% 100%;
+    opacity:0;visibility:hidden;transform:translateY(-10px) scale(.98);transform-origin:100% 0;
     transition:opacity .2s ease,transform .2s ease,visibility .2s;
   }
   .cs-open .cs-panel{opacity:1;visibility:visible;transform:translateY(0) scale(1);}
@@ -467,10 +456,8 @@
   .cs-foot-note{text-align:center;font-size:10.5px;color:#a9bcc9;padding-bottom:2px;}
 
   @media screen and (max-width:768px){
-    .cs-widget{right:14px;bottom:16px;}
-    .cs-launch{width:52px;height:52px;}
-    .cs-launch svg{width:23px;height:23px;}
-    .cs-panel{width:calc(100vw - 28px);height:70vh;max-height:70vh;right:0;}
+    .cs-widget{top:74px;right:14px;left:14px;}
+    .cs-panel{width:100%;height:68vh;max-height:68vh;right:0;}
     .cs-bubble{max-width:200px;}
   }
 </style>
@@ -488,6 +475,16 @@
       </div>
     </a>
     <div class="top-right">
+      <button type="button" class="top-action" id="topService" aria-haspopup="dialog" aria-expanded="false" aria-controls="csPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;">
+          <path d="M4 13v-1a8 8 0 0 1 16 0v1"></path>
+          <path d="M4 13h2.2a1 1 0 0 1 1 1v4.2a1 1 0 0 1-1 1H5.8A1.8 1.8 0 0 1 4 17.4V13z"></path>
+          <path d="M20 13h-2.2a1 1 0 0 0-1 1v4.2a1 1 0 0 0 1 1h.4A1.8 1.8 0 0 0 20 17.4V13z"></path>
+        </svg>
+        <span>在线客服</span>
+        <i class="cs-ind" aria-hidden="true"></i>
+      </button>
       <a class="top-action primary" id="topBoard" href="javascript:;">
         <span>留言建议</span>
       </a>
@@ -579,16 +576,6 @@
     </div>
     <div class="cs-foot-note">对话不保存记录，刷新页面即清空 · 仅作教学演示</div>
   </div>
-  <button type="button" class="cs-launch" id="csLaunch" title="人工客服" aria-label="人工客服">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-         stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 13v-1a8 8 0 0 1 16 0v1"></path>
-      <path d="M4 13h2.2a1 1 0 0 1 1 1v4.2a1 1 0 0 1-1 1H5.8A1.8 1.8 0 0 1 4 17.4V13z"></path>
-      <path d="M20 13h-2.2a1 1 0 0 0-1 1v4.2a1 1 0 0 0 1 1h.4A1.8 1.8 0 0 0 20 17.4V13z"></path>
-      <path d="M18 20.5c0 1.1-1.2 1.8-3 1.8"></path>
-    </svg>
-    <span class="cs-dot"></span>
-  </button>
 </div>
 
 <script>
@@ -1885,19 +1872,29 @@ function greetText(){
     renderQuick();
   }
 
+  var topBtn = document.getElementById('topService');
+
   function openPanel() {
     widget.classList.add('cs-open');
     panel.setAttribute('aria-hidden', 'false');
+    if (topBtn) {
+      topBtn.classList.add('is-open');
+      topBtn.setAttribute('aria-expanded', 'true');
+    }
     welcome();
   }
 
   function closePanel() {
     widget.classList.remove('cs-open');
     panel.setAttribute('aria-hidden', 'true');
+    if (topBtn) {
+      topBtn.classList.remove('is-open');
+      topBtn.setAttribute('aria-expanded', 'false');
+    }
   }
 
-  /* 只有点按钮才打开；点面板外的任意位置就收起 */
-  document.getElementById('csLaunch').addEventListener('click', function (e) {
+  /* 只有点顶栏按钮才打开；点面板外的任意位置就收起 */
+  topBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     if (widget.classList.contains('cs-open')) {
       closePanel();
